@@ -168,7 +168,7 @@ Bu varsayımlar erken aşamada test edilecek ve ölçüm sonuçları bu bölüme
 
 - `[Açık]` **XAUt0 resmi Solana mint adresi ve token standardı:** Tether veya USDT0 dokümanından doğrulanacak (SPL mi, Token-2022 mi?).
 - `[Açık]` **PAXG resmi Solana mint adresi:** Paxos kaynağından doğrulanıp sabit kodlanacak.
-- `[Açık]` **USDC devnet test mint'i:** Devnet'te Circle resmi devnet USDC mint'i mi yoksa program testleri için kendi test mint'imiz mi kullanılacak?
+- **Karar (11 Aralık) — USDC devnet test mint'i:** Devnet'te kendi test mint'lerimiz (USDC, XAUt0 klasik SPL; PAXG Token-2022; hepsi 6 ondalık). Gerçek mint ondalıkları/standartları mainnet doğrulamasında kontrol edilir.
 - `[Açık]` **CoinGecko token ID'leri:** XAUt0 (veya karşılığı XAUt) ve PAXG için `/simple/price` ve `/coins/{id}/market_chart` uçlarında kullanılacak kesin ID'ler doğrulanacak.
 - **Karar (11 Aralık) — Swap + `deposit` tutarı:** İlk sürüm min-out (`otherAmountThreshold`), program değişikliği yok. Bakiye farkı yaklaşımı sonraya. Önceki soru: Tek işlemde ExactIn swap çıktısı değişebildiği için `deposit`'e `otherAmountThreshold` mı geçilecek, yoksa swap sonrası artan bakiye farkını yatıran bir instruction yaklaşımı mı kullanılacak?
 - **Karar (11 Aralık) — Devnet'te Jupiter kısıtı:** Devnet'te yalnızca doğrudan `deposit` test edilir. Swap + `deposit` vakit kalırsa mainnet'te küçük tutarla denenir (min-out yaklaşımı); olmazsa README ve raporda yol haritası olarak anlatılır.
@@ -191,6 +191,14 @@ Bu varsayımlar erken aşamada test edilecek ve ölçüm sonuçları bu bölüme
   Çıktı ayrı klasöre (`target/deploy-devnet`) yazılır; `target/deploy` eski araçların `anchor build` çıktısı olarak kalır, çünkü IDL ve LiteSVM testleri onu kullanır (LiteSVM yeni SBPF sürümünü yüklemez).
 - Devnet doğrulaması: `cd program && npm run smoke:devnet` (test mint, 60 sn'lik kavanoz, yatırma, erken çekim reddi, 65 sn sonra çekim). 11 Aralık'ta başarılı.
 - CI şimdilik `cargo check` çalıştırıyor; tam build ve LiteSVM testleri CI'a sonra eklenecek.
+
+### Devnet test token'ları
+
+Devnet'te USDC, XAUt0 ve PAXG yerine Slow Money'nin kendi test mint'leri kullanılır (USDC ve XAUt0 klasik SPL, PAXG Token-2022, tümü 6 ondalık). Her iki betik de yanlışlıkla mainnet'e çalışmayı önlemek için RPC'nin devnet genesis hash'ini doğrular.
+
+- **Tek seferlik mint kurulumu (idempotent):** `cd program && npm run mints:devnet` — eksik mint'leri yerel CLI cüzdanını mint authority yaparak oluşturur ve yalnızca açık adresleri `program/scripts/devnet-mints.json` dosyasına yazar.
+- Oluşturulan mint'ler (11 Aralık): USDC `HnquGoqBTyX4icuxmy5F6EbmdDoe3GEeBBPi5aY6BQpu`, XAUt0 `2GNiEqPkZeHsLP7Zh898ZWXF6HsqmJ1Am7ZTGbZQD9E6`, PAXG (Token-2022) `CQNYx2mkRyNFMZ8cioR7126beF4aWXgRC6G8KRAbbYAz`. Mint yetkisi deploy cüzdanında (`89y28j…`); faucet'i yalnızca o cüzdanın sahibi çalıştırabilir. Adresler `app/src/config.ts` içinde de var.
+- **Test token musluğu (faucet):** `cd program && npm run faucet:devnet -- <cüzdan-adresi> [--sol 0.05]` — hedef cüzdana 1000 USDC, 1 XAUt0, 1 PAXG (ve isteğe bağlı en fazla 0,5 SOL) gönderir.
 
 ## Cüzdan röntgeni (olmalı)
 

@@ -23,10 +23,12 @@ export interface ClusterMints {
  * Populate each cluster entry after verifying official sources or creating devnet test mints.
  */
 export const CLUSTER_MINTS: Record<SolanaClusterName, ClusterMints> = {
+  // Slow Money devnet stand-in mints (not the real assets), 6 decimals each.
+  // Source of truth: program/scripts/devnet-mints.json (`cd program && npm run mints:devnet`).
   devnet: {
-    USDC: null, // TODO: set verified Circle devnet USDC or Slow Money devnet test mint
-    XAUt0: null, // TODO: set Slow Money devnet test mint representing XAUt0
-    PAXG: null, // TODO: set Slow Money devnet test mint representing PAXG
+    USDC: 'HnquGoqBTyX4icuxmy5F6EbmdDoe3GEeBBPi5aY6BQpu', // classic SPL
+    XAUt0: '2GNiEqPkZeHsLP7Zh898ZWXF6HsqmJ1Am7ZTGbZQD9E6', // classic SPL
+    PAXG: 'CQNYx2mkRyNFMZ8cioR7126beF4aWXgRC6G8KRAbbYAz', // Token-2022
   },
   'mainnet-beta': {
     USDC: null, // TODO: verify official mainnet USDC SPL mint before mainnet release
