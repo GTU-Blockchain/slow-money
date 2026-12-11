@@ -38,32 +38,48 @@ Uygulama hiçbir API key taşımaz ve özel anahtar görmez. Proxy işlem imzala
 
 ### Hesaplar ve PDA'lar
 
-- **`Jar` hesabı (PDA):** Seeds `[b"jar", owner.key().as_ref(), &jar_id.to_le_bytes()]` (birden fazla kavanoz desteği için; kesin seed şeması ve görsel metaverinin zincir/cihaz ayrımı `[Açık]`).
-  - `owner: Pubkey` — kavanozun sahibi (tek çekim yetkilisi)
+- **`Jar` hesabı (PDA):** Seeds `[b"jar", owner.key().as_ref(), &jar_id.to_le_bytes()]` (`jar_id: u64` istemci tarafından seçilir; `#[derive(InitSpace)]`, 8 + 106 = 114 bayt). Kavanoz adı ve TL hedefi zincirde tutulmaz, yalnızca uygulama yerel depolamasında saklanır.
+  - `owner: Pubkey` — kavanozun sahibi (yatırma, talep, iptal ve çekim için tek yetkili; değiştirilemez)
+  - `mint: Pubkey` — kavanozun kabul ettiği SPL Token veya Token-2022 mint'i (değiştirilemez)
   - `jar_id: u64` — kullanıcı bazlı kavanoz kimliği
-  - `mint: Pubkey` — kavanozun kabul ettiği varlık mint'i
-  - `vault: Pubkey` — program kasasının token hesabı
   - `delay_seconds: i64` — kavanoz açılırken sabitlenir, **asla değiştirilemez**
+  - `created_at: i64` — kavanozun oluşturulduğu `Clock::unix_timestamp` zamanı
   - `pending_withdraw_amount: u64` — bekleyen çekim tutarı (`0` ise aktif talep yok)
   - `withdraw_requested_at: i64` — talebin `Clock::unix_timestamp` zamanı (`0` ise aktif talep yok)
-  - `bump: u8`
-- **`Vault` token hesabı (PDA):** Seeds `[b"vault", jar.key().as_ref()]`, `token::mint = mint`, `token::authority = jar`, `token::token_program = token_program` (veya `Jar` PDA'sının ATA'sı `[Açık]`).
+  - `bump: u8` — `Jar` PDA kanonik bump değeri
+  - `vault_bump: u8` — `Vault` PDA kanonik bump değeri
+- **`Vault` token hesabı (PDA):** Seeds `[b"vault", jar.key().as_ref()]`, `token::mint = mint`, `token::authority = jar`, `token::token_program = token_program`. `create_jar` içinde geçirilen token programıyla oluşturulur; sonraki tüm ilgili instruction'larda `jar.vault_bump` ve token programı kısıtlarıyla doğrulanır.
 
 ### Instruction'lar (5 adet)
 
+Tüm instruction'lar yalnızca kavanoz sahibi (`owner`) tarafından imzalanır (`has_one = owner` + `Jar` PDA seed doğrulaması). Her instruction ilgili Anchor olayını (`#[event]`) yayınlar.
+
 | Instruction | İmzalayan | İşlev | Kontroller |
 |---|---|---|---|
-| `create_jar` | `owner` | `Jar` PDA ve `Vault` token hesabını oluşturur, `delay_seconds` değerini sabitler | `delay_seconds` izinli aralıkta olmalı. Süreyi kısaltan/değiştiren bir instruction yoktur. |
-| `deposit` | `depositor` (varsayılan `owner`) | Yatıranın token hesabından `Vault`'a `transfer_checked` ile ham miktar aktarır | `amount > 0`, mint eşleşmeli. Jupiter swap ile aynı işlemde çağrılabilir. |
-| `request_withdraw` | `owner` | Çekim talebi başlatır: `pending_withdraw_amount` ve `withdraw_requested_at = Clock::unix_timestamp` yazar | `amount > 0`, `amount <= vault.amount`; aktif talep varken reddedilir (`WithdrawAlreadyPending`). |
-| `cancel_withdraw` | `owner` | Bekleyen çekim talebini sıfırlar (`pending_withdraw_amount = 0`, `withdraw_requested_at = 0`) | Aktif talep olmalı. Fonlar kasada kalır. |
-| `withdraw` | `owner` | `Jar` PDA imzasıyla `Vault`'tan `owner` token hesabına `transfer_checked` yapar ve talebi sıfırlar | Aktif talep olmalı ve **`now >= withdraw_requested_at + delay_seconds`** koşulu sağlanmalı. |
+| `create_jar(jar_id, delay_seconds)` | `owner` | `Jar` PDA ve `Vault` token hesabını oluşturur, `delay_seconds` ve `created_at` değerlerini sabitler | `MIN_DELAY_SECONDS <= delay_seconds <= MAX_DELAY_SECONDS` (`DelayTooShort`, `DelayTooLong`); `mint` geçirilen `token_program`'a ait olmalı. `delay_seconds`, `owner` veya `mint`'i değiştiren hiçbir instruction yoktur. `JarCreated` yayınlar. |
+| `deposit(amount)` | `owner` | Sahibin token hesabından (`owner_token_account`) `Vault`'a `transfer_checked` ile ham miktar aktarır | `amount > 0` (`ZeroAmount`); `jar` (`owner`, `mint`, PDA), `vault` (PDA, `mint`, `jar`, `token_program`) ve `owner_token_account` (`owner`, `mint`, `token_program`) eşleşmeli. Bekleyen çekim talebi varken de izin verilir; Jupiter swap ile aynı işlemde çağrılabilir. `Deposited` yayınlar. |
+| `request_withdraw(amount)` | `owner` | Çekim talebi başlatır: `pending_withdraw_amount` ve `withdraw_requested_at = Clock::unix_timestamp` yazar | `amount > 0` (`ZeroAmount`), aktif talep olmamalı (`WithdrawAlreadyPending`), `amount <= vault.amount` (`InsufficientVaultBalance`), `now + delay_seconds` taşmamalı (`Overflow`); `jar` ve `vault` PDA doğrulanır. `WithdrawRequested` yayınlar. |
+| `cancel_withdraw()` | `owner` | Bekleyen çekim talebini sıfırlar (`pending_withdraw_amount = 0`, `withdraw_requested_at = 0`) | Aktif talep olmalı (`NoPendingWithdraw`); `jar` PDA + `has_one = owner` doğrulanır. Fonlar kasada kalır. `WithdrawCancelled` yayınlar. |
+| `withdraw()` | `owner` | `Jar` PDA imzasıyla `Vault`'tan `owner_token_account`'a `transfer_checked` yapar ve talebi sıfırlar | Aktif talep olmalı (`NoPendingWithdraw`), checked `withdraw_requested_at + delay_seconds` (`Overflow`) ve **`now >= unlock_at`** (`DelayNotElapsed`), `pending_withdraw_amount <= vault.amount` (`InsufficientVaultBalance`); `jar`, `vault`, `mint`, `token_program` ve `owner_token_account` doğrulanır. `Withdrawn` yayınlar. |
+
+### Hata kodları (`SlowMoneyError`)
+
+| Kod | Hata | Koşul |
+|---|---|---|
+| `6000` | `DelayTooShort` | `delay_seconds < MIN_DELAY_SECONDS` (devnet'te 60 sn; `--features mainnet` ile 86.400 sn) |
+| `6001` | `DelayTooLong` | `delay_seconds > MAX_DELAY_SECONDS` (`31_536_000` sn / 365 gün) |
+| `6002` | `ZeroAmount` | `deposit` veya `request_withdraw` içinde `amount == 0` |
+| `6003` | `WithdrawAlreadyPending` | Zaten aktif bir çekim talebi varken yeni `request_withdraw` çağrısı |
+| `6004` | `NoPendingWithdraw` | Aktif çekim talebi yokken `cancel_withdraw` veya `withdraw` çağrısı |
+| `6005` | `DelayNotElapsed` | `withdraw` sırasında `now < withdraw_requested_at + delay_seconds` |
+| `6006` | `InsufficientVaultBalance` | İstenen veya bekleyen çekim tutarı `vault.amount` değerinden büyük |
+| `6007` | `Overflow` | Checked zaman damgası toplamında taşma (`withdraw_requested_at + delay_seconds`) |
 
 ### Gecikme kuralı ve Demo modu
 
-- Üretim seçenekleri: **24 saat** (`86_400` sn), **3 gün** (`259_200` sn), **7 gün** (`604_800` sn).
+- Üretim seçenekleri: **24 saat** (`86_400` sn), **3 gün** (`259_200` sn), **7 gün** (`604_800` sn). Üst sınır **365 gün** (`MAX_DELAY_SECONDS = 31_536_000` sn).
 - `delay_seconds` oluşturulduktan sonra değiştirilemez.
-- **Demo modu:** 3 dakikalık hackathon videosunda 7 günlük bekleme gösterilemeyeceği için devnet'te bekleme süresi dakika cinsinden (örn. 1–5 dk) seçilebilir. Demo modu `README.md`'de açıkça belgelenir. Mainnet derlemesinde dakika cinsinden süreler kapalı tutulur (alt sınır 60 sn; mainnet'te derleme bayrağıyla yükseltilir).
+- **Demo modu:** 3 dakikalık hackathon videosunda 7 günlük bekleme gösterilemeyeceği için devnet'te bekleme süresi dakika cinsinden (örn. 1–5 dk) seçilebilir. Demo modu `README.md`'de açıkça belgelenir. Mainnet derlemesinde dakika cinsinden süreler kapalı tutulur (`MIN_DELAY_SECONDS`: varsayılan derlemede `60` sn; `--features mainnet` ile `86_400` sn).
 
 > **Karar (11 Aralık):** Program önce **devnet**'te geliştirilir ve para ekleme **doğrudan `deposit`** ile test edilir. Jupiter devnet'te gerçek likidite sunmadığı için swap + `deposit` tek işlemi devnet'te denenemez. Devnet'te XAUt0/PAXG olmadığı için bu varlıklar **kendi test mint'lerimizle** temsil edilir (README'de belirtilir); fiyatlar CoinGecko'dan gerçek varlıklara göre gösterilir.
 >
@@ -156,7 +172,7 @@ Bu varsayımlar erken aşamada test edilecek ve ölçüm sonuçları bu bölüme
 - `[Açık]` **CoinGecko token ID'leri:** XAUt0 (veya karşılığı XAUt) ve PAXG için `/simple/price` ve `/coins/{id}/market_chart` uçlarında kullanılacak kesin ID'ler doğrulanacak.
 - **Karar (11 Aralık) — Swap + `deposit` tutarı:** İlk sürüm min-out (`otherAmountThreshold`), program değişikliği yok. Bakiye farkı yaklaşımı sonraya. Önceki soru: Tek işlemde ExactIn swap çıktısı değişebildiği için `deposit`'e `otherAmountThreshold` mı geçilecek, yoksa swap sonrası artan bakiye farkını yatıran bir instruction yaklaşımı mı kullanılacak?
 - **Karar (11 Aralık) — Devnet'te Jupiter kısıtı:** Devnet'te yalnızca doğrudan `deposit` test edilir. Swap + `deposit` vakit kalırsa mainnet'te küçük tutarla denenir (min-out yaklaşımı); olmazsa README ve raporda yol haritası olarak anlatılır.
-- `[Açık]` **`Jar` PDA seed şeması, `Vault` hesabı ve görsel metaveri:** Kavanoz adı ve TL hedefi yalnızca yerel depolamada (AsyncStorage) mı tutulacak, yoksa zincirde sabit boyutlu alan olarak mı? `Vault` özel PDA mı yoksa `Jar`'ın ATA'sı mı olacak?
+- **Karar (11 Aralık) — `Jar` PDA seed şeması, `Vault` hesabı ve görsel metaveri:** Kavanoz adı ve TL hedefi zincir dışında (uygulama yerel depolamasında) tutulur; `Jar` PDA seed'i `[b"jar", owner, jar_id.to_le_bytes()]`, `Vault` ise `[b"vault", jar.key()]` seed'li özel token hesabı PDA'sıdır (ATA değil).
 - **Karar (11 Aralık) — Bekleyen talep varken `request_withdraw`:** Reddedilir (`WithdrawAlreadyPending`). Aynı anda tek talep olur; miktarı değiştirmek için önce `cancel_withdraw`, sonra yeni talep (sayaç sıfırdan başlar).
 - **Karar (11 Aralık) — Demo modu:** Program her süreyi kabul eder, alt sınır 60 sn (`delay_seconds >= 60`). Uygulama 24 sa / 3 g / 7 g'nin yanında "Demo" etiketli 1 / 3 / 5 dk seçeneklerini yalnızca `EXPO_PUBLIC_DEMO_MODE=true` iken gösterir. Mainnet'e çıkılırsa alt sınır derleme bayrağıyla (örn. `mainnet` feature, min 24 sa) yükseltilir.
 - `[Açık]` **Onramp sandbox (vakit kalırsa):** Hangi onramp sağlayıcısının (Banxa, Mercuryo, MoonPay, Transak) TRY → Solana USDC desteği sandbox'ta çalışıyor?

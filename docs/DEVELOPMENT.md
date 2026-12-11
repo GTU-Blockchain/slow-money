@@ -157,4 +157,4 @@ Per `docs/TECHNICAL.md`, devnet does not host official XAUt0 or PAXG liquidity, 
 | `npm run lint` | Lints `proxy/` and `app/` |
 | `npm test` | Runs Vitest suites in `proxy/` and `app/` |
 | `npm run build:program` | Runs `anchor build` in `program/` |
-| `npm run test:program` | Runs `anchor test` in `program/` |
+| `npm run test:program` | Builds the program and runs LiteSVM tests in `program/` (no validator) |
