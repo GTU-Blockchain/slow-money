@@ -1,0 +1,12 @@
+{
+  "symbol": "USDC",
+  "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  "cluster": "mainnet-beta",
+  "fetchedAt": "2026-12-11T20:59:52.245Z",
+  "sourceUrl": "https://developers.circle.com/stablecoins/usdc-contract-addresses",
+  "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+  "lamports": 564001705209,
+  "executable": false,
+  "rentEpoch": 0,
+  "data": "AQAAAJj+huiNm+Lqi8HMpIeLKYjCQPUrhCS/tA7Rot3LXhmbbQG/Fes9HgAGAQEAAABicKqKWcWUBbRShshncubNEm6bil06OFNtN/e0FOi2Zw=="
+}

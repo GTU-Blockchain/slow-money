@@ -57,6 +57,16 @@ cd program && npm run faucet:devnet -- <address>
 
 Live spot prices, TRY conversion rates, historical series ("what if you hadn't withdrawn"), and OHLC data are fetched exclusively through `proxy/` using the CoinGecko API with mandatory TTL caching. Every screen displaying market data shows visible CoinGecko attribution.
 
+## Asset Risks
+
+Slow Money locks tokens inside a program-controlled Vault PDA without custodying user keys, but each supported mainnet asset retains issuer-level on-chain authorities:
+
+- **USDC** (SPL Token, Circle): Circle holds active **mint** and **freeze** authorities and can freeze token accounts (including a jar's vault).
+- **XAUt0** (SPL Token, USDT0 / LayerZero OFT): The operator holds active **mint** and **freeze** authorities and can freeze token accounts.
+- **PAXG** (Token-2022, Paxos): Paxos holds active **mint**, **freeze**, **mint close**, and **permanent delegate** authorities — the permanent delegate can transfer or burn tokens from any account, including a Slow Money vault PDA, independent of the jar delay. PAXG also includes **transfer fee** (currently `0 bps`) and **transfer hook** (currently disabled / null program ID) extensions whose configuration authorities remain active; if Paxos later enables a transfer hook program, withdrawals would require the hook's extra accounts. None of the three mints uses Token-2022 `Pausable` or frozen-by-default accounts.
+
+This information is factual and provided for transparency only; it is not investment advice.
+
 ## License
 
 [MIT](LICENSE)
