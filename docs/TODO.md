@@ -5,6 +5,7 @@ Görevi alan `(@?)` yerine adını yazar, bitince kutuyu işaretler. Teslim: **1
 **Asla kesilmeyecekler (MVP):** USDC ve XAUt0 kavanozları, Anchor programı (5 instruction), MWA bağlantısı, doğrudan `deposit` ile yatırma (devnet), geri sayım ve "bozmasaydın ne olurdu" ekranı, demo modu, APK.
 
 ## Kurulum ve hesaplar
+- [ ] **ÖNCE BU (son gün 12 Aralık):** Hackathon'un ücretsiz CoinGecko Analyst key'ine başvur; cüzdan uçları Analyst+ istiyor. Key yalnızca Vercel env'e girer `(@?)`
 - [ ] **ÖNCE BU (tüm ekip buna bağlı):** Monorepo iskeletini (`app/`, `program/`, `proxy/`), kök `package.json` komutlarını (`install:all`, `doctor`, `dev:proxy`, `dev:app`, `typecheck`, `lint`, `test`), `.gitignore` ve GitHub Actions `ci` iş akışını kur, `main` dalını koru (PR + yeşil `ci` zorunlu) `(@?)`
 - [ ] Ekip görev dağılımını netleştir (program, Android/MWA, proxy/CoinGecko, UI) `(@?)`
 - [ ] CoinGecko API key durumunu netleştir (kendi key'i mi, paylaşımlı mı), Jupiter API key ve Solana RPC (devnet + mainnet) anahtarlarını ayarla `(@?)`
@@ -27,6 +28,8 @@ Görevi alan `(@?)` yerine adını yazar, bitince kutuyu işaretler. Teslim: **1
 - [ ] Devnet'e deploy et, Program ID'yi paylaş ve `docs/TECHNICAL.md`'ye işle `(@?)`
 
 ## Proxy ve CoinGecko (`proxy/`)
+- [ ] (olmalı) `/cg/wallet`: `/onchain/wallets/{address}/balances?networks=solana` (Analyst+), kısa önbellek (~60 sn), adres log'lanmaz `(@?)`
+- [ ] (olmalı) `/cg/wallet-pnl`: `/onchain/wallets/{address}/pnl` (Analyst+), "spekülasyon ne kazandırdı/kaybettirdi" için `(@?)`
 - [ ] **ÖNCE BU (app ekranları ve mock'lar buna bağlı):** Uygulama ↔ proxy veri sözleşmesini `docs/proxy-api.md` ve `proxy/src/contract.ts`'te sabitle, proxy'yi 1. günden Vercel'e yayına al `(@?)`
 - [ ] Hono sunucu iskeleti, hız sınırı, hata/zaman aşımı yönetimi ve `ALLOWED_ORIGINS` `(@?)`
 - [ ] CoinGecko uçları ve önbellek: anlık fiyat + TL kuru (`/simple/price`), geçmiş seri (`/coins/{id}/market_chart`) `(@?)`
@@ -35,6 +38,8 @@ Görevi alan `(@?)` yerine adını yazar, bitince kutuyu işaretler. Teslim: **1
 - [ ] Proxy birim/sözleşme testleri `(@?)`
 
 ## Mobil uygulama (`app/`)
+- [ ] (olmalı) Cüzdan röntgeni ekranı: bağlanan adresin **mainnet** bakiyeleri (salt okunur) → stabil/altın, SOL ve büyükler, spekülatif yüzdeleri; "spekülatif kısmın %10'unu kavanoza taşı" → kavanoz oluşturma ekranını doldurur. Boş cüzdan/emülatör için mock ya da örnek adres `(@?)`
+- [ ] CoinGecko atıf metnini ve logosunu resmi atıf rehberiyle karşılaştır (tarayıcıdan; sayfa Cloudflare arkasında) `(@?)`
 - [ ] **ÖNCE BU (tüm ekranlar buna bağlı):** Proxy istemcisi + yerel mock katmanı (`EXPO_PUBLIC_USE_MOCKS=true`) ve MWA cüzdan bağlantısı `(@?)`
 - [ ] Ana ekran: kavanoz listesi, TL cinsinden hedef ve ilerleme halkası, CoinGecko atfı, "Not financial advice" notu `(@?)`
 - [ ] Kavanoz oluşturma akışı: ad, TL hedef, varlık seçimi (USDC, XAUt0; PAXG vakit kalırsa), bekleme süresi (üretim: 24s / 3g / 7g; devnet demo modu: dk) → `create_jar` `(@?)`
