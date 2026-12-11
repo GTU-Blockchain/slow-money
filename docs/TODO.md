@@ -11,7 +11,7 @@ Görevi alan `(@?)` yerine adını yazar, bitince kutuyu işaretler. Teslim: **1
 - [ ] ~~CoinGecko API key durumunu netleştir~~ (tamam: Analyst key Vercel'de); Jupiter API key ve Solana RPC (devnet + mainnet) anahtarlarını ayarla `(@?)`
 - [ ] XAUt0 ve PAXG resmi Solana mint adreslerini ve CoinGecko token ID'lerini doğrula, `docs/TECHNICAL.md`'ye işle `(@?)`
 - [x] `app/` için `npx solana-mobile@latest create` (`expo-kit-minimal`, TypeScript) şablonunu kur `(@ar0da)` — PR #2
-- [ ] Android Studio + emülatör (Phantom + Fake Wallet), Anchor CLI + Solana CLI (devnet test SOL) kurulumunu doğrula `(@?)` — Android Studio + emülatör, Anchor 0.31.1, Solana CLI ve devnet SOL hazır; kalan: emülatörde Fake Wallet / Phantom (devnet) ile bağlanma, uçtan uca denemede kapanır
+- [x] Android Studio + emülatör (fakewallet), Anchor CLI + Solana CLI (devnet test SOL) kurulumu `(@ar0da)` — emülatör denemesi için `witness_pixel` AVD kullanılır
 
 ## Risk doğrulama testleri
 - [ ] (olmalı, mainnet hedefi) Jupiter Swap V2 `/build` + Anchor `deposit` tek v0 işlemine (≤ 1232 bayt, CU sınırı içinde) sığıyor mu test et (`maxAccounts` merdiveni dahil), sonucu `docs/TECHNICAL.md`'ye yaz `(@?)`
@@ -43,9 +43,9 @@ Görevi alan `(@?)` yerine adını yazar, bitince kutuyu işaretler. Teslim: **1
 - [x] **ÖNCE BU (tüm ekranlar buna bağlı):** Proxy istemcisi + yerel mock katmanı (`EXPO_PUBLIC_USE_MOCKS=true`) ve MWA cüzdan bağlantısı `(@ar0da)` — mock katmanı + şablonun MWA bağlantısı (PR #2)
 - [ ] Ana ekran: kavanoz listesi, TL cinsinden hedef ve ilerleme halkası, CoinGecko atfı, "Not financial advice" notu `(@?)`
 - [ ] Kavanoz oluşturma akışı: ad, TL hedef, varlık seçimi (USDC, XAUt0; PAXG vakit kalırsa), bekleme süresi (üretim: 24s / 3g / 7g; devnet demo modu: dk) → `create_jar` `(@?)`
-- [ ] Tek dokunuşla para ekleme: doğrudan `deposit` (devnet) `(@?)`
-- [ ] İşlem katmanı: `app/src/services/` altında `create_jar` ve `deposit` işlemlerini IDL ile kuran, MWA ile imzalatan servis + cihazsız birim testleri; `jars/create.tsx`'i mock yerine buna bağla (görsel tasarım UI'daki arkadaşta) `(@?)`
-- [ ] Emülatörde uçtan uca deneme: Fake Wallet / Phantom (devnet) bağlan → kavanoz aç → test mint'iyle yatır → explorer'da doğrula `(@?)`
+- [x] Tek dokunuşla para ekleme: doğrudan `deposit` (devnet) `(@ar0da)`
+- [x] İşlem katmanı: `app/src/services/` altında `create_jar` ve `deposit` işlemlerini IDL ile kuran, MWA ile imzalatan servis + cihazsız birim testleri; `jars/create.tsx`'i mock yerine buna bağla (görsel tasarım UI'daki arkadaşta) `(@ar0da)` — `app/src/solana/`
+- [x] Emülatörde uçtan uca deneme: Fake Wallet / Phantom (devnet) bağlan → kavanoz aç → test mint'iyle yatır → explorer'da doğrula `(@ar0da)` — 11 Aralık, witness_pixel + fakewallet: kavanoz `3VtsbDYML8xnYUeL6HDXkY8tdxsQCLpZPD65uWe1y66i`, kasada 10 USDC
 - [x] **ÖNCE BU (emülatör denemesi buna bağlı):** Devnet test mint'leri (USDC, XAUt0 ve PAXG yerine) oluştur ve verilen adrese token gönderen faucet betiği yaz `(@ar0da)` — `npm run mints:devnet` / `npm run faucet:devnet -- <adres>`; adresler `app/src/config.ts`'te
 - [ ] (olmalı) Mainnet: programı deploy et, Jupiter swap + `deposit` (min-out) tek işlemde, `EXPO_PUBLIC_MAX_LIVE_USDC` tavanıyla küçük tutarla dene `(@?)`
 - [ ] README ve rapor: devnet/test mint notu; mainnet swap yapılamazsa yol haritası olarak yaz `(@?)`
