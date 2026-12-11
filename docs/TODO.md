@@ -2,7 +2,7 @@
 
 Görevi alan `(@?)` yerine adını yazar, bitince kutuyu işaretler. Teslim: **15 Aralık 2026 23:59 UTC** (16 Aralık 02:59 TR).
 
-**Asla kesilmeyecekler (MVP):** USDC ve XAUt0 kavanozları, Anchor programı (5 instruction), MWA bağlantısı, doğrudan `deposit` ile yatırma (yalnızca devnet; Jupiter swap + yatırma yol haritasında), geri sayım ve "bozmasaydın ne olurdu" ekranı, demo modu, APK.
+**Asla kesilmeyecekler (MVP):** USDC ve XAUt0 kavanozları, Anchor programı (5 instruction), MWA bağlantısı, doğrudan `deposit` ile yatırma (devnet), geri sayım ve "bozmasaydın ne olurdu" ekranı, demo modu, APK.
 
 ## Kurulum ve hesaplar
 - [ ] **ÖNCE BU (tüm ekip buna bağlı):** Monorepo iskeletini (`app/`, `program/`, `proxy/`), kök `package.json` komutlarını (`install:all`, `doctor`, `dev:proxy`, `dev:app`, `typecheck`, `lint`, `test`), `.gitignore` ve GitHub Actions `ci` iş akışını kur, `main` dalını koru (PR + yeşil `ci` zorunlu) `(@?)`
@@ -13,7 +13,7 @@ Görevi alan `(@?)` yerine adını yazar, bitince kutuyu işaretler. Teslim: **1
 - [ ] Android Studio + emülatör (Phantom + Fake Wallet), Anchor CLI + Solana CLI (devnet test SOL) kurulumunu doğrula `(@?)`
 
 ## Risk doğrulama testleri
-- [ ] (yol haritası, hackathon sürümünde yok) Jupiter Swap V2 `/build` + Anchor `deposit` tek v0 işlemine (≤ 1232 bayt, CU sınırı içinde) sığıyor mu test et (`maxAccounts` merdiveni dahil), sonucu `docs/TECHNICAL.md`'ye yaz `(@?)`
+- [ ] (olmalı, mainnet hedefi) Jupiter Swap V2 `/build` + Anchor `deposit` tek v0 işlemine (≤ 1232 bayt, CU sınırı içinde) sığıyor mu test et (`maxAccounts` merdiveni dahil), sonucu `docs/TECHNICAL.md`'ye yaz `(@?)`
 - [ ] Token-2022 `transfer_checked` testi: XAUt0 ve PAXG mint'leriyle `token_interface` kasa yatırma/çekme davranışını doğrula, sonucu `docs/TECHNICAL.md`'ye yaz `(@?)`
 - [ ] Android yerel bildirim testi: backend olmadan uygulama kapalıyken zamanlanmış çekim bildiriminin zamanında geldiğini emülatörde doğrula `(@?)`
 - [ ] CoinGecko çağrı bütçesi ölçümü: ana ekran + geri sayım ekranının önbellekli çağrı sayısını ölç, TTL'leri sabitle `(@?)`
@@ -40,7 +40,8 @@ Görevi alan `(@?)` yerine adını yazar, bitince kutuyu işaretler. Teslim: **1
 - [ ] Kavanoz oluşturma akışı: ad, TL hedef, varlık seçimi (USDC, XAUt0; PAXG vakit kalırsa), bekleme süresi (üretim: 24s / 3g / 7g; devnet demo modu: dk) → `create_jar` `(@?)`
 - [ ] Tek dokunuşla para ekleme: doğrudan `deposit` (devnet) `(@?)`
 - [ ] Devnet test mint'leri (USDC, XAUt0 ve PAXG yerine) oluştur ve faucet/airdrop betiği yaz `(@?)`
-- [ ] README ve rapor: "yalnızca devnet, swap + yatırma yol haritasında" notu `(@?)`
+- [ ] (olmalı) Mainnet: programı deploy et, Jupiter swap + `deposit` (min-out) tek işlemde, `EXPO_PUBLIC_MAX_LIVE_USDC` tavanıyla küçük tutarla dene `(@?)`
+- [ ] README ve rapor: devnet/test mint notu; mainnet swap yapılamazsa yol haritası olarak yaz `(@?)`
 - [ ] Çekim talebi (`request_withdraw`), geri sayım ekranı ve CoinGecko geçmiş verisiyle **"bozmasaydın ne olurdu"** karşılaştırması `(@?)`
 - [ ] Yerel bildirim planlama ("Hâlâ istiyor musun?"), çekim onay (`withdraw`) ve iptal (`cancel_withdraw`) akışları `(@?)`
 - [ ] PAXG ikinci altın seçeneği (Token-2022 risk testi sonrası) (olmalı) `(@?)`

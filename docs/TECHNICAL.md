@@ -55,7 +55,7 @@ Uygulama hiçbir API key taşımaz ve özel anahtar görmez. Proxy işlem imzala
 |---|---|---|---|
 | `create_jar` | `owner` | `Jar` PDA ve `Vault` token hesabını oluşturur, `delay_seconds` değerini sabitler | `delay_seconds` izinli aralıkta olmalı. Süreyi kısaltan/değiştiren bir instruction yoktur. |
 | `deposit` | `depositor` (varsayılan `owner`) | Yatıranın token hesabından `Vault`'a `transfer_checked` ile ham miktar aktarır | `amount > 0`, mint eşleşmeli. Jupiter swap ile aynı işlemde çağrılabilir. |
-| `request_withdraw` | `owner` | Çekim talebi başlatır: `pending_withdraw_amount` ve `withdraw_requested_at = Clock::unix_timestamp` yazar | `amount > 0`, `amount <= vault.amount`; aktif talep varken yeniden talep davranışı `[Açık]`. |
+| `request_withdraw` | `owner` | Çekim talebi başlatır: `pending_withdraw_amount` ve `withdraw_requested_at = Clock::unix_timestamp` yazar | `amount > 0`, `amount <= vault.amount`; aktif talep varken reddedilir (`WithdrawAlreadyPending`). |
 | `cancel_withdraw` | `owner` | Bekleyen çekim talebini sıfırlar (`pending_withdraw_amount = 0`, `withdraw_requested_at = 0`) | Aktif talep olmalı. Fonlar kasada kalır. |
 | `withdraw` | `owner` | `Jar` PDA imzasıyla `Vault`'tan `owner` token hesabına `transfer_checked` yapar ve talebi sıfırlar | Aktif talep olmalı ve **`now >= withdraw_requested_at + delay_seconds`** koşulu sağlanmalı. |
 
@@ -63,11 +63,13 @@ Uygulama hiçbir API key taşımaz ve özel anahtar görmez. Proxy işlem imzala
 
 - Üretim seçenekleri: **24 saat** (`86_400` sn), **3 gün** (`259_200` sn), **7 gün** (`604_800` sn).
 - `delay_seconds` oluşturulduktan sonra değiştirilemez.
-- **Demo modu:** 3 dakikalık hackathon videosunda 7 günlük bekleme gösterilemeyeceği için devnet'te bekleme süresi dakika cinsinden (örn. 1–5 dk) seçilebilir. Demo modu `README.md`'de açıkça belgelenir. Mainnet derlemesinde dakika cinsinden süreler kapalı tutulur (feature flag mi, ayrı devnet dağıtımı mı `[Açık]`).
+- **Demo modu:** 3 dakikalık hackathon videosunda 7 günlük bekleme gösterilemeyeceği için devnet'te bekleme süresi dakika cinsinden (örn. 1–5 dk) seçilebilir. Demo modu `README.md`'de açıkça belgelenir. Mainnet derlemesinde dakika cinsinden süreler kapalı tutulur (alt sınır 60 sn; mainnet'te derleme bayrağıyla yükseltilir).
 
-> **Karar (11 Aralık):** Hackathon sürümünde program **yalnızca devnet**'te çalışır ve para ekleme **doğrudan `deposit`** ile yapılır (kullanıcı kavanoz varlığını zaten cüzdanında tutar). Jupiter devnet'te gerçek likidite sunmadığı için swap + `deposit` tek işlemi bu sürümde yok; aşağıdaki akış yol haritasıdır ve `README.md` ile rapora böyle yazılır. Devnet'te XAUt0/PAXG olmadığı için bu varlıklar devnet'te **kendi test mint'lerimizle** temsil edilir (README'de belirtilir); fiyatlar CoinGecko'dan gerçek varlıklara göre gösterilir.
+> **Karar (11 Aralık):** Program önce **devnet**'te geliştirilir ve para ekleme **doğrudan `deposit`** ile test edilir. Jupiter devnet'te gerçek likidite sunmadığı için swap + `deposit` tek işlemi devnet'te denenemez. Devnet'te XAUt0/PAXG olmadığı için bu varlıklar **kendi test mint'lerimizle** temsil edilir (README'de belirtilir); fiyatlar CoinGecko'dan gerçek varlıklara göre gösterilir.
+>
+> **Hedef (vakit kalırsa) — mainnet swap:** Aynı program mainnet'e deploy edilir (kod ağdan bağımsızdır; değişen yalnızca program ID, RPC, mint adresleri ve demo alt sınırıdır). Swap + `deposit` önce **min-out yaklaşımıyla** yapılır: `deposit(amount = otherAmountThreshold)`; programda değişiklik gerekmez, artık (dust) kullanıcının cüzdanında kalır. Bakiye farkını yatıran ayrı instruction sonraya kalır. Mainnet denemeleri `EXPO_PUBLIC_MAX_LIVE_USDC` tavanıyla, küçük tutarla yapılır. Yapılamazsa README ve raporda yol haritası olarak anlatılır.
 
-## Yatırma akışı (Jupiter Swap + Deposit) — yol haritası
+## Yatırma akışı (Jupiter Swap + Deposit) — mainnet hedefi
 
 İki yol vardır:
 
@@ -152,11 +154,11 @@ Bu varsayımlar erken aşamada test edilecek ve ölçüm sonuçları bu bölüme
 - `[Açık]` **PAXG resmi Solana mint adresi:** Paxos kaynağından doğrulanıp sabit kodlanacak.
 - `[Açık]` **USDC devnet test mint'i:** Devnet'te Circle resmi devnet USDC mint'i mi yoksa program testleri için kendi test mint'imiz mi kullanılacak?
 - `[Açık]` **CoinGecko token ID'leri:** XAUt0 (veya karşılığı XAUt) ve PAXG için `/simple/price` ve `/coins/{id}/market_chart` uçlarında kullanılacak kesin ID'ler doğrulanacak.
-- `[Açık]` (yol haritası, hackathon sürümünü etkilemez) **Swap + `deposit` tutarı:** Tek işlemde ExactIn swap çıktısı değişebildiği için `deposit`'e `otherAmountThreshold` mı geçilecek, yoksa swap sonrası artan bakiye farkını yatıran bir instruction yaklaşımı mı kullanılacak?
-- **Karar (11 Aralık) — Devnet'te Jupiter kısıtı:** Program yalnızca devnet'te; sadece doğrudan `deposit` test edilir. Swap + `deposit` yol haritasına alındı (README ve raporda belirtilir).
+- **Karar (11 Aralık) — Swap + `deposit` tutarı:** İlk sürüm min-out (`otherAmountThreshold`), program değişikliği yok. Bakiye farkı yaklaşımı sonraya. Önceki soru: Tek işlemde ExactIn swap çıktısı değişebildiği için `deposit`'e `otherAmountThreshold` mı geçilecek, yoksa swap sonrası artan bakiye farkını yatıran bir instruction yaklaşımı mı kullanılacak?
+- **Karar (11 Aralık) — Devnet'te Jupiter kısıtı:** Devnet'te yalnızca doğrudan `deposit` test edilir. Swap + `deposit` vakit kalırsa mainnet'te küçük tutarla denenir (min-out yaklaşımı); olmazsa README ve raporda yol haritası olarak anlatılır.
 - `[Açık]` **`Jar` PDA seed şeması, `Vault` hesabı ve görsel metaveri:** Kavanoz adı ve TL hedefi yalnızca yerel depolamada (AsyncStorage) mı tutulacak, yoksa zincirde sabit boyutlu alan olarak mı? `Vault` özel PDA mı yoksa `Jar`'ın ATA'sı mı olacak?
-- `[Açık]` **Bekleyen çekim talebi varken `request_withdraw`:** Mevcut talebin üzerine yazıp sayacı sıfırlamaya izin verilecek mi, yoksa önce `cancel_withdraw` şartı mı aranacak?
-- `[Açık]` **Demo modu ayrımı:** Dakika cinsinden bekleme süreleri Anchor derleme feature flag'i (`demo-mode`) ile mi yoksa ayrı devnet programı ile mi sınırlandırılacak?
+- **Karar (11 Aralık) — Bekleyen talep varken `request_withdraw`:** Reddedilir (`WithdrawAlreadyPending`). Aynı anda tek talep olur; miktarı değiştirmek için önce `cancel_withdraw`, sonra yeni talep (sayaç sıfırdan başlar).
+- **Karar (11 Aralık) — Demo modu:** Program her süreyi kabul eder, alt sınır 60 sn (`delay_seconds >= 60`). Uygulama 24 sa / 3 g / 7 g'nin yanında "Demo" etiketli 1 / 3 / 5 dk seçeneklerini yalnızca `EXPO_PUBLIC_DEMO_MODE=true` iken gösterir. Mainnet'e çıkılırsa alt sınır derleme bayrağıyla (örn. `mainnet` feature, min 24 sa) yükseltilir.
 - `[Açık]` **Onramp sandbox (vakit kalırsa):** Hangi onramp sağlayıcısının (Banxa, Mercuryo, MoonPay, Transak) TRY → Solana USDC desteği sandbox'ta çalışıyor?
 - `[Açık]` **CoinGecko key paylaşımı ve önbellek TTL'leri:** Slow Money kendi key'ini mi kullanacak, yoksa Tap & Swap Pay ile paylaşılacak mı? Kesin önbellek süreleri ölçümle belirlenecek.
 - `[Açık]` **Görev dağılımı:** Program (Anchor), Android/MWA, Proxy/CoinGecko ve UI sahipleri.
