@@ -73,6 +73,7 @@ jobs:
         env:
           EXPO_PUBLIC_PROXY_URL: 'http://10.0.2.2:8787'
           EXPO_PUBLIC_SOLANA_CLUSTER: 'devnet'
+          EXPO_PUBLIC_PROGRAM_ID: '2HZfNNH89pwjMVX1c1UZe3mJW8YSvQDQFeptk77Sy9pu'
           EXPO_PUBLIC_DEMO_MODE: 'true'
           EXPO_PUBLIC_SIMULATE_ONLY: 'true'
           EXPO_PUBLIC_USE_MOCKS: 'true'
@@ -86,6 +87,7 @@ jobs:
     env:
       EXPO_PUBLIC_PROXY_URL: 'https://slow-money.vercel.app'
       EXPO_PUBLIC_SOLANA_CLUSTER: 'devnet'
+      EXPO_PUBLIC_PROGRAM_ID: '2HZfNNH89pwjMVX1c1UZe3mJW8YSvQDQFeptk77Sy9pu'
       EXPO_PUBLIC_DEMO_MODE: 'true'
       EXPO_PUBLIC_SIMULATE_ONLY: 'true'
       EXPO_PUBLIC_USE_MOCKS: ${{ github.event_name == 'workflow_dispatch' && (inputs.use_mocks && 'true' || 'false') || 'true' }}
