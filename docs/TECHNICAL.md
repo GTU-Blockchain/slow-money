@@ -1,0 +1,160 @@
+# Teknik Dokümantasyon
+
+Slow Money'nin nasıl çalıştığının kısa özeti. `[Açık]` işaretli konular henüz karar verilmemiş ya da test edilmemiştir. Ürün kapsamı ve bağlam için bkz. `docs/idea.md`.
+
+## Mimari
+
+```
+Android uygulaması (Seeker) ──MWA──> Cüzdan (Phantom / Fake Wallet / Seed Vault)
+        │
+        ├──> Proxy (Hono / Vercel; API key'ler burada) ──> CoinGecko API
+        │                                               ├─> Jupiter Swap V2 /build
+        │                                               └─> Solana RPC
+        │
+        └──(imzalı işlem, RPC üzerinden)──> Anchor Programı (Slow Money Vault PDA)
+```
+
+| Bileşen | Görevi | Teknoloji |
+|---|---|---|
+| Android uygulaması | Kavanoz ekranları, hedef/ilerleme halkası, geri sayım ve "bozmasaydın ne olurdu" ekranı, yerel bildirim, işlem kurma | `npx solana-mobile@latest create` (`expo-kit-minimal`), TypeScript, Expo + React Native, MWA |
+| Cüzdan | İşlemleri imzalamak | Mobile Wallet Adapter (MWA) |
+| Anchor programı (`program/`) | Kavanoz durumu, kasa PDA, kısaltılamayan çekim gecikmesi | Rust + Anchor (`anchor-spl::token_interface`) |
+| Proxy (`proxy/`) | API key saklama, istek yönlendirme, önbellek, hız sınırı | Node + TypeScript (Hono), yerelde Node, canlıda Vercel (1. günden yayında) |
+| CoinGecko | Anlık fiyat, TL kuru (`vs_currencies=try`), geçmiş fiyat serisi (`market_chart`), OHLCV | REST API (yalnızca proxy üzerinden) |
+| Jupiter | Tek işlemde takas + yatırma için ham swap talimatları | Swap V2 `/build`, ExactIn (proxy üzerinden) |
+| Solana RPC | Kavanoz hesapları, bakiye okuma, simülasyon ve işlem gönderimi | Helius / QuickNode (önce devnet) |
+
+Uygulama hiçbir API key taşımaz ve özel anahtar görmez. Proxy işlem imzalamaz, fonlara erişmez. Uygulama ↔ proxy veri biçimi `docs/proxy-api.md` ve `proxy/src/contract.ts`'te birlikte tanımlanır; biri değiştiğinde diğeri aynı PR'da güncellenir.
+
+## Anchor programı (`program/`)
+
+### İlkeler
+
+- Fonlar programın kontrolündeki kasa token hesabında (PDA) durur; çekim yetkisi yalnızca kavanoz sahibindedir (`owner`).
+- Zincir üstünde zorunlu kılınan tek kural bekleme süresidir (`delay_seconds`).
+- Hedef tutar (örn. 40.000 TL) yalnızca ekranda gösterilir; zincir üstünde oracle kullanılmaz.
+- Tüm token transferlerinde `anchor_spl::token_interface` (`Mint`, `TokenAccount`, `TokenInterface`) ve `transfer_checked` kullanılır. Böylece klasik SPL (USDC) ve Token-2022 (PAXG, ileride xStocks) aynı programla desteklenir.
+- Zincirde her zaman ham token miktarı (`u64`) tutulur. Token-2022 Scaled UI Amount (örn. ileride xStocks) çarpanı yalnızca UI katmanında uygulanır.
+
+### Hesaplar ve PDA'lar
+
+- **`Jar` hesabı (PDA):** Seeds `[b"jar", owner.key().as_ref(), &jar_id.to_le_bytes()]` (birden fazla kavanoz desteği için; kesin seed şeması ve görsel metaverinin zincir/cihaz ayrımı `[Açık]`).
+  - `owner: Pubkey` — kavanozun sahibi (tek çekim yetkilisi)
+  - `jar_id: u64` — kullanıcı bazlı kavanoz kimliği
+  - `mint: Pubkey` — kavanozun kabul ettiği varlık mint'i
+  - `vault: Pubkey` — program kasasının token hesabı
+  - `delay_seconds: i64` — kavanoz açılırken sabitlenir, **asla değiştirilemez**
+  - `pending_withdraw_amount: u64` — bekleyen çekim tutarı (`0` ise aktif talep yok)
+  - `withdraw_requested_at: i64` — talebin `Clock::unix_timestamp` zamanı (`0` ise aktif talep yok)
+  - `bump: u8`
+- **`Vault` token hesabı (PDA):** Seeds `[b"vault", jar.key().as_ref()]`, `token::mint = mint`, `token::authority = jar`, `token::token_program = token_program` (veya `Jar` PDA'sının ATA'sı `[Açık]`).
+
+### Instruction'lar (5 adet)
+
+| Instruction | İmzalayan | İşlev | Kontroller |
+|---|---|---|---|
+| `create_jar` | `owner` | `Jar` PDA ve `Vault` token hesabını oluşturur, `delay_seconds` değerini sabitler | `delay_seconds` izinli aralıkta olmalı. Süreyi kısaltan/değiştiren bir instruction yoktur. |
+| `deposit` | `depositor` (varsayılan `owner`) | Yatıranın token hesabından `Vault`'a `transfer_checked` ile ham miktar aktarır | `amount > 0`, mint eşleşmeli. Jupiter swap ile aynı işlemde çağrılabilir. |
+| `request_withdraw` | `owner` | Çekim talebi başlatır: `pending_withdraw_amount` ve `withdraw_requested_at = Clock::unix_timestamp` yazar | `amount > 0`, `amount <= vault.amount`; aktif talep varken yeniden talep davranışı `[Açık]`. |
+| `cancel_withdraw` | `owner` | Bekleyen çekim talebini sıfırlar (`pending_withdraw_amount = 0`, `withdraw_requested_at = 0`) | Aktif talep olmalı. Fonlar kasada kalır. |
+| `withdraw` | `owner` | `Jar` PDA imzasıyla `Vault`'tan `owner` token hesabına `transfer_checked` yapar ve talebi sıfırlar | Aktif talep olmalı ve **`now >= withdraw_requested_at + delay_seconds`** koşulu sağlanmalı. |
+
+### Gecikme kuralı ve Demo modu
+
+- Üretim seçenekleri: **24 saat** (`86_400` sn), **3 gün** (`259_200` sn), **7 gün** (`604_800` sn).
+- `delay_seconds` oluşturulduktan sonra değiştirilemez.
+- **Demo modu:** 3 dakikalık hackathon videosunda 7 günlük bekleme gösterilemeyeceği için devnet'te bekleme süresi dakika cinsinden (örn. 1–5 dk) seçilebilir. Demo modu `README.md`'de açıkça belgelenir. Mainnet derlemesinde dakika cinsinden süreler kapalı tutulur (feature flag mi, ayrı devnet dağıtımı mı `[Açık]`).
+
+## Yatırma akışı (Jupiter Swap + Deposit)
+
+İki yol vardır:
+
+1. **Doğrudan yatırma:** Kullanıcının elinde zaten kavanoz varlığı (örn. USDC veya XAUt0) varsa tek MWA imzasıyla doğrudan `deposit` çağrılır.
+2. **Tek dokunuşla takas + yatırma:** Kullanıcı cüzdanındaki başka bir token'ı (örn. SOL, memecoin veya USDC → XAUt0) tek atomik işlemde takas edip kasaya yatırır.
+
+### Tek işlem talimat sırası
+
+Jupiter Swap V2 `/build` (ExactIn) kullanılır (`/order` özel talimat eklemeye izin vermez).
+
+| Sıra | Talimat | Kaynak |
+|---|---|---|
+| 1 | Compute unit limit (`SetComputeUnitLimit`) | Jupiter / Uygulama |
+| 2 | Compute unit fiyatı (`SetComputeUnitPrice`) | Jupiter |
+| 3 | Setup talimatları | Jupiter |
+| 4 | Swap talimatı (çıktı kullanıcının hedef varlık ATA'sına) | Jupiter |
+| 5 | Slow Money `deposit` (`transfer_checked`: kullanıcı ATA → `Vault`) | Uygulama / Anchor |
+| 6 | Cleanup talimatı (varsa) | Jupiter |
+| 7 | `otherInstructions`, `tipInstruction` (varsa) | Jupiter |
+
+- **Boyut sınırı:** İşlem 1232 baytı aşarsa `maxAccounts` 64 → 40 → 30 → 20 düşürülür; yine sığmazsa kullanıcıya açık uyarıyla iki işlemli yedeğe düşülür (risk testi sonucu güncellenecek).
+- **Slippage ve `deposit` miktarı:** ExactIn swap çıktısı değişebildiği için 5. adımda `deposit`'e `otherAmountThreshold` (minimum garanti çıktı) mı verileceği yoksa swap sonrası bakiye farkının mı yatırılacağı `[Açık]`.
+- **İmza ve gönderim:** İmza öncesi ön simülasyon (`sigVerify: false`), ardından tek MWA `signTransactions` çağrısı. `EXPO_PUBLIC_SIMULATE_ONLY=true` iken yalnızca imzalı simülasyon yapılır, işlem yayınlanmaz.
+
+## Çekim, geri sayım ve "Bozmasaydın ne olurdu" akışı
+
+1. **Çekim talebi:** Kullanıcı tutarı seçer → MWA ile `request_withdraw` imzalar → zincirde `withdraw_requested_at` kaydedilir.
+2. **Geri sayım ekranı:** Kalan süre `withdraw_requested_at + delay_seconds - now` üzerinden gösterilir. Aynı ekranda CoinGecko geçmiş verisiyle (`/coins/{id}/market_chart`) **"bozmasaydın ne olurdu"** karşılaştırması gösterilir (kilitli varlığın getirisi, çekilseydi ne olacağı ve meme coin / piyasa ortalamasıyla karşılaştırma).
+3. **Yerel bildirim:** Backend gerektirmeden Android'in yerel zamanlayıcısıyla bekleme bitimine bildirim kurulur: *"Hâlâ istiyor musun?"*. Bildirim çekim ekranını açar: **Çek** (`withdraw`) ya da **İptal et** (`cancel_withdraw`). İptal edilirse zamanlanmış bildirim de temizlenir.
+4. **Paylaşılabilir kart (vakit kalırsa):** CoinGecko OHLCV verisiyle "DCA vs panik" kartı.
+
+**Dil ve yasal not:** Uygulama hiçbir ekranda "altın al" ya da "SPY al" demez; varlığı kullanıcı seçer. Ekranlarda ve `README.md`'de *"Not financial advice"* notu bulunur.
+
+## CoinGecko kullanımı ve proxy önbelleği
+
+Tüm CoinGecko istekleri `proxy/` üzerinden gider. API key yalnızca `proxy/.env` ve Vercel ortam değişkenlerindedir. Veri gösterilen her ekranda görünür CoinGecko atfı bulunur.
+
+| Veri | CoinGecko ucu | Kullanım | Önerilen önbellek |
+|---|---|---|---|
+| Anlık token fiyatları | `/simple/price` (`vs_currencies=usd,try`) | Kavanoz değeri, hedefe ilerleme halkası | Saniyeler (örn. 15–30 sn) `[Açık]` |
+| TL kuru | `/simple/price` (`vs_currencies=try`) | Yerel para cinsinden hedef ve bakiye | Birkaç dakika (örn. 300 sn) `[Açık]` |
+| Geçmiş seri | `/coins/{id}/market_chart` | Geri sayım ekranında "bozmasaydın ne olurdu" | Uzun (örn. 15–60 dk) `[Açık]` |
+| OHLCV | `/coins/{id}/ohlc` | Paylaşılabilir "DCA vs panik" kartı (vakit kalırsa) | Uzun (örn. 15–60 dk) `[Açık]` |
+| Jupiter swap teklifi | — (Jupiter `/build`) | Tek işlemde takas + yatırma | Yok (her imzadan önce taze) |
+| Kavanoz durumu / bakiye | — (Solana RPC) | Kavanoz bakiyesi ve çekim talebi | Yok |
+
+Tap & Swap Pay ile aynı CoinGecko key'inin paylaşılma ihtimali olduğu için önbellek ve hız sınırı zorunludur. Kesin TTL'ler çağrı bütçesi testiyle belirlenecektir.
+
+## Varlık tablosu
+
+`docs/idea.md`'deki 10 Aralık araştırmasına dayanır. Doğrulanmamış mint adresleri uydurulmaz; testten önce resmi kaynaklardan doğrulanıp sabit kodlanır.
+
+| Varlık | Token standardı | Mint adresi | Kasa ve likidite notu | Kapsam |
+|---|---|---|---|---|
+| **USDC** | Klasik SPL | Resmi mainnet ve devnet mint'leri doğrulanacak `[Açık]` | Derin likidite; giriş kapısı varlığı | **MVP (kesin)** |
+| **XAUt0** (Tether Gold, LayerZero OFT) | Doğrulanacak `[Açık]` | Tether / USDT0 dokümanından doğrulanacak `[Açık]` | Solana'da ~11M $ piyasa değeri, ~1,6M $ likidite, ~198K $ günlük hacim (Tem 2026); 1:1 XAUt karşılıklı, Everdawn Labs işletiyor | **MVP (yıldız varlık)** |
+| **PAXG** (Paxos Solana) | Token-2022 | Resmi Paxos mint'i doğrulanıp sabit kodlanacak `[Açık]` | Birden fazla sahte/Wormhole "PAXG" mint'i var; yalnızca resmi Paxos mint'i kabul edilir | **İkinci altın seçeneği** (Token-2022 testi sonrası; vakit kalırsa) |
+| **SPYx / QQQx** (xStocks, Backed) | Token-2022 | MVP dışı `[Açık]` | Permanent delegate (ihraççı kasadaki token'ı taşıyabilir — kullanıcıya açıklanmalı). Transfer hook kurulu ama kapalı (açılırsa CPI'a ek hesaplar gerekir). Scaled UI Amount (ham miktarı tut, ekranda çarpanla göster). Backed bölge kısıtları kontrol edilmedi. | **MVP sonrası** (önce devnet kasa testi) |
+
+**TL'den alım notu:** BiLira (`TRYB`) 10 Aralık'ta Jupiter'da rota vermediği ve doğrulanmamış göründüğü için demoda yoktur, yalnızca yol haritasındadır. Vakit kalırsa onramp sandbox (Banxa vb.) eklenir.
+
+## Güvenlik ve güvenli varsayılanlar
+
+- API key'ler yalnızca `proxy/.env` ve Vercel'dedir; repoda yalnızca `.env.example` bulunur.
+- Geliştirme ve ilk testler **devnet** üzerinde yapılır (`EXPO_PUBLIC_SOLANA_CLUSTER=devnet`).
+- UI geliştirme `EXPO_PUBLIC_USE_MOCKS=true` ile başlar; mock fiyatlar canlı işleme asla geçmez.
+- Varsayılan güvenli mod `EXPO_PUBLIC_SIMULATE_ONLY=true`; canlı mainnet denemelerinde tek işlem üst sınırı `EXPO_PUBLIC_MAX_LIVE_USDC` ile sınırlanır.
+- Demo modu (dakika cinsinden gecikme) yalnızca devnet'te açıktır.
+
+## Riskli varsayımlar ve erken doğrulama testleri
+
+Bu varsayımlar erken aşamada test edilecek ve ölçüm sonuçları bu bölüme eklenecektir:
+
+1. **Jupiter swap + Anchor `deposit` tek işlem boyutu:** Swap talimatları + LUT'lar + `deposit` çağrısı 1232 bayt ve CU limitinin altında tek v0 işlemine sığıyor mu; `maxAccounts` merdiveni gerekiyor mu?
+2. **Token-2022 `transfer_checked` uyumluluğu:** Anchor programının `token_interface` + `transfer_checked` yolu XAUt0 ve PAXG mint'leriyle (uzantılar dahil) sorunsuz yatırma ve çekme yapıyor mu?
+3. **Android yerel bildirim güvenilirliği:** Backend olmadan Android yerel zamanlayıcısı (Expo Notifications / AlarmManager) uygulama kapalıyken çekim süresi dolduğunda bildirimi zamanında ateşliyor mu?
+4. **CoinGecko çağrı bütçesi:** Ana ekran + geri sayım / counterfactual akışının önbellekli dakikalık çağrı tüketimi plan limitine sığıyor mu?
+
+## Açık sorular
+
+- `[Açık]` **XAUt0 resmi Solana mint adresi ve token standardı:** Tether veya USDT0 dokümanından doğrulanacak (SPL mi, Token-2022 mi?).
+- `[Açık]` **PAXG resmi Solana mint adresi:** Paxos kaynağından doğrulanıp sabit kodlanacak.
+- `[Açık]` **USDC devnet test mint'i:** Devnet'te Circle resmi devnet USDC mint'i mi yoksa program testleri için kendi test mint'imiz mi kullanılacak?
+- `[Açık]` **CoinGecko token ID'leri:** XAUt0 (veya karşılığı XAUt) ve PAXG için `/simple/price` ve `/coins/{id}/market_chart` uçlarında kullanılacak kesin ID'ler doğrulanacak.
+- `[Açık]` **Swap + `deposit` tutarı:** Tek işlemde ExactIn swap çıktısı değişebildiği için `deposit`'e `otherAmountThreshold` mı geçilecek, yoksa swap sonrası artan bakiye farkını yatıran bir instruction yaklaşımı mı kullanılacak?
+- `[Açık]` **Devnet'te Jupiter kısıtı:** Jupiter devnet'te gerçek likidite sunmadığı için devnet'te doğrudan `deposit`, mainnet (veya simülasyon modu) üzerinde swap + `deposit` mi test edilecek?
+- `[Açık]` **`Jar` PDA seed şeması, `Vault` hesabı ve görsel metaveri:** Kavanoz adı ve TL hedefi yalnızca yerel depolamada (AsyncStorage) mı tutulacak, yoksa zincirde sabit boyutlu alan olarak mı? `Vault` özel PDA mı yoksa `Jar`'ın ATA'sı mı olacak?
+- `[Açık]` **Bekleyen çekim talebi varken `request_withdraw`:** Mevcut talebin üzerine yazıp sayacı sıfırlamaya izin verilecek mi, yoksa önce `cancel_withdraw` şartı mı aranacak?
+- `[Açık]` **Demo modu ayrımı:** Dakika cinsinden bekleme süreleri Anchor derleme feature flag'i (`demo-mode`) ile mi yoksa ayrı devnet programı ile mi sınırlandırılacak?
+- `[Açık]` **Onramp sandbox (vakit kalırsa):** Hangi onramp sağlayıcısının (Banxa, Mercuryo, MoonPay, Transak) TRY → Solana USDC desteği sandbox'ta çalışıyor?
+- `[Açık]` **CoinGecko key paylaşımı ve önbellek TTL'leri:** Slow Money kendi key'ini mi kullanacak, yoksa Tap & Swap Pay ile paylaşılacak mı? Kesin önbellek süreleri ölçümle belirlenecek.
+- `[Açık]` **Görev dağılımı:** Program (Anchor), Android/MWA, Proxy/CoinGecko ve UI sahipleri.

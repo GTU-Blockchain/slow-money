@@ -1,0 +1,28 @@
+# Env (only .env.example is committed)
+.env
+.env.*
+!.env.example
+
+# Node
+node_modules/
+dist/
+.vercel/
+
+# Expo / Android
+.expo/
+app/android/
+app/ios/
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# Anchor / Rust
+program/target/
+program/.anchor/
+test-ledger/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
