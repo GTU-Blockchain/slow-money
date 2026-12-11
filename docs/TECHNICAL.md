@@ -65,7 +65,9 @@ Uygulama hiçbir API key taşımaz ve özel anahtar görmez. Proxy işlem imzala
 - `delay_seconds` oluşturulduktan sonra değiştirilemez.
 - **Demo modu:** 3 dakikalık hackathon videosunda 7 günlük bekleme gösterilemeyeceği için devnet'te bekleme süresi dakika cinsinden (örn. 1–5 dk) seçilebilir. Demo modu `README.md`'de açıkça belgelenir. Mainnet derlemesinde dakika cinsinden süreler kapalı tutulur (feature flag mi, ayrı devnet dağıtımı mı `[Açık]`).
 
-## Yatırma akışı (Jupiter Swap + Deposit)
+> **Karar (11 Aralık):** Hackathon sürümünde program **yalnızca devnet**'te çalışır ve para ekleme **doğrudan `deposit`** ile yapılır (kullanıcı kavanoz varlığını zaten cüzdanında tutar). Jupiter devnet'te gerçek likidite sunmadığı için swap + `deposit` tek işlemi bu sürümde yok; aşağıdaki akış yol haritasıdır ve `README.md` ile rapora böyle yazılır. Devnet'te XAUt0/PAXG olmadığı için bu varlıklar devnet'te **kendi test mint'lerimizle** temsil edilir (README'de belirtilir); fiyatlar CoinGecko'dan gerçek varlıklara göre gösterilir.
+
+## Yatırma akışı (Jupiter Swap + Deposit) — yol haritası
 
 İki yol vardır:
 
@@ -150,8 +152,8 @@ Bu varsayımlar erken aşamada test edilecek ve ölçüm sonuçları bu bölüme
 - `[Açık]` **PAXG resmi Solana mint adresi:** Paxos kaynağından doğrulanıp sabit kodlanacak.
 - `[Açık]` **USDC devnet test mint'i:** Devnet'te Circle resmi devnet USDC mint'i mi yoksa program testleri için kendi test mint'imiz mi kullanılacak?
 - `[Açık]` **CoinGecko token ID'leri:** XAUt0 (veya karşılığı XAUt) ve PAXG için `/simple/price` ve `/coins/{id}/market_chart` uçlarında kullanılacak kesin ID'ler doğrulanacak.
-- `[Açık]` **Swap + `deposit` tutarı:** Tek işlemde ExactIn swap çıktısı değişebildiği için `deposit`'e `otherAmountThreshold` mı geçilecek, yoksa swap sonrası artan bakiye farkını yatıran bir instruction yaklaşımı mı kullanılacak?
-- `[Açık]` **Devnet'te Jupiter kısıtı:** Jupiter devnet'te gerçek likidite sunmadığı için devnet'te doğrudan `deposit`, mainnet (veya simülasyon modu) üzerinde swap + `deposit` mi test edilecek?
+- `[Açık]` (yol haritası, hackathon sürümünü etkilemez) **Swap + `deposit` tutarı:** Tek işlemde ExactIn swap çıktısı değişebildiği için `deposit`'e `otherAmountThreshold` mı geçilecek, yoksa swap sonrası artan bakiye farkını yatıran bir instruction yaklaşımı mı kullanılacak?
+- **Karar (11 Aralık) — Devnet'te Jupiter kısıtı:** Program yalnızca devnet'te; sadece doğrudan `deposit` test edilir. Swap + `deposit` yol haritasına alındı (README ve raporda belirtilir).
 - `[Açık]` **`Jar` PDA seed şeması, `Vault` hesabı ve görsel metaveri:** Kavanoz adı ve TL hedefi yalnızca yerel depolamada (AsyncStorage) mı tutulacak, yoksa zincirde sabit boyutlu alan olarak mı? `Vault` özel PDA mı yoksa `Jar`'ın ATA'sı mı olacak?
 - `[Açık]` **Bekleyen çekim talebi varken `request_withdraw`:** Mevcut talebin üzerine yazıp sayacı sıfırlamaya izin verilecek mi, yoksa önce `cancel_withdraw` şartı mı aranacak?
 - `[Açık]` **Demo modu ayrımı:** Dakika cinsinden bekleme süreleri Anchor derleme feature flag'i (`demo-mode`) ile mi yoksa ayrı devnet programı ile mi sınırlandırılacak?
