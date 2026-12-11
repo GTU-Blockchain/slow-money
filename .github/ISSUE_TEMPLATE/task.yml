@@ -1,0 +1,49 @@
+name: Task
+description: Track a feature, improvement, or docs/TODO.md work item
+body:
+  - type: dropdown
+    id: category
+    attributes:
+      label: TODO Section / Area
+      description: Matches the sections from docs/TODO.md.
+      options:
+        - setup
+        - risk-test
+        - program
+        - proxy
+        - app
+        - polish-release
+        - submission
+    validations:
+      required: true
+  - type: input
+    id: todo_ref
+    attributes:
+      label: Related docs/TODO.md item
+      placeholder: e.g. Anchor program create_jar & deposit (docs/TODO.md)
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal & scope
+      description: What needs to be built or updated, and any out-of-scope notes.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria & verification
+      placeholder: |
+        - [ ] Behavior implemented
+        - [ ] Unit/integration tests completed
+        - [ ] `npm run typecheck && npm run lint && npm test` passes
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Guardrails
+      options:
+        - label: No API keys or secrets will be committed or placed in `app/`
+          required: true
+        - label: Withdrawal delay cannot be shortened after jar creation
+          required: true
