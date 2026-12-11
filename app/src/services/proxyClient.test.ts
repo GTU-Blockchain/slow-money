@@ -1,0 +1,43 @@
+import { describe, expect, it, vi } from 'vitest'
+import { createProxyClient } from '@/src/services/proxyClient'
+
+describe('proxyClient', () => {
+  it('returns mock data without calling fetch when useMocks=true', async () => {
+    const fetchFn = vi.fn()
+    const client = createProxyClient({ useMocks: true, fetchFn: fetchFn as unknown as typeof fetch })
+
+    const health = await client.getHealth()
+    expect(health.status).toBe('ok')
+
+    const prices = await client.getPrices(['usd-coin', 'tether-gold'], ['usd', 'try'])
+    expect(prices.cached).toBe(true)
+    expect(prices.prices['usd-coin']?.prices.try).toBeGreaterThan(0)
+
+    const chart = await client.getMarketChart('tether-gold', 'try', '30')
+    expect(chart.prices.length).toBeGreaterThan(0)
+
+    expect(fetchFn).not.toHaveBeenCalled()
+  })
+
+  it('calls the configured proxy URL when useMocks=false', async () => {
+    const fetchFn = vi.fn(
+      async () =>
+        new Response(
+          JSON.stringify({ status: 'ok', uptimeSeconds: 5, services: { coingecko: true, jupiter: false, rpc: false } }),
+          {
+            status: 200,
+          },
+        ),
+    ) as unknown as typeof fetch
+
+    const client = createProxyClient({
+      baseUrl: 'http://10.0.2.2:8787/',
+      useMocks: false,
+      fetchFn,
+    })
+
+    const health = await client.getHealth()
+    expect(health.uptimeSeconds).toBe(5)
+    expect(fetchFn).toHaveBeenCalledWith('http://10.0.2.2:8787/health', expect.any(Object))
+  })
+})

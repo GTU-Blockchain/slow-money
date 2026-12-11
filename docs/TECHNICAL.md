@@ -162,3 +162,9 @@ Bu varsayımlar erken aşamada test edilecek ve ölçüm sonuçları bu bölüme
 - `[Açık]` **Onramp sandbox (vakit kalırsa):** Hangi onramp sağlayıcısının (Banxa, Mercuryo, MoonPay, Transak) TRY → Solana USDC desteği sandbox'ta çalışıyor?
 - `[Açık]` **CoinGecko key paylaşımı ve önbellek TTL'leri:** Slow Money kendi key'ini mi kullanacak, yoksa Tap & Swap Pay ile paylaşılacak mı? Kesin önbellek süreleri ölçümle belirlenecek.
 - `[Açık]` **Görev dağılımı:** Program (Anchor), Android/MWA, Proxy/CoinGecko ve UI sahipleri.
+
+## Araç zinciri (program)
+
+- Solana CLI 2.1.0 (Agave), Anchor CLI 0.31.1. Bu sürümün SBF derleyicisi Cargo 1.84 kullandığı için `edition2024` isteyen yeni crate'ler derlenmez.
+- Çözüm: `programs/slow_money/Cargo.toml`'da `rust-version = "1.84"` ve `program/Cargo.lock` commit'li (`blake3` 1.8.2'ye sabitlendi). Bağımlılık güncellerken `CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS=fallback cargo update` kullan, sonra `anchor build` ile doğrula.
+- CI şimdilik `cargo check` çalıştırıyor; tam `anchor build` CI'a sonra eklenecek.

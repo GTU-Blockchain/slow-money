@@ -6,10 +6,13 @@
 # Node
 node_modules/
 dist/
+coverage/
+*.tsbuildinfo
 .vercel/
 
 # Expo / Android
 .expo/
+expo-env.d.ts
 app/android/
 app/ios/
 *.apk

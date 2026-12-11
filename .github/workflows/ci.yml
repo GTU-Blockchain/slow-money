@@ -1,0 +1,165 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      use_mocks:
+        description: 'Build the debug APK with mock data (uncheck for real-data build)'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  ci:
+    name: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+          cache-dependency-path: |
+            proxy/package-lock.json
+            app/package-lock.json
+
+      # --- Fast-fail checks: proxy ---
+      - name: Install proxy dependencies
+        working-directory: proxy
+        run: npm ci
+
+      - name: Lint proxy
+        working-directory: proxy
+        run: npm run lint
+
+      - name: Typecheck proxy
+        working-directory: proxy
+        run: npm run typecheck
+
+      - name: Test proxy
+        working-directory: proxy
+        run: npm test
+
+      # --- Fast-fail checks: app ---
+      - name: Install app dependencies
+        working-directory: app
+        run: npm ci
+
+      - name: Lint app
+        working-directory: app
+        run: npm run lint:check
+
+      - name: Typecheck app
+        working-directory: app
+        run: npx tsc --noEmit
+
+      - name: Test app
+        working-directory: app
+        env:
+          EXPO_PUBLIC_PROXY_URL: 'http://10.0.2.2:8787'
+          EXPO_PUBLIC_SOLANA_CLUSTER: 'devnet'
+          EXPO_PUBLIC_DEMO_MODE: 'true'
+          EXPO_PUBLIC_SIMULATE_ONLY: 'true'
+          EXPO_PUBLIC_USE_MOCKS: 'true'
+        run: npm test
+
+  android-debug-apk:
+    name: android-debug-apk
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      # TODO: Update EXPO_PUBLIC_PROXY_URL once the Slow Money proxy is deployed to Vercel.
+      EXPO_PUBLIC_PROXY_URL: 'http://10.0.2.2:8787'
+      EXPO_PUBLIC_SOLANA_CLUSTER: 'devnet'
+      EXPO_PUBLIC_DEMO_MODE: 'true'
+      EXPO_PUBLIC_SIMULATE_ONLY: 'true'
+      EXPO_PUBLIC_USE_MOCKS: ${{ github.event_name == 'workflow_dispatch' && (inputs.use_mocks && 'true' || 'false') || 'true' }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+          cache-dependency-path: app/package-lock.json
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install app dependencies
+        working-directory: app
+        run: npm ci
+
+      - name: Expo prebuild (Android)
+        working-directory: app
+        run: npx expo prebuild --platform android --no-install
+
+      - name: Build Android debug APK (arm64-v8a)
+        working-directory: app/android
+        run: ./gradlew :app:assembleDebug -PreactNativeArchitectures=arm64-v8a
+
+      - name: Upload debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: slow-money-debug-apk
+          path: app/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 7
+          if-no-files-found: error
+
+  anchor-build:
+    name: anchor-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo registry and target
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            program/target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('program/Cargo.lock', 'program/programs/**/Cargo.toml') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-
+
+      # Runs fast Rust typecheck & macro expansion for the Anchor program.
+      # TODO: Upgrade to full `anchor build` once SBF toolchain versions are pinned in CI.
+      - name: Check Anchor program (default devnet features)
+        working-directory: program
+        run: cargo check --all-targets
+
+      - name: Check Anchor program (mainnet feature flag)
+        working-directory: program
+        run: cargo check --all-targets --features mainnet

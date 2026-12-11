@@ -1,0 +1,117 @@
+export type SolanaClusterName = 'devnet' | 'mainnet-beta' | 'localnet'
+
+export type SupportedAssetSymbol = 'USDC' | 'XAUt0' | 'PAXG'
+
+export interface DelayOption {
+  label: string
+  seconds: number
+  isDemo: boolean
+}
+
+export interface ClusterMints {
+  /** TODO(docs/TECHNICAL.md): Verify and set official USDC mint per cluster (or devnet test mint). */
+  USDC: string | null
+  /** TODO(docs/TECHNICAL.md): Verify official XAUt0 Solana mint (mainnet) / create devnet test mint. */
+  XAUt0: string | null
+  /** TODO(docs/TECHNICAL.md): Verify official Paxos PAXG Token-2022 mint (mainnet) / create devnet test mint. */
+  PAXG: string | null
+}
+
+/**
+ * Per-cluster mint addresses.
+ * Rule (CLAUDE.md): Never invent or hardcode unverified mint addresses.
+ * Populate each cluster entry after verifying official sources or creating devnet test mints.
+ */
+export const CLUSTER_MINTS: Record<SolanaClusterName, ClusterMints> = {
+  devnet: {
+    USDC: null, // TODO: set verified Circle devnet USDC or Slow Money devnet test mint
+    XAUt0: null, // TODO: set Slow Money devnet test mint representing XAUt0
+    PAXG: null, // TODO: set Slow Money devnet test mint representing PAXG
+  },
+  'mainnet-beta': {
+    USDC: null, // TODO: verify official mainnet USDC SPL mint before mainnet release
+    XAUt0: null, // TODO: verify official Tether/USDT0 XAUt0 Solana mint
+    PAXG: null, // TODO: verify official Paxos PAXG Token-2022 mint
+  },
+  localnet: {
+    USDC: null, // TODO: populate from localnet setup script
+    XAUt0: null,
+    PAXG: null,
+  },
+}
+
+/**
+ * CoinGecko coin IDs used for price & historical queries.
+ * TODO(docs/TECHNICAL.md): Confirm exact CoinGecko IDs for XAUt0 (or XAUt) and PAXG before live release.
+ */
+export const ASSET_COINGECKO_IDS: Record<SupportedAssetSymbol, string> = {
+  USDC: 'usd-coin',
+  XAUt0: 'tether-gold',
+  PAXG: 'pax-gold',
+}
+
+export const PRODUCTION_DELAY_OPTIONS: readonly DelayOption[] = [
+  { label: '24 hours', seconds: 86_400, isDemo: false },
+  { label: '3 days', seconds: 259_200, isDemo: false },
+  { label: '7 days', seconds: 604_800, isDemo: false },
+] as const
+
+export const DEMO_DELAY_OPTIONS: readonly DelayOption[] = [
+  { label: '1 min (Demo)', seconds: 60, isDemo: true },
+  { label: '3 min (Demo)', seconds: 180, isDemo: true },
+  { label: '5 min (Demo)', seconds: 300, isDemo: true },
+] as const
+
+export const DEFAULT_PROXY_URL = 'http://10.0.2.2:8787'
+
+export interface AppRuntimeConfig {
+  cluster: SolanaClusterName
+  programId: string | null
+  proxyUrl: string
+  demoMode: boolean
+  simulateOnly: boolean
+  maxLiveUsdc: number
+  useMocks: boolean
+  mints: ClusterMints
+}
+
+function parseCluster(raw: string | undefined): SolanaClusterName {
+  const normalized = raw?.trim().toLowerCase()
+  if (normalized === 'mainnet-beta' || normalized === 'localnet' || normalized === 'devnet') {
+    return normalized
+  }
+  return 'devnet'
+}
+
+function parseBool(raw: string | undefined, defaultValue: boolean): boolean {
+  if (raw === undefined || raw.trim() === '') return defaultValue
+  return raw.trim().toLowerCase() === 'true'
+}
+
+function parsePositiveNumber(raw: string | undefined, defaultValue: number): number {
+  if (!raw) return defaultValue
+  const parsed = Number(raw.trim())
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : defaultValue
+}
+
+export function readAppConfig(env: Record<string, string | undefined> = process.env): AppRuntimeConfig {
+  const cluster = parseCluster(env.EXPO_PUBLIC_SOLANA_CLUSTER)
+  const rawProgramId = env.EXPO_PUBLIC_PROGRAM_ID?.trim()
+  const rawProxyUrl = env.EXPO_PUBLIC_PROXY_URL?.trim()
+
+  // Demo mode is strictly disabled on mainnet-beta (CLAUDE.md & docs/TECHNICAL.md).
+  const demoMode = cluster !== 'mainnet-beta' && parseBool(env.EXPO_PUBLIC_DEMO_MODE, false)
+
+  return {
+    cluster,
+    programId: rawProgramId && rawProgramId.length > 0 ? rawProgramId : null,
+    proxyUrl: rawProxyUrl && rawProxyUrl.length > 0 ? rawProxyUrl.replace(/\/+$/, '') : DEFAULT_PROXY_URL,
+    demoMode,
+    simulateOnly: parseBool(env.EXPO_PUBLIC_SIMULATE_ONLY, true),
+    maxLiveUsdc: parsePositiveNumber(env.EXPO_PUBLIC_MAX_LIVE_USDC, 1.0),
+    useMocks: parseBool(env.EXPO_PUBLIC_USE_MOCKS, true),
+    mints: CLUSTER_MINTS[cluster],
+  }
+}
+
+export const appRuntimeConfig: AppRuntimeConfig = readAppConfig()
