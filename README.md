@@ -47,6 +47,12 @@ See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for full emulator, MWA wallet, de
 
 Production jars enforce **24h / 3d / 7d** withdrawal delays that cannot be shortened on-chain. Because a 3-minute hackathon demo cannot wait days for an unlock, **devnet demo mode** (`EXPO_PUBLIC_DEMO_MODE=true` on `devnet`) exposes **1 / 3 / 5 minute** delay presets (matching the devnet program minimum of 60 seconds). Demo delays are disabled on `mainnet-beta`, and mainnet program builds raise the on-chain minimum via `--features mainnet`.
 
+On devnet, **USDC**, **XAUt0**, and **PAXG** are represented by Slow Money's own devnet test mints (stand-ins for testing deposits and withdrawals; prices still come from CoinGecko for the real assets). To fund a devnet wallet with test tokens (1000 USDC, 1 XAUt0, 1 PAXG, and optionally `--sol 0.05`):
+
+```bash
+cd program && npm run faucet:devnet -- <address>
+```
+
 ## Market Data & Attribution
 
 Live spot prices, TRY conversion rates, historical series ("what if you hadn't withdrawn"), and OHLC data are fetched exclusively through `proxy/` using the CoinGecko API with mandatory TTL caching. Every screen displaying market data shows visible CoinGecko attribution.

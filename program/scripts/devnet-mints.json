@@ -1,0 +1,20 @@
+{
+  "cluster": "devnet",
+  "mints": {
+    "USDC": {
+      "address": "HnquGoqBTyX4icuxmy5F6EbmdDoe3GEeBBPi5aY6BQpu",
+      "tokenProgram": "spl-token",
+      "decimals": 6
+    },
+    "XAUt0": {
+      "address": "2GNiEqPkZeHsLP7Zh898ZWXF6HsqmJ1Am7ZTGbZQD9E6",
+      "tokenProgram": "spl-token",
+      "decimals": 6
+    },
+    "PAXG": {
+      "address": "CQNYx2mkRyNFMZ8cioR7126beF4aWXgRC6G8KRAbbYAz",
+      "tokenProgram": "token-2022",
+      "decimals": 6
+    }
+  }
+}

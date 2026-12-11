@@ -46,7 +46,7 @@ Görevi alan `(@?)` yerine adını yazar, bitince kutuyu işaretler. Teslim: **1
 - [ ] Tek dokunuşla para ekleme: doğrudan `deposit` (devnet) `(@?)`
 - [ ] İşlem katmanı: `app/src/services/` altında `create_jar` ve `deposit` işlemlerini IDL ile kuran, MWA ile imzalatan servis + cihazsız birim testleri; `jars/create.tsx`'i mock yerine buna bağla (görsel tasarım UI'daki arkadaşta) `(@?)`
 - [ ] Emülatörde uçtan uca deneme: Fake Wallet / Phantom (devnet) bağlan → kavanoz aç → test mint'iyle yatır → explorer'da doğrula `(@?)`
-- [ ] **ÖNCE BU (emülatör denemesi buna bağlı):** Devnet test mint'leri (USDC, XAUt0 ve PAXG yerine) oluştur ve verilen adrese token gönderen faucet betiği yaz `(@?)`
+- [x] **ÖNCE BU (emülatör denemesi buna bağlı):** Devnet test mint'leri (USDC, XAUt0 ve PAXG yerine) oluştur ve verilen adrese token gönderen faucet betiği yaz `(@ar0da)` — `npm run mints:devnet` / `npm run faucet:devnet -- <adres>`; adresler `app/src/config.ts`'te
 - [ ] (olmalı) Mainnet: programı deploy et, Jupiter swap + `deposit` (min-out) tek işlemde, `EXPO_PUBLIC_MAX_LIVE_USDC` tavanıyla küçük tutarla dene `(@?)`
 - [ ] README ve rapor: devnet/test mint notu; mainnet swap yapılamazsa yol haritası olarak yaz `(@?)`
 - [ ] Çekim talebi (`request_withdraw`), geri sayım ekranı ve CoinGecko geçmiş verisiyle **"bozmasaydın ne olurdu"** karşılaştırması `(@?)`
