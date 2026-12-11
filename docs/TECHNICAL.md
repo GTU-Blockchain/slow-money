@@ -185,10 +185,10 @@ Bu varsayımlar erken aşamada test edilecek ve ölçüm sonuçları bu bölüme
 - Yerel geliştirme ve testler: Solana CLI 2.x + Anchor CLI 0.31.1. Bu SBF derleyicisi Cargo 1.84 kullandığı için `programs/slow_money/Cargo.toml`'da `rust-version = "1.84"` var ve `program/Cargo.lock` commit'li (`blake3` 1.8.2'ye sabitlendi). Bağımlılık güncellerken `CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS=fallback cargo update` kullan.
 - **Devnet deploy için yeni araç zinciri şart (test edildi, 11 Aralık):** Devnet Agave 4.5 çalıştırıyor ve SBPF v0/v1/v2 programların deploy'unu kabul etmiyor ("sbpf_version ... not enabled"). Solana 2.x araçlarının ürettiği v3 de geçmiyor ("invalid file header"). Çalışan yol: Agave 4.4+ CLI ve onun `cargo-build-sbf` (platform-tools v1.57) ile derleyip deploy etmek:
   ```
-  cargo-build-sbf --manifest-path programs/slow_money/Cargo.toml --sbf-out-dir target/deploy
-  solana program deploy -u devnet --program-id target/deploy/slow_money-keypair.json target/deploy/slow_money.so
+  cargo-build-sbf --manifest-path programs/slow_money/Cargo.toml --sbf-out-dir target/deploy-devnet
+  solana program deploy -u devnet --program-id target/deploy/slow_money-keypair.json target/deploy-devnet/slow_money.so
   ```
-  IDL için `anchor build` (eski araçlarla) çalıştırılmaya devam eder; LiteSVM testleri de o çıktıyla koşar.
+  Çıktı ayrı klasöre (`target/deploy-devnet`) yazılır; `target/deploy` eski araçların `anchor build` çıktısı olarak kalır, çünkü IDL ve LiteSVM testleri onu kullanır (LiteSVM yeni SBPF sürümünü yüklemez).
 - Devnet doğrulaması: `cd program && npm run smoke:devnet` (test mint, 60 sn'lik kavanoz, yatırma, erken çekim reddi, 65 sn sonra çekim). 11 Aralık'ta başarılı.
 - CI şimdilik `cargo check` çalıştırıyor; tam build ve LiteSVM testleri CI'a sonra eklenecek.
 
