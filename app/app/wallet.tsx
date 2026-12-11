@@ -1,5 +1,5 @@
 import { SeekerConnectButton } from '@solana-mobile/seeker-connect-react-native'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useSeekerWallet } from '@/components/seeker-wallet-provider'
@@ -12,6 +12,23 @@ import { appRuntimeConfig } from '@/src/config'
 export default function WalletScreen() {
   const { account, connect, disconnect } = useSeekerWallet()
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  // Defer mounting SeekerConnectButton (a Jetpack ComposeView) until the pushed
+  // react-native-screens Stack fragment is attached to the Activity window,
+  // avoiding `IllegalStateException: Cannot locate windowRecomposer` on Android Fabric.
+  const [isScreenAttached, setIsScreenAttached] = useState(false)
+
+  useEffect(() => {
+    let innerFrame = 0
+    const outerFrame = requestAnimationFrame(() => {
+      innerFrame = requestAnimationFrame(() => {
+        setIsScreenAttached(true)
+      })
+    })
+    return () => {
+      cancelAnimationFrame(outerFrame)
+      if (innerFrame) cancelAnimationFrame(innerFrame)
+    }
+  }, [])
 
   async function handleConnect() {
     setErrorMessage(null)
@@ -55,8 +72,10 @@ export default function WalletScreen() {
           <Pressable onPress={handleDisconnect} style={styles.secondaryButton}>
             <Text style={styles.secondaryButtonText}>Disconnect Wallet</Text>
           </Pressable>
-        ) : (
+        ) : isScreenAttached ? (
           <SeekerConnectButton enabled onPress={handleConnect} style={styles.connectButton} testID="wallet-connect" />
+        ) : (
+          <View style={styles.connectButton} />
         )}
 
         <AppFooter />
