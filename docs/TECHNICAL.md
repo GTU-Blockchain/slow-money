@@ -168,3 +168,10 @@ Bu varsayımlar erken aşamada test edilecek ve ölçüm sonuçları bu bölüme
 - Solana CLI 2.1.0 (Agave), Anchor CLI 0.31.1. Bu sürümün SBF derleyicisi Cargo 1.84 kullandığı için `edition2024` isteyen yeni crate'ler derlenmez.
 - Çözüm: `programs/slow_money/Cargo.toml`'da `rust-version = "1.84"` ve `program/Cargo.lock` commit'li (`blake3` 1.8.2'ye sabitlendi). Bağımlılık güncellerken `CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS=fallback cargo update` kullan, sonra `anchor build` ile doğrula.
 - CI şimdilik `cargo check` çalıştırıyor; tam `anchor build` CI'a sonra eklenecek.
+
+## Cüzdan röntgeni (olmalı)
+
+- Kaynak: CoinGecko Onchain Wallets, `GET /onchain/wallets/{address}/balances?networks=solana` ve `/onchain/wallets/{address}/pnl`. **Analyst+ planı gerekir** (hackathon'un ücretsiz Analyst key'i). Yalnızca mainnet verisi döner.
+- Program devnet'te olduğu için ekran, aynı public key'in **mainnet** bakiyelerini salt okunur gösterir; kavanoza yatırma devnet test mint'leriyle yapılır. README'de açıkça belirtilir.
+- Sınıflama (basit, uygulama tarafında): bilinen stabil/RWA mint'leri → "sağlam", SOL ve büyük tokenlar → "çekirdek", geri kalan → "spekülatif". Liste sabit kodlanır, CoinGecko'dan gelen `price_usd`/`value_usd` null olabilir.
+- `[Açık]` Uçların kredi maliyeti ve önbellek süresi; PnL yanıt biçimi.
