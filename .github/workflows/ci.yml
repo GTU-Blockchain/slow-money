@@ -84,8 +84,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      # TODO: Update EXPO_PUBLIC_PROXY_URL once the Slow Money proxy is deployed to Vercel.
-      EXPO_PUBLIC_PROXY_URL: 'http://10.0.2.2:8787'
+      EXPO_PUBLIC_PROXY_URL: 'https://slow-money.vercel.app'
       EXPO_PUBLIC_SOLANA_CLUSTER: 'devnet'
       EXPO_PUBLIC_DEMO_MODE: 'true'
       EXPO_PUBLIC_SIMULATE_ONLY: 'true'
