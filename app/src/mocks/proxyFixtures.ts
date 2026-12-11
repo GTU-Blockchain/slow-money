@@ -24,6 +24,7 @@ export const MOCK_HEALTH: HealthResponse = {
 const PLACEHOLDER_PRICES_TRY: Record<string, { usd: number; try: number }> = {
   'usd-coin': { usd: 1, try: 35.5 },
   'tether-gold': { usd: 2650, try: 94_075 },
+  'tether-gold-tokens': { usd: 2650, try: 94_075 },
   'pax-gold': { usd: 2655, try: 94_252 },
 }
 

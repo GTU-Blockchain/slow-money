@@ -1,0 +1,12 @@
+{
+  "symbol": "XAUt0",
+  "address": "AymATz4TCL9sWNEEV9Kvyz45CHVhDZ6kUgjTJPzLpU9P",
+  "cluster": "mainnet-beta",
+  "fetchedAt": "2026-12-11T20:59:52.245Z",
+  "sourceUrl": "https://docs.usdt0.to/technical-documentation/deployments",
+  "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+  "lamports": 332583048,
+  "executable": false,
+  "rentEpoch": 0,
+  "data": "AQAAAHqH0+5VOQZ77iqTkAMEsnY5Z6RF19DvUIGr/Tyo2KsCuDqXigAAAAAGAQEAAAB6h9PuVTkGe+4qk5ADBLJ2OWekRdfQ71CBq/08qNirAg=="
+}

@@ -9,11 +9,11 @@ export interface DelayOption {
 }
 
 export interface ClusterMints {
-  /** TODO(docs/TECHNICAL.md): Verify and set official USDC mint per cluster (or devnet test mint). */
+  /** Verified mainnet USDC SPL mint (Circle) or devnet stand-in test mint. */
   USDC: string | null
-  /** TODO(docs/TECHNICAL.md): Verify official XAUt0 Solana mint (mainnet) / create devnet test mint. */
+  /** Verified mainnet XAUt0 SPL mint (USDT0 / Tether Gold OFT) or devnet stand-in test mint. */
   XAUt0: string | null
-  /** TODO(docs/TECHNICAL.md): Verify official Paxos PAXG Token-2022 mint (mainnet) / create devnet test mint. */
+  /** Verified mainnet PAXG Token-2022 mint (Paxos) or devnet stand-in test mint. */
   PAXG: string | null
 }
 
@@ -30,10 +30,11 @@ export const CLUSTER_MINTS: Record<SolanaClusterName, ClusterMints> = {
     XAUt0: '2GNiEqPkZeHsLP7Zh898ZWXF6HsqmJ1Am7ZTGbZQD9E6', // classic SPL
     PAXG: 'CQNYx2mkRyNFMZ8cioR7126beF4aWXgRC6G8KRAbbYAz', // Token-2022
   },
+  // Verified against official issuer docs and cross-checked with CoinGecko (see docs/TECHNICAL.md).
   'mainnet-beta': {
-    USDC: null, // TODO: verify official mainnet USDC SPL mint before mainnet release
-    XAUt0: null, // TODO: verify official Tether/USDT0 XAUt0 Solana mint
-    PAXG: null, // TODO: verify official Paxos PAXG Token-2022 mint
+    USDC: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', // classic SPL (Circle)
+    XAUt0: 'AymATz4TCL9sWNEEV9Kvyz45CHVhDZ6kUgjTJPzLpU9P', // classic SPL (USDT0 / Tether Gold OFT)
+    PAXG: '5GgRAEmv8ZxF2PR5hY72Qs5x1bnQ6UK2RbTPoqJ3wSwW', // Token-2022 (Paxos)
   },
   localnet: {
     USDC: null, // TODO: populate from localnet setup script
@@ -43,12 +44,13 @@ export const CLUSTER_MINTS: Record<SolanaClusterName, ClusterMints> = {
 }
 
 /**
- * CoinGecko coin IDs used for price & historical queries.
- * TODO(docs/TECHNICAL.md): Confirm exact CoinGecko IDs for XAUt0 (or XAUt) and PAXG before live release.
+ * CoinGecko coin IDs used for price & historical queries (verified in docs/TECHNICAL.md).
+ * Note: CoinGecko lists Solana XAUt0 under `tether-gold-tokens` (not `tether-gold`,
+ * which has no Solana platform entry); `tether-gold-tokens` returns spot, 365d chart, and OHLC data.
  */
 export const ASSET_COINGECKO_IDS: Record<SupportedAssetSymbol, string> = {
   USDC: 'usd-coin',
-  XAUt0: 'tether-gold',
+  XAUt0: 'tether-gold-tokens',
   PAXG: 'pax-gold',
 }
 
