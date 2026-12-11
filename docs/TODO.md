@@ -1,0 +1,71 @@
+# Yapılacaklar
+
+Görevi alan `(@?)` yerine adını yazar, bitince kutuyu işaretler. Teslim: **15 Aralık 2026 23:59 UTC** (16 Aralık 02:59 TR).
+
+**Asla kesilmeyecekler (MVP):** USDC ve XAUt0 kavanozları, Anchor programı (5 instruction), MWA bağlantısı, doğrudan `deposit` ile yatırma (devnet), geri sayım ve "bozmasaydın ne olurdu" ekranı, demo modu, APK.
+
+## Kurulum ve hesaplar
+- [ ] **ÖNCE BU (tüm ekip buna bağlı):** Monorepo iskeletini (`app/`, `program/`, `proxy/`), kök `package.json` komutlarını (`install:all`, `doctor`, `dev:proxy`, `dev:app`, `typecheck`, `lint`, `test`), `.gitignore` ve GitHub Actions `ci` iş akışını kur, `main` dalını koru (PR + yeşil `ci` zorunlu) `(@?)`
+- [ ] Ekip görev dağılımını netleştir (program, Android/MWA, proxy/CoinGecko, UI) `(@?)`
+- [ ] CoinGecko API key durumunu netleştir (kendi key'i mi, paylaşımlı mı), Jupiter API key ve Solana RPC (devnet + mainnet) anahtarlarını ayarla `(@?)`
+- [ ] XAUt0 ve PAXG resmi Solana mint adreslerini ve CoinGecko token ID'lerini doğrula, `docs/TECHNICAL.md`'ye işle `(@?)`
+- [ ] `app/` için `npx solana-mobile@latest create` (`expo-kit-minimal`, TypeScript) şablonunu kur `(@?)`
+- [ ] Android Studio + emülatör (Phantom + Fake Wallet), Anchor CLI + Solana CLI (devnet test SOL) kurulumunu doğrula `(@?)`
+
+## Risk doğrulama testleri
+- [ ] (olmalı, mainnet hedefi) Jupiter Swap V2 `/build` + Anchor `deposit` tek v0 işlemine (≤ 1232 bayt, CU sınırı içinde) sığıyor mu test et (`maxAccounts` merdiveni dahil), sonucu `docs/TECHNICAL.md`'ye yaz `(@?)`
+- [ ] Token-2022 `transfer_checked` testi: XAUt0 ve PAXG mint'leriyle `token_interface` kasa yatırma/çekme davranışını doğrula, sonucu `docs/TECHNICAL.md`'ye yaz `(@?)`
+- [ ] Android yerel bildirim testi: backend olmadan uygulama kapalıyken zamanlanmış çekim bildiriminin zamanında geldiğini emülatörde doğrula `(@?)`
+- [ ] CoinGecko çağrı bütçesi ölçümü: ana ekran + geri sayım ekranının önbellekli çağrı sayısını ölç, TTL'leri sabitle `(@?)`
+
+## Anchor programı (`program/`)
+- [ ] **ÖNCE BU (uygulama entegrasyonu buna bağlı):** `Jar` / `Vault` PDA şemasını, 5 instruction imzasını ve IDL'i sabitle (`create_jar`, `deposit`, `request_withdraw`, `cancel_withdraw`, `withdraw`) `(@?)`
+- [ ] `create_jar` ve `deposit` (`token_interface` + `transfer_checked`, ham `u64` miktar) `(@?)`
+- [ ] `request_withdraw`, `cancel_withdraw` ve `withdraw` (`now >= withdraw_requested_at + delay_seconds`, `delay_seconds` değiştirilemez) `(@?)`
+- [ ] Demo modu desteği (devnet'te dakika cinsinden bekleme süresi; mainnet'te kapalı) `(@?)`
+- [ ] Anchor birim ve entegrasyon testleri (erken çekim reddi, iptal sonrası yeniden talep, süre değiştirme girişimi yokluğu, SPL + Token-2022) `(@?)`
+- [ ] Devnet'e deploy et, Program ID'yi paylaş ve `docs/TECHNICAL.md`'ye işle `(@?)`
+
+## Proxy ve CoinGecko (`proxy/`)
+- [ ] **ÖNCE BU (app ekranları ve mock'lar buna bağlı):** Uygulama ↔ proxy veri sözleşmesini `docs/proxy-api.md` ve `proxy/src/contract.ts`'te sabitle, proxy'yi 1. günden Vercel'e yayına al `(@?)`
+- [ ] Hono sunucu iskeleti, hız sınırı, hata/zaman aşımı yönetimi ve `ALLOWED_ORIGINS` `(@?)`
+- [ ] CoinGecko uçları ve önbellek: anlık fiyat + TL kuru (`/simple/price`), geçmiş seri (`/coins/{id}/market_chart`) `(@?)`
+- [ ] CoinGecko OHLCV ucu (`/coins/{id}/ohlc`, "DCA vs panik" kartı için) (olmalı) `(@?)`
+- [ ] Jupiter Swap V2 `/build` ve Solana RPC yönlendirme uçları `(@?)`
+- [ ] Proxy birim/sözleşme testleri `(@?)`
+
+## Mobil uygulama (`app/`)
+- [ ] **ÖNCE BU (tüm ekranlar buna bağlı):** Proxy istemcisi + yerel mock katmanı (`EXPO_PUBLIC_USE_MOCKS=true`) ve MWA cüzdan bağlantısı `(@?)`
+- [ ] Ana ekran: kavanoz listesi, TL cinsinden hedef ve ilerleme halkası, CoinGecko atfı, "Not financial advice" notu `(@?)`
+- [ ] Kavanoz oluşturma akışı: ad, TL hedef, varlık seçimi (USDC, XAUt0; PAXG vakit kalırsa), bekleme süresi (üretim: 24s / 3g / 7g; devnet demo modu: dk) → `create_jar` `(@?)`
+- [ ] Tek dokunuşla para ekleme: doğrudan `deposit` (devnet) `(@?)`
+- [ ] Devnet test mint'leri (USDC, XAUt0 ve PAXG yerine) oluştur ve faucet/airdrop betiği yaz `(@?)`
+- [ ] (olmalı) Mainnet: programı deploy et, Jupiter swap + `deposit` (min-out) tek işlemde, `EXPO_PUBLIC_MAX_LIVE_USDC` tavanıyla küçük tutarla dene `(@?)`
+- [ ] README ve rapor: devnet/test mint notu; mainnet swap yapılamazsa yol haritası olarak yaz `(@?)`
+- [ ] Çekim talebi (`request_withdraw`), geri sayım ekranı ve CoinGecko geçmiş verisiyle **"bozmasaydın ne olurdu"** karşılaştırması `(@?)`
+- [ ] Yerel bildirim planlama ("Hâlâ istiyor musun?"), çekim onay (`withdraw`) ve iptal (`cancel_withdraw`) akışları `(@?)`
+- [ ] PAXG ikinci altın seçeneği (Token-2022 risk testi sonrası) (olmalı) `(@?)`
+- [ ] "TL ile yükle" onramp sandbox widget'ı veya borsa rehberi (olmalı) `(@?)`
+- [ ] Paylaşılabilir "DCA vs panik" kartı (CoinGecko OHLCV) (olmalı) `(@?)`
+- [ ] Haftalık birikim hatırlatma bildirimi (olmalı) `(@?)`
+
+## Cila, APK ve yayın
+- [ ] Boş / yükleniyor / hata durumları, uygulama ikonu, yönlendirici olmayan copy kontrolü ("altın al" / "SPY al" yok) `(@?)`
+- [ ] Tüm CoinGecko ekranlarında atıf (attribution) ve "Not financial advice" notu doğrulaması `(@?)`
+- [ ] İmzalı release APK derle, temiz Android emülatör/Seeker üzerinde sıfırdan kurulum ve uçtan uca akış testi yap `(@?)`
+
+## Demo ve teslim
+- [ ] `README.md` zorunlu bölümleri: kurulum, `.env.example`, demo modu açıklaması, "How CoinGecko API is used", "How Solana Mobile is used", "Not financial advice", yerel para yol haritası (`docs/idea.md`'den), test ortamı ve APK bağlantısı `(@?)`
+- [ ] `README.md` için 2–4 ekran görüntüsü ya da GIF `(@?)`
+- [ ] Demo senaryosu (kavanoz aç → tek işlemle yatır → çekim iste → geri sayım & "bozmasaydın ne olurdu" → bildirim → çek / iptal) `(@?)`
+- [ ] ≤ 3 dk demo videosu (demo modunda dakika gecikmesiyle tam akış), herkese açık bağlantı `(@?)`
+- [ ] Superteam Earn'de teslim (15 Aralık 2026 23:59 UTC öncesi) `(@?)`
+
+## Kesme sırası
+
+Zaman yetmezse ilk kesilen en üstte (xStocks, ana ekran widget'ı, BiLira ve diğer ülkeler zaten MVP kapsamı dışındadır):
+
+1. Haftalık birikim hatırlatması
+2. "TL ile yükle" onramp sandbox entegrasyonu
+3. Paylaşılabilir "DCA vs panik" kartı (OHLCV)
+4. PAXG ikinci altın seçeneği (MVP yalnızca USDC + XAUt0 ile çıkar)
