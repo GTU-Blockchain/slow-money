@@ -36,9 +36,12 @@ const idl = JSON.parse(
 const PROGRAM_ID = new PublicKey(idl.address);
 const SO_PATH = path.join(__dirname, "../target/deploy/slow_money.so");
 // Program is used only to build instructions; it never talks to an RPC.
-const program = new Program<SlowMoney>(idl as SlowMoney, {
-  connection: {} as never,
-} as never);
+const program = new Program<SlowMoney>(
+  idl as SlowMoney,
+  {
+    connection: {} as never,
+  } as never
+);
 const coder = new BorshCoder(idl);
 
 const MIN_DELAY = 60; // default (devnet) build
@@ -83,7 +86,9 @@ function ok(res: ReturnType<LiteSVM["sendTransaction"]>) {
 
 /** Asserts failure and that logs mention the expected error name or text. */
 function fails(res: ReturnType<LiteSVM["sendTransaction"]>, expected: string) {
-  expect(res, "expected tx to fail").to.be.instanceOf(FailedTransactionMetadata);
+  expect(res, "expected tx to fail").to.be.instanceOf(
+    FailedTransactionMetadata
+  );
   const logs = (res as FailedTransactionMetadata).meta().logs().join("\n");
   expect(logs).to.include(expected);
 }
@@ -95,7 +100,9 @@ function createMint(
 ): PublicKey {
   const mint = Keypair.generate();
   const space = getMintLen([]);
-  const lamports = Number(ctx.svm.minimumBalanceForRentExemption(BigInt(space)));
+  const lamports = Number(
+    ctx.svm.minimumBalanceForRentExemption(BigInt(space))
+  );
   ok(
     send(
       ctx.svm,
@@ -129,7 +136,12 @@ function fundAta(
   tokenProgram: PublicKey,
   mintAuthority = ctx.owner
 ): PublicKey {
-  const ata = getAssociatedTokenAddressSync(mint, holder.publicKey, false, tokenProgram);
+  const ata = getAssociatedTokenAddressSync(
+    mint,
+    holder.publicKey,
+    false,
+    tokenProgram
+  );
   const ixs = [
     createAssociatedTokenAccountIdempotentInstruction(
       mintAuthority.publicKey,
@@ -141,7 +153,14 @@ function fundAta(
   ];
   if (amount > 0n) {
     ixs.push(
-      createMintToInstruction(mint, ata, mintAuthority.publicKey, amount, [], tokenProgram)
+      createMintToInstruction(
+        mint,
+        ata,
+        mintAuthority.publicKey,
+        amount,
+        [],
+        tokenProgram
+      )
     );
   }
   ok(send(ctx.svm, ixs, [mintAuthority]));
@@ -151,18 +170,27 @@ function fundAta(
 function tokenBalance(ctx: Ctx, account: PublicKey): bigint {
   const info = ctx.svm.getAccount(account);
   if (!info) throw new Error(`missing token account ${account.toBase58()}`);
-  return AccountLayout.decode(Buffer.from(info.data).subarray(0, AccountLayout.span)).amount;
+  return AccountLayout.decode(
+    Buffer.from(info.data).subarray(0, AccountLayout.span)
+  ).amount;
 }
 
 function jarPda(owner: PublicKey, jarId: number): PublicKey {
   return PublicKey.findProgramAddressSync(
-    [Buffer.from("jar"), owner.toBuffer(), new BN(jarId).toArrayLike(Buffer, "le", 8)],
+    [
+      Buffer.from("jar"),
+      owner.toBuffer(),
+      new BN(jarId).toArrayLike(Buffer, "le", 8),
+    ],
     PROGRAM_ID
   )[0];
 }
 
 function vaultPda(jar: PublicKey): PublicKey {
-  return PublicKey.findProgramAddressSync([Buffer.from("vault"), jar.toBuffer()], PROGRAM_ID)[0];
+  return PublicKey.findProgramAddressSync(
+    [Buffer.from("vault"), jar.toBuffer()],
+    PROGRAM_ID
+  )[0];
 }
 
 function fetchJar(ctx: Ctx, jar: PublicKey) {
@@ -226,7 +254,11 @@ async function depositIx(a: {
     .instruction();
 }
 
-async function requestIx(owner: PublicKey, jar: PublicKey, amount: number | bigint) {
+async function requestIx(
+  owner: PublicKey,
+  jar: PublicKey,
+  amount: number | bigint
+) {
   return program.methods
     .requestWithdraw(new BN(amount.toString()))
     .accountsStrict({ owner, jar, vault: vaultPda(jar) })
@@ -234,7 +266,10 @@ async function requestIx(owner: PublicKey, jar: PublicKey, amount: number | bigi
 }
 
 async function cancelIx(owner: PublicKey, jar: PublicKey) {
-  return program.methods.cancelWithdraw().accountsStrict({ owner, jar }).instruction();
+  return program.methods
+    .cancelWithdraw()
+    .accountsStrict({ owner, jar })
+    .instruction();
 }
 
 async function withdrawIx(a: {
@@ -267,16 +302,36 @@ async function setupJar(
   const delay = opts.delay ?? MIN_DELAY;
   const jarId = opts.jarId ?? 1;
   const mint = createMint(ctx, tokenProgram);
-  const ownerAta = fundAta(ctx, mint, ctx.owner, opts.funded ?? 1_000_000_000n, tokenProgram);
+  const ownerAta = fundAta(
+    ctx,
+    mint,
+    ctx.owner,
+    opts.funded ?? 1_000_000_000n,
+    tokenProgram
+  );
   ok(
     send(
       ctx.svm,
-      [await createJarIx(ctx.owner.publicKey, mint, jarId, delay, tokenProgram)],
+      [
+        await createJarIx(
+          ctx.owner.publicKey,
+          mint,
+          jarId,
+          delay,
+          tokenProgram
+        ),
+      ],
       [ctx.owner]
     )
   );
   const jar = jarPda(ctx.owner.publicKey, jarId);
-  const base = { owner: ctx.owner.publicKey, mint, jar, ownerTokenAccount: ownerAta, tokenProgram };
+  const base = {
+    owner: ctx.owner.publicKey,
+    mint,
+    jar,
+    ownerTokenAccount: ownerAta,
+    tokenProgram,
+  };
   return { ctx, mint, ownerAta, jar, vault: vaultPda(jar), delay, base };
 }
 
@@ -289,28 +344,48 @@ describe("slow_money", () => {
   ] as const) {
     describe(`happy path (${label})`, () => {
       it("create → deposit → request → withdraw exactly at unlock", async () => {
-        const { ctx, ownerAta, jar, vault, delay, base } = await setupJar(tokenProgram, {
-          delay: 180,
-        });
+        const { ctx, ownerAta, jar, vault, delay, base } = await setupJar(
+          tokenProgram,
+          {
+            delay: 180,
+          }
+        );
 
         const state0 = fetchJar(ctx, jar);
-        expect(state0.owner.toBase58()).to.equal(ctx.owner.publicKey.toBase58());
+        expect(state0.owner.toBase58()).to.equal(
+          ctx.owner.publicKey.toBase58()
+        );
         expect(state0.delay_seconds.toNumber()).to.equal(delay);
         expect(state0.pending_withdraw_amount.toNumber()).to.equal(0);
 
-        ok(send(ctx.svm, [await depositIx({ ...base, amount: 500_000n })], [ctx.owner]));
+        ok(
+          send(
+            ctx.svm,
+            [await depositIx({ ...base, amount: 500_000n })],
+            [ctx.owner]
+          )
+        );
         expect(tokenBalance(ctx, vault)).to.equal(500_000n);
         expect(tokenBalance(ctx, ownerAta)).to.equal(1_000_000_000n - 500_000n);
 
         const t0 = now(ctx);
-        ok(send(ctx.svm, [await requestIx(ctx.owner.publicKey, jar, 200_000n)], [ctx.owner]));
+        ok(
+          send(
+            ctx.svm,
+            [await requestIx(ctx.owner.publicKey, jar, 200_000n)],
+            [ctx.owner]
+          )
+        );
         const state1 = fetchJar(ctx, jar);
         expect(state1.pending_withdraw_amount.toNumber()).to.equal(200_000);
         expect(state1.withdraw_requested_at.toString()).to.equal(t0.toString());
 
         // One second before unlock: rejected.
         warpTo(ctx, t0 + BigInt(delay) - 1n);
-        fails(send(ctx.svm, [await withdrawIx(base)], [ctx.owner]), "DelayNotElapsed");
+        fails(
+          send(ctx.svm, [await withdrawIx(base)], [ctx.owner]),
+          "DelayNotElapsed"
+        );
 
         // Exactly at unlock: succeeds.
         warpTo(ctx, t0 + BigInt(delay));
@@ -333,7 +408,15 @@ describe("slow_money", () => {
       fails(
         send(
           ctx.svm,
-          [await createJarIx(ctx.owner.publicKey, mint, 1, MIN_DELAY - 1, TOKEN_PROGRAM_ID)],
+          [
+            await createJarIx(
+              ctx.owner.publicKey,
+              mint,
+              1,
+              MIN_DELAY - 1,
+              TOKEN_PROGRAM_ID
+            ),
+          ],
           [ctx.owner]
         ),
         "DelayTooShort"
@@ -346,7 +429,15 @@ describe("slow_money", () => {
       fails(
         send(
           ctx.svm,
-          [await createJarIx(ctx.owner.publicKey, mint, 1, MAX_DELAY + 1, TOKEN_PROGRAM_ID)],
+          [
+            await createJarIx(
+              ctx.owner.publicKey,
+              mint,
+              1,
+              MAX_DELAY + 1,
+              TOKEN_PROGRAM_ID
+            ),
+          ],
           [ctx.owner]
         ),
         "DelayTooLong"
@@ -360,22 +451,44 @@ describe("slow_money", () => {
         send(
           ctx.svm,
           [
-            await createJarIx(ctx.owner.publicKey, mint, 1, MIN_DELAY, TOKEN_PROGRAM_ID),
-            await createJarIx(ctx.owner.publicKey, mint, 2, MAX_DELAY, TOKEN_PROGRAM_ID),
+            await createJarIx(
+              ctx.owner.publicKey,
+              mint,
+              1,
+              MIN_DELAY,
+              TOKEN_PROGRAM_ID
+            ),
+            await createJarIx(
+              ctx.owner.publicKey,
+              mint,
+              2,
+              MAX_DELAY,
+              TOKEN_PROGRAM_ID
+            ),
           ],
           [ctx.owner]
         )
       );
-      expect(fetchJar(ctx, jarPda(ctx.owner.publicKey, 2)).delay_seconds.toNumber()).to.equal(
-        MAX_DELAY
-      );
+      expect(
+        fetchJar(ctx, jarPda(ctx.owner.publicKey, 2)).delay_seconds.toNumber()
+      ).to.equal(MAX_DELAY);
     });
 
     it("cannot re-create an existing jar (no way to reset its delay)", async () => {
-      const { ctx, mint, jar } = await setupJar(TOKEN_PROGRAM_ID, { delay: 7 * 86_400 });
+      const { ctx, mint, jar } = await setupJar(TOKEN_PROGRAM_ID, {
+        delay: 7 * 86_400,
+      });
       const res = send(
         ctx.svm,
-        [await createJarIx(ctx.owner.publicKey, mint, 1, MIN_DELAY, TOKEN_PROGRAM_ID)],
+        [
+          await createJarIx(
+            ctx.owner.publicKey,
+            mint,
+            1,
+            MIN_DELAY,
+            TOKEN_PROGRAM_ID
+          ),
+        ],
         [ctx.owner]
       );
       expect(res).to.be.instanceOf(FailedTransactionMetadata);
@@ -386,14 +499,23 @@ describe("slow_money", () => {
   describe("deposit", () => {
     it("rejects zero amount", async () => {
       const { ctx, base } = await setupJar(TOKEN_PROGRAM_ID);
-      fails(send(ctx.svm, [await depositIx({ ...base, amount: 0 })], [ctx.owner]), "ZeroAmount");
+      fails(
+        send(ctx.svm, [await depositIx({ ...base, amount: 0 })], [ctx.owner]),
+        "ZeroAmount"
+      );
     });
 
     it("rejects a non-owner depositing into someone else's jar", async () => {
       const { ctx, mint, base } = await setupJar(TOKEN_PROGRAM_ID);
       const stranger = Keypair.generate();
       ctx.svm.airdrop(stranger.publicKey, BigInt(LAMPORTS_PER_SOL));
-      const strangerAta = fundAta(ctx, mint, stranger, 1_000n, TOKEN_PROGRAM_ID);
+      const strangerAta = fundAta(
+        ctx,
+        mint,
+        stranger,
+        1_000n,
+        TOKEN_PROGRAM_ID
+      );
       const res = send(
         ctx.svm,
         [
@@ -412,7 +534,13 @@ describe("slow_money", () => {
     it("rejects a different mint than the jar's", async () => {
       const { ctx, base } = await setupJar(TOKEN_PROGRAM_ID);
       const otherMint = createMint(ctx, TOKEN_PROGRAM_ID);
-      const otherAta = fundAta(ctx, otherMint, ctx.owner, 1_000n, TOKEN_PROGRAM_ID);
+      const otherAta = fundAta(
+        ctx,
+        otherMint,
+        ctx.owner,
+        1_000n,
+        TOKEN_PROGRAM_ID
+      );
       const res = send(
         ctx.svm,
         [
@@ -430,10 +558,20 @@ describe("slow_money", () => {
 
     it("is allowed while a withdrawal is pending and does not touch the request", async () => {
       const { ctx, jar, vault, base } = await setupJar(TOKEN_PROGRAM_ID);
-      ok(send(ctx.svm, [await depositIx({ ...base, amount: 100n })], [ctx.owner]));
-      ok(send(ctx.svm, [await requestIx(ctx.owner.publicKey, jar, 50n)], [ctx.owner]));
+      ok(
+        send(ctx.svm, [await depositIx({ ...base, amount: 100n })], [ctx.owner])
+      );
+      ok(
+        send(
+          ctx.svm,
+          [await requestIx(ctx.owner.publicKey, jar, 50n)],
+          [ctx.owner]
+        )
+      );
       const before = fetchJar(ctx, jar);
-      ok(send(ctx.svm, [await depositIx({ ...base, amount: 25n })], [ctx.owner]));
+      ok(
+        send(ctx.svm, [await depositIx({ ...base, amount: 25n })], [ctx.owner])
+      );
       const after = fetchJar(ctx, jar);
       expect(tokenBalance(ctx, vault)).to.equal(125n);
       expect(after.pending_withdraw_amount.toNumber()).to.equal(50);
@@ -446,75 +584,153 @@ describe("slow_money", () => {
   describe("request_withdraw / cancel_withdraw", () => {
     it("rejects zero amount and amounts above the vault balance", async () => {
       const { ctx, jar, base } = await setupJar(TOKEN_PROGRAM_ID);
-      ok(send(ctx.svm, [await depositIx({ ...base, amount: 100n })], [ctx.owner]));
-      fails(send(ctx.svm, [await requestIx(ctx.owner.publicKey, jar, 0n)], [ctx.owner]), "ZeroAmount");
+      ok(
+        send(ctx.svm, [await depositIx({ ...base, amount: 100n })], [ctx.owner])
+      );
       fails(
-        send(ctx.svm, [await requestIx(ctx.owner.publicKey, jar, 101n)], [ctx.owner]),
+        send(
+          ctx.svm,
+          [await requestIx(ctx.owner.publicKey, jar, 0n)],
+          [ctx.owner]
+        ),
+        "ZeroAmount"
+      );
+      fails(
+        send(
+          ctx.svm,
+          [await requestIx(ctx.owner.publicKey, jar, 101n)],
+          [ctx.owner]
+        ),
         "InsufficientVaultBalance"
       );
     });
 
     it("rejects a second request while one is pending (WithdrawAlreadyPending)", async () => {
       const { ctx, jar, base } = await setupJar(TOKEN_PROGRAM_ID);
-      ok(send(ctx.svm, [await depositIx({ ...base, amount: 100n })], [ctx.owner]));
-      ok(send(ctx.svm, [await requestIx(ctx.owner.publicKey, jar, 50n)], [ctx.owner]));
+      ok(
+        send(ctx.svm, [await depositIx({ ...base, amount: 100n })], [ctx.owner])
+      );
+      ok(
+        send(
+          ctx.svm,
+          [await requestIx(ctx.owner.publicKey, jar, 50n)],
+          [ctx.owner]
+        )
+      );
       fails(
-        send(ctx.svm, [await requestIx(ctx.owner.publicKey, jar, 80n)], [ctx.owner]),
+        send(
+          ctx.svm,
+          [await requestIx(ctx.owner.publicKey, jar, 80n)],
+          [ctx.owner]
+        ),
         "WithdrawAlreadyPending"
       );
     });
 
     it("cancel then re-request restarts the countdown from zero", async () => {
-      const { ctx, jar, delay, base } = await setupJar(TOKEN_PROGRAM_ID, { delay: 300 });
-      ok(send(ctx.svm, [await depositIx({ ...base, amount: 100n })], [ctx.owner]));
+      const { ctx, jar, delay, base } = await setupJar(TOKEN_PROGRAM_ID, {
+        delay: 300,
+      });
+      ok(
+        send(ctx.svm, [await depositIx({ ...base, amount: 100n })], [ctx.owner])
+      );
       const t0 = now(ctx);
-      ok(send(ctx.svm, [await requestIx(ctx.owner.publicKey, jar, 50n)], [ctx.owner]));
+      ok(
+        send(
+          ctx.svm,
+          [await requestIx(ctx.owner.publicKey, jar, 50n)],
+          [ctx.owner]
+        )
+      );
 
       warpTo(ctx, t0 + 200n);
-      ok(send(ctx.svm, [await cancelIx(ctx.owner.publicKey, jar)], [ctx.owner]));
+      ok(
+        send(ctx.svm, [await cancelIx(ctx.owner.publicKey, jar)], [ctx.owner])
+      );
       expect(fetchJar(ctx, jar).pending_withdraw_amount.toNumber()).to.equal(0);
-      ok(send(ctx.svm, [await requestIx(ctx.owner.publicKey, jar, 80n)], [ctx.owner]));
+      ok(
+        send(
+          ctx.svm,
+          [await requestIx(ctx.owner.publicKey, jar, 80n)],
+          [ctx.owner]
+        )
+      );
 
       // The original unlock time (t0 + delay) is no longer enough.
       warpTo(ctx, t0 + BigInt(delay));
-      fails(send(ctx.svm, [await withdrawIx(base)], [ctx.owner]), "DelayNotElapsed");
+      fails(
+        send(ctx.svm, [await withdrawIx(base)], [ctx.owner]),
+        "DelayNotElapsed"
+      );
       warpTo(ctx, t0 + 200n + BigInt(delay));
       ok(send(ctx.svm, [await withdrawIx(base)], [ctx.owner]));
     });
 
     it("cancel without a pending request fails", async () => {
       const { ctx, jar } = await setupJar(TOKEN_PROGRAM_ID);
-      fails(send(ctx.svm, [await cancelIx(ctx.owner.publicKey, jar)], [ctx.owner]), "NoPendingWithdraw");
+      fails(
+        send(ctx.svm, [await cancelIx(ctx.owner.publicKey, jar)], [ctx.owner]),
+        "NoPendingWithdraw"
+      );
     });
 
     it("a stranger cannot request or cancel on someone else's jar", async () => {
       const { ctx, jar, base } = await setupJar(TOKEN_PROGRAM_ID);
-      ok(send(ctx.svm, [await depositIx({ ...base, amount: 100n })], [ctx.owner]));
-      ok(send(ctx.svm, [await requestIx(ctx.owner.publicKey, jar, 50n)], [ctx.owner]));
+      ok(
+        send(ctx.svm, [await depositIx({ ...base, amount: 100n })], [ctx.owner])
+      );
+      ok(
+        send(
+          ctx.svm,
+          [await requestIx(ctx.owner.publicKey, jar, 50n)],
+          [ctx.owner]
+        )
+      );
       const stranger = Keypair.generate();
       ctx.svm.airdrop(stranger.publicKey, BigInt(LAMPORTS_PER_SOL));
-      expect(send(ctx.svm, [await cancelIx(stranger.publicKey, jar)], [stranger])).to.be.instanceOf(
-        FailedTransactionMetadata
-      );
       expect(
-        send(ctx.svm, [await requestIx(stranger.publicKey, jar, 10n)], [stranger])
+        send(ctx.svm, [await cancelIx(stranger.publicKey, jar)], [stranger])
       ).to.be.instanceOf(FailedTransactionMetadata);
-      expect(fetchJar(ctx, jar).pending_withdraw_amount.toNumber()).to.equal(50);
+      expect(
+        send(
+          ctx.svm,
+          [await requestIx(stranger.publicKey, jar, 10n)],
+          [stranger]
+        )
+      ).to.be.instanceOf(FailedTransactionMetadata);
+      expect(fetchJar(ctx, jar).pending_withdraw_amount.toNumber()).to.equal(
+        50
+      );
     });
   });
 
   describe("withdraw", () => {
     it("fails without a pending request", async () => {
       const { ctx, base } = await setupJar(TOKEN_PROGRAM_ID);
-      ok(send(ctx.svm, [await depositIx({ ...base, amount: 100n })], [ctx.owner]));
-      fails(send(ctx.svm, [await withdrawIx(base)], [ctx.owner]), "NoPendingWithdraw");
+      ok(
+        send(ctx.svm, [await depositIx({ ...base, amount: 100n })], [ctx.owner])
+      );
+      fails(
+        send(ctx.svm, [await withdrawIx(base)], [ctx.owner]),
+        "NoPendingWithdraw"
+      );
     });
 
     it("a stranger cannot withdraw to their own account, even after unlock", async () => {
-      const { ctx, mint, jar, vault, delay, base } = await setupJar(TOKEN_PROGRAM_ID);
-      ok(send(ctx.svm, [await depositIx({ ...base, amount: 100n })], [ctx.owner]));
+      const { ctx, mint, jar, vault, delay, base } = await setupJar(
+        TOKEN_PROGRAM_ID
+      );
+      ok(
+        send(ctx.svm, [await depositIx({ ...base, amount: 100n })], [ctx.owner])
+      );
       const t0 = now(ctx);
-      ok(send(ctx.svm, [await requestIx(ctx.owner.publicKey, jar, 100n)], [ctx.owner]));
+      ok(
+        send(
+          ctx.svm,
+          [await requestIx(ctx.owner.publicKey, jar, 100n)],
+          [ctx.owner]
+        )
+      );
       warpTo(ctx, t0 + BigInt(delay));
 
       const stranger = Keypair.generate();
@@ -525,14 +741,24 @@ describe("slow_money", () => {
       expect(
         send(
           ctx.svm,
-          [await withdrawIx({ ...base, owner: stranger.publicKey, ownerTokenAccount: strangerAta })],
+          [
+            await withdrawIx({
+              ...base,
+              owner: stranger.publicKey,
+              ownerTokenAccount: strangerAta,
+            }),
+          ],
           [stranger]
         )
       ).to.be.instanceOf(FailedTransactionMetadata);
 
       // Owner signs but points the destination at the stranger's account.
       expect(
-        send(ctx.svm, [await withdrawIx({ ...base, ownerTokenAccount: strangerAta })], [ctx.owner])
+        send(
+          ctx.svm,
+          [await withdrawIx({ ...base, ownerTokenAccount: strangerAta })],
+          [ctx.owner]
+        )
       ).to.be.instanceOf(FailedTransactionMetadata);
 
       expect(tokenBalance(ctx, vault)).to.equal(100n);
@@ -540,39 +766,77 @@ describe("slow_money", () => {
     });
 
     it("cannot drain another jar's vault by passing it as the vault", async () => {
-      const { ctx, mint, jar, base } = await setupJar(TOKEN_PROGRAM_ID, { delay: MIN_DELAY });
+      const { ctx, mint, jar, base } = await setupJar(TOKEN_PROGRAM_ID, {
+        delay: MIN_DELAY,
+      });
       // A second jar of the same owner with a long delay holds the real savings.
       ok(
         send(
           ctx.svm,
-          [await createJarIx(ctx.owner.publicKey, mint, 2, MAX_DELAY, TOKEN_PROGRAM_ID)],
+          [
+            await createJarIx(
+              ctx.owner.publicKey,
+              mint,
+              2,
+              MAX_DELAY,
+              TOKEN_PROGRAM_ID
+            ),
+          ],
           [ctx.owner]
         )
       );
       const jar2 = jarPda(ctx.owner.publicKey, 2);
       ok(
-        send(ctx.svm, [await depositIx({ ...base, jar: jar2, amount: 1_000n })], [ctx.owner])
+        send(
+          ctx.svm,
+          [await depositIx({ ...base, jar: jar2, amount: 1_000n })],
+          [ctx.owner]
+        )
       );
-      ok(send(ctx.svm, [await depositIx({ ...base, amount: 10n })], [ctx.owner]));
+      ok(
+        send(ctx.svm, [await depositIx({ ...base, amount: 10n })], [ctx.owner])
+      );
 
       // Short-delay jar requests 10, then tries to pull from jar2's vault after 60s.
       const t0 = now(ctx);
-      ok(send(ctx.svm, [await requestIx(ctx.owner.publicKey, jar, 10n)], [ctx.owner]));
+      ok(
+        send(
+          ctx.svm,
+          [await requestIx(ctx.owner.publicKey, jar, 10n)],
+          [ctx.owner]
+        )
+      );
       warpTo(ctx, t0 + BigInt(MIN_DELAY));
       expect(
-        send(ctx.svm, [await withdrawIx({ ...base, vault: vaultPda(jar2) })], [ctx.owner])
+        send(
+          ctx.svm,
+          [await withdrawIx({ ...base, vault: vaultPda(jar2) })],
+          [ctx.owner]
+        )
       ).to.be.instanceOf(FailedTransactionMetadata);
       expect(tokenBalance(ctx, vaultPda(jar2))).to.equal(1_000n);
     });
 
     it("rejects the wrong token program for a Token-2022 jar", async () => {
       const { ctx, jar, delay, base } = await setupJar(TOKEN_2022_PROGRAM_ID);
-      ok(send(ctx.svm, [await depositIx({ ...base, amount: 100n })], [ctx.owner]));
+      ok(
+        send(ctx.svm, [await depositIx({ ...base, amount: 100n })], [ctx.owner])
+      );
       const t0 = now(ctx);
-      ok(send(ctx.svm, [await requestIx(ctx.owner.publicKey, jar, 100n)], [ctx.owner]));
+      ok(
+        send(
+          ctx.svm,
+          [await requestIx(ctx.owner.publicKey, jar, 100n)],
+          [ctx.owner]
+        )
+      );
       warpTo(ctx, t0 + BigInt(delay));
       expect(
-        send(ctx.svm, [await withdrawIx({ ...base, tokenProgram: TOKEN_PROGRAM_ID })], [ctx.owner])
+        send(
+          ctx.svm,
+          [await withdrawIx({ ...base, tokenProgram: TOKEN_PROGRAM_ID })],
+          [ctx.owner]
+        )
       ).to.be.instanceOf(FailedTransactionMetadata);
     });
   });

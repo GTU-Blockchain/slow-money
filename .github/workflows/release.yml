@@ -25,9 +25,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      # TODO: Set to the deployed Slow Money Vercel proxy URL before cutting a release.
       EXPO_PUBLIC_PROXY_URL: 'https://slow-money.vercel.app'
       EXPO_PUBLIC_SOLANA_CLUSTER: 'devnet'
+      EXPO_PUBLIC_PROGRAM_ID: '2HZfNNH89pwjMVX1c1UZe3mJW8YSvQDQFeptk77Sy9pu'
       EXPO_PUBLIC_DEMO_MODE: 'true'
       EXPO_PUBLIC_USE_MOCKS: 'false'
       EXPO_PUBLIC_SIMULATE_ONLY: 'true'
