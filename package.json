@@ -14,6 +14,6 @@
     "format:check": "npm --prefix proxy run format:check && npm --prefix app run format:check",
     "test": "npm --prefix proxy test && npm --prefix app test",
     "build:program": "cd program && anchor build",
-    "test:program": "cd program && anchor test"
+    "test:program": "cd program && anchor build && npm test"
   }
 }

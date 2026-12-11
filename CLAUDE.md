@@ -56,7 +56,7 @@ docs/     idea.md, TECHNICAL.md, TODO.md, proxy-api.md
 ## Komutlar
 
 - Kök: `npm run install:all` · `npm run doctor` · `npm run dev:proxy` · `npm run dev:app` · `npm run typecheck` · `npm run lint` · `npm test`
-- Program: `cd program && anchor build` · `anchor test` · `anchor deploy --provider.cluster devnet`
+- Program: `cd program && anchor build` · `npm test` (LiteSVM, validator gerekmez; saat ileri sarılarak gecikme test edilir) · `anchor deploy --provider.cluster devnet`
 - Proxy: `cd proxy && npm run dev` · `npm run typecheck` · `npm run lint` · `npm test` · `npm run build`
 - App: `cd app && npm run dev` · `npx tsc --noEmit` · `npm run lint:check` · `npm test` · `npm run android`
 - CI: `.github/workflows/ci.yml`
