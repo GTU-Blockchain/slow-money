@@ -4,13 +4,14 @@ import { Icon, type IconName } from '@/src/components/ui/Icon'
 import { fonts, radius, useTheme } from '@/src/theme'
 
 interface ButtonProps {
+  disabled?: boolean
   icon?: IconName
   label: string
   onPress: () => void
   variant?: 'primary' | 'secondary'
 }
 
-export function Button({ icon, label, onPress, variant = 'primary' }: ButtonProps) {
+export function Button({ disabled = false, icon, label, onPress, variant = 'primary' }: ButtonProps) {
   const theme = useTheme()
   const isPrimary = variant === 'primary'
   const color = isPrimary ? theme.onInk : theme.ink
@@ -18,11 +19,13 @@ export function Button({ icon, label, onPress, variant = 'primary' }: ButtonProp
   return (
     <Pressable
       accessibilityRole="button"
+      disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
         isPrimary ? { backgroundColor: theme.ink } : { borderColor: theme.line2, borderWidth: 1 },
         pressed && styles.pressed,
+        disabled && styles.disabled,
       ]}
     >
       {icon ? <Icon color={color} name={icon} size={18} /> : null}
@@ -40,6 +43,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     minHeight: 52,
     paddingHorizontal: 16,
+  },
+  disabled: {
+    opacity: 0.5,
   },
   label: {
     fontFamily: fonts.uiSemiBold,

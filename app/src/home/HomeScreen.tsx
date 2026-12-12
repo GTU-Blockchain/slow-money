@@ -33,10 +33,10 @@ function getTotalCaption(state: Extract<HomeJarsState, { status: 'ready' }>): st
 }
 
 /** Home screen: design/v4/screens/Main.dc.html and HomeEmpty.dc.html. */
-export function HomeScreen() {
+export function HomeScreen({ mockEmpty = false }: { mockEmpty?: boolean }) {
   const router = useRouter()
   const theme = useTheme()
-  const state = useHomeJars()
+  const state = useHomeJars({ mockEmpty })
   const jars = state.status === 'ready' ? state.jars : []
   const now = useNow(jars.some((jar) => jar.unlocksAt !== null))
   const isEmpty = state.status === 'ready' && jars.length === 0

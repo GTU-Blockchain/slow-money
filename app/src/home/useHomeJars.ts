@@ -36,12 +36,14 @@ const MOCK_STATE: HomeJarsState = {
   })),
 }
 
+const MOCK_EMPTY_STATE: HomeJarsState = { status: 'ready', jars: [] }
+
 /**
  * Data source for the home screen.
  * TODO(docs/TODO.md): live mode = `fetchOwnerJars` + `getJarMetas` + CoinGecko TRY prices. Until then live mode
  * says so instead of passing mock jars off as real ones.
  */
-export function useHomeJars(): HomeJarsState {
-  if (appRuntimeConfig.useMocks) return MOCK_STATE
+export function useHomeJars({ mockEmpty = false }: { mockEmpty?: boolean } = {}): HomeJarsState {
+  if (appRuntimeConfig.useMocks) return mockEmpty ? MOCK_EMPTY_STATE : MOCK_STATE
   return { status: 'error', message: "Your on-chain jars can't be listed here yet. Your savings are not affected." }
 }

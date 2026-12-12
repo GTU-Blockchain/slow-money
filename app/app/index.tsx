@@ -1,1 +1,1 @@
-export { HomeScreen as default } from '@/src/home/HomeScreen'
+export { HomeGate as default } from '@/src/home/HomeGate'
