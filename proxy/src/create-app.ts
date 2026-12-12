@@ -44,7 +44,7 @@ export function createApp(config: ProxyConfig, deps: AppDependencies = {}): Hono
   app.use('/cg/*', rateLimitMiddleware)
 
   app.route('/', createHealthRoutes(config, startedAtMs, now))
-  app.route('/', createCoinGeckoRoutes({ config, cache, fetchFn }))
+  app.route('/', createCoinGeckoRoutes({ config, cache, fetchFn, now }))
 
   // TODO(docs/TODO.md): Add uncached /jup/build and allowlisted /rpc routes in follow-up PRs.
 

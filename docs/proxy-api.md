@@ -10,7 +10,7 @@ Every request/response type below MUST stay in sync with [`proxy/src/contract.ts
 - **Missing keys:** The server still starts when an upstream key is unset; only routes depending on that service return `503 UPSTREAM_NOT_CONFIGURED`.
 - **Timeouts:** Upstream requests time out after `UPSTREAM_TIMEOUT_MS` (default `8000` ms) and return `504 UPSTREAM_TIMEOUT`.
 - **Rate limiting:** `/cg/*` is rate-limited per IP (`RATE_LIMIT_PER_MIN`, default `60`). Responses include `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `X-RateLimit-Reset`; excess calls return `429 RATE_LIMITED` with `Retry-After`. `/health` is exempt.
-- **Caching:** CoinGecko endpoints use an in-memory TTL cache configured via env (`CACHE_TTL_PRICES`, `CACHE_TTL_FIAT`, `CACHE_TTL_MARKET_CHART`, `CACHE_TTL_OHLC`) and set `X-Cache: HIT | MISS`. Future `/jup/build` and `/rpc` routes are never cached (`Cache-Control: no-store`).
+- **Caching:** CoinGecko endpoints use an in-memory TTL cache configured via env (`CACHE_TTL_PRICES`, `CACHE_TTL_FIAT`, `CACHE_TTL_MARKET_CHART`, `CACHE_TTL_OHLC`, plus a fixed `60` s TTL for `/cg/usage`) and set `X-Cache: HIT | MISS`. Future `/jup/build` and `/rpc` routes are never cached (`Cache-Control: no-store`).
 
 ---
 
@@ -180,6 +180,48 @@ OHLC candlestick series used for the optional shareable "DCA vs panic" card.
     [1731300000000, 2600, 2650, 2580, 2630]
   ],
   "cached": false
+}
+```
+
+---
+
+### 6. `GET /cg/usage`
+
+Reports the configured CoinGecko API key's plan, rate limit, and monthly call credit budget. Only allowlisted usage fields are returned; the API key, request headers, and any `api_key_*` upstream fields are never exposed.
+
+- **Upstream:** `GET /key` (paid plans only on CoinGecko)
+- **Cache TTL:** `60` s (cache key `cg:usage`, sets `X-Cache: HIT | MISS` and `Cache-Control: public, max-age=60`)
+- **Missing key:** Returns `503 UPSTREAM_NOT_CONFIGURED` when `COINGECKO_API_KEY` is unset.
+- **Demo key fallback:** When `COINGECKO_KEY_TYPE=demo`, the proxy still attempts `GET /key`. If upstream fails, it returns `200 OK` with `null` usage fields and an explanatory `note` directing operators to the CoinGecko developer dashboard (instead of a `5xx`).
+
+**Response (`200 OK`, `CgUsageResponse` — paid plan):**
+
+```json
+{
+  "keyType": "pro",
+  "plan": "Analyst",
+  "rateLimitPerMinute": 500,
+  "monthlyCredit": 500000,
+  "usedThisMonth": 12345,
+  "remainingThisMonth": 487655,
+  "fetchedAt": "2025-01-01T00:00:00.000Z",
+  "cached": false
+}
+```
+
+**Response (`200 OK`, `CgUsageResponse` — demo key fallback):**
+
+```json
+{
+  "keyType": "demo",
+  "plan": null,
+  "rateLimitPerMinute": null,
+  "monthlyCredit": null,
+  "usedThisMonth": null,
+  "remainingThisMonth": null,
+  "fetchedAt": "2025-01-01T00:00:00.000Z",
+  "cached": false,
+  "note": "CoinGecko API usage stats require a paid plan. Check the CoinGecko developer dashboard to monitor demo key usage."
 }
 ```
 

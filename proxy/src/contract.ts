@@ -130,3 +130,20 @@ export interface CgOhlcResponse {
   candles: OhlcCandle[]
   cached: boolean
 }
+
+/* -------------------------------------------------------------------------- */
+/* GET /cg/usage                                                              */
+/* Upstream: GET /key                                                         */
+/* -------------------------------------------------------------------------- */
+
+export interface CgUsageResponse {
+  keyType: 'demo' | 'pro'
+  plan: string | null
+  rateLimitPerMinute: number | null
+  monthlyCredit: number | null
+  usedThisMonth: number | null
+  remainingThisMonth: number | null
+  fetchedAt: string
+  cached: boolean
+  note?: string
+}

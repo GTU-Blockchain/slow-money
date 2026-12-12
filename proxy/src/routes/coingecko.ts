@@ -7,6 +7,7 @@ import type {
   CgOhlcResponse,
   CgPricesResponse,
   CgSimplePriceEntry,
+  CgUsageResponse,
   OhlcCandle,
   TimestampValuePoint,
 } from '../contract.js'
@@ -27,10 +28,34 @@ interface UpstreamMarketChartResponse {
   prices?: unknown[]
 }
 
+interface UpstreamKeyUsageResponse {
+  plan?: unknown
+  rate_limit_request_per_minute?: unknown
+  monthly_call_credit?: unknown
+  current_total_monthly_calls?: unknown
+  current_remaining_monthly_calls?: unknown
+}
+
+const USAGE_CACHE_KEY = 'cg:usage'
+const USAGE_CACHE_TTL_SECONDS = 60
+const DEMO_USAGE_NOTE =
+  'CoinGecko API usage stats require a paid plan. Check the CoinGecko developer dashboard to monitor demo key usage.'
+
 export interface CoinGeckoRouteDeps {
   config: ProxyConfig
   cache: TtlCache
   fetchFn: FetchLike
+  now?: () => number
+}
+
+function toFiniteNumberOrNull(value: unknown): number | null {
+  return typeof value === 'number' && Number.isFinite(value) ? value : null
+}
+
+function toNonEmptyStringOrNull(value: unknown): string | null {
+  if (typeof value !== 'string') return null
+  const trimmed = value.trim()
+  return trimmed.length > 0 ? trimmed : null
 }
 
 function requireCoinGeckoKey(config: ProxyConfig): string {
@@ -47,7 +72,7 @@ function buildCoinGeckoHeaders(config: ProxyConfig, apiKey: string): Record<stri
   }
 }
 
-export function createCoinGeckoRoutes({ config, cache, fetchFn }: CoinGeckoRouteDeps): Hono {
+export function createCoinGeckoRoutes({ config, cache, fetchFn, now = () => Date.now() }: CoinGeckoRouteDeps): Hono {
   const app = new Hono()
 
   /**
@@ -285,6 +310,66 @@ export function createCoinGeckoRoutes({ config, cache, fetchFn }: CoinGeckoRoute
     c.header('X-Cache', 'MISS')
     c.header('Cache-Control', `public, max-age=${config.cacheTtlOhlc}`)
     return c.json<CgOhlcResponse>({ ...payload, cached: false }, 200)
+  })
+
+  /**
+   * GET /cg/usage
+   * Upstream: GET /key
+   */
+  app.get('/cg/usage', async (c) => {
+    const apiKey = requireCoinGeckoKey(config)
+
+    const cachedPayload = cache.get(USAGE_CACHE_KEY) as Omit<CgUsageResponse, 'cached'> | undefined
+    if (cachedPayload) {
+      c.header('X-Cache', 'HIT')
+      c.header('Cache-Control', `public, max-age=${USAGE_CACHE_TTL_SECONDS}`)
+      return c.json<CgUsageResponse>({ ...cachedPayload, cached: true }, 200)
+    }
+
+    const url = `${config.coingeckoApiBase}/key`
+    let payload: Omit<CgUsageResponse, 'cached'>
+
+    try {
+      const upstream = await fetchUpstreamJson<UpstreamKeyUsageResponse>({
+        url,
+        method: 'GET',
+        headers: buildCoinGeckoHeaders(config, apiKey),
+        timeoutMs: config.upstreamTimeoutMs,
+        serviceName: 'CoinGecko',
+        fetchFn,
+      })
+
+      const record: UpstreamKeyUsageResponse = upstream && typeof upstream === 'object' ? upstream : {}
+      payload = {
+        keyType: config.coingeckoKeyType,
+        plan: toNonEmptyStringOrNull(record.plan),
+        rateLimitPerMinute: toFiniteNumberOrNull(record.rate_limit_request_per_minute),
+        monthlyCredit: toFiniteNumberOrNull(record.monthly_call_credit),
+        usedThisMonth: toFiniteNumberOrNull(record.current_total_monthly_calls),
+        remainingThisMonth: toFiniteNumberOrNull(record.current_remaining_monthly_calls),
+        fetchedAt: new Date(now()).toISOString(),
+      }
+    } catch (error) {
+      if (config.coingeckoKeyType !== 'demo') {
+        throw error
+      }
+      payload = {
+        keyType: 'demo',
+        plan: null,
+        rateLimitPerMinute: null,
+        monthlyCredit: null,
+        usedThisMonth: null,
+        remainingThisMonth: null,
+        fetchedAt: new Date(now()).toISOString(),
+        note: DEMO_USAGE_NOTE,
+      }
+    }
+
+    cache.set(USAGE_CACHE_KEY, payload, USAGE_CACHE_TTL_SECONDS)
+
+    c.header('X-Cache', 'MISS')
+    c.header('Cache-Control', `public, max-age=${USAGE_CACHE_TTL_SECONDS}`)
+    return c.json<CgUsageResponse>({ ...payload, cached: false }, 200)
   })
 
   return app
