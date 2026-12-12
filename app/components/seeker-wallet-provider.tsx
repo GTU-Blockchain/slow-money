@@ -33,6 +33,8 @@ export interface SeekerWalletContextValue {
   connect: () => Promise<SeekerWalletAccount>
   disconnect: () => Promise<void>
   identity: DappIdentity
+  /** True until a previously connected wallet has been looked up, so screens don't flash as disconnected. */
+  isRestoring: boolean
   sendTransactions: (instructions: Instruction[]) => Promise<string>
   signIn: (payload?: SeekerSignInPayload) => Promise<SeekerSignInResult>
   signMessages: (message: Uint8Array) => Promise<Uint8Array>
@@ -52,7 +54,7 @@ export function SeekerWalletProvider({
   const chain = cluster.id
   const queryClient = useQueryClient()
   const queryKey = useMemo(() => ['seeker-authorization', chain], [chain])
-  const { data: authorization } = useQuery({
+  const { data: authorization, isPending: isRestoring } = useQuery({
     queryKey,
     queryFn: async () => {
       await SeekerConnect.configure({ chain, identity })
@@ -94,6 +96,7 @@ export function SeekerWalletProvider({
         await setAuthorization(null)
       },
       identity,
+      isRestoring,
       async sendTransactions(instructions) {
         const { address } = connected()
         const { value: latestBlockhash } = await client.rpc.getLatestBlockhash().send()
@@ -120,7 +123,7 @@ export function SeekerWalletProvider({
         return signed
       },
     }
-  }, [authorization, chain, client, identity, queryClient, queryKey])
+  }, [authorization, chain, client, identity, isRestoring, queryClient, queryKey])
 
   return <SeekerWalletContext.Provider value={value}>{children}</SeekerWalletContext.Provider>
 }
