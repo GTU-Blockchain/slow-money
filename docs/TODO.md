@@ -8,7 +8,7 @@ Görevi alan `(@?)` yerine adını yazar, bitince kutuyu işaretler. Teslim: **1
 - [x] **ÖNCE BU (son gün 12 Aralık):** Hackathon'un ücretsiz CoinGecko Analyst key'ine başvur; cüzdan uçları Analyst+ istiyor. Key yalnızca Vercel env'e girer `(@ar0da)` — Analyst key Vercel'de (`COINGECKO_KEY_TYPE=pro`, Sensitive)
 - [x] **ÖNCE BU (tüm ekip buna bağlı):** Monorepo iskeletini (`app/`, `program/`, `proxy/`), kök `package.json` komutlarını (`install:all`, `doctor`, `dev:proxy`, `dev:app`, `typecheck`, `lint`, `test`), `.gitignore` ve GitHub Actions `ci` iş akışını kur, `main` dalını koru (PR + yeşil `ci` zorunlu) `(@ar0da)` — PR #2
 - [x] Ekip görev dağılımı (12 Aralık) `(@ar0da)` — Melik: uygulamanın zincir/kripto tarafı (çekim akışı, kavanoz listesi, "bozmasaydın ne olurdu", mainnet hedefleri); Büşra: UI, cila, bildirimler, atıf kontrolü; ar0da: proxy, UI tasarım taslağı, README/ekran görüntüleri/demo, release APK, teslim
-- [ ] ~~CoinGecko API key durumunu netleştir~~ (tamam: Analyst key Vercel'de); Jupiter API key ve Solana RPC (devnet + mainnet) anahtarlarını ayarla `(@ar0da)`
+- [x] ~~CoinGecko API key durumunu netleştir~~ (tamam: Analyst key Vercel'de); Jupiter API key ve Solana RPC (devnet + mainnet) anahtarlarını ayarla `(@ar0da)` — Helius devnet/mainnet RPC ve Jupiter key Vercel'de; `/health` hepsini `true` gösteriyor (12 Aralık)
 - [x] XAUt0 ve PAXG resmi Solana mint adreslerini ve CoinGecko token ID'lerini doğrula, `docs/TECHNICAL.md`'ye işle `(@ar0da)` — USDC `EPjFWdd…` (SPL, `usd-coin`), XAUt0 `AymATz4…` (SPL, `tether-gold-tokens`), PAXG `5GgRAEm…` (Token-2022, `pax-gold`); `app/src/config.ts` ve `docs/TECHNICAL.md` güncellendi
 - [x] `app/` için `npx solana-mobile@latest create` (`expo-kit-minimal`, TypeScript) şablonunu kur `(@ar0da)` — PR #2
 - [x] Android Studio + emülatör (fakewallet), Anchor CLI + Solana CLI (devnet test SOL) kurulumu `(@ar0da)` — emülatör denemesi için `witness_pixel` AVD kullanılır
@@ -28,18 +28,18 @@ Görevi alan `(@?)` yerine adını yazar, bitince kutuyu işaretler. Teslim: **1
 - [x] Devnet'e deploy et, Program ID'yi paylaş ve `docs/TECHNICAL.md`'ye işle `(@ar0da)` — `2HZfNNH89pwjMVX1c1UZe3mJW8YSvQDQFeptk77Sy9pu`, devnet smoke testi geçti (PR #6)
 
 ## Proxy ve CoinGecko (`proxy/`)
-- [ ] (olmalı) `/cg/wallet`: `/onchain/wallets/{address}/balances?networks=solana` (Analyst+), kısa önbellek (~60 sn), adres log'lanmaz `(@ar0da)` — kod PR #13'te, anahtarların Vercel'e girilmesi gerekiyor
-- [ ] (olmalı) `/cg/wallet-pnl`: `/onchain/wallets/{address}/pnl` (Analyst+), "spekülasyon ne kazandırdı/kaybettirdi" için `(@ar0da)` — kod PR #13'te, anahtarların Vercel'e girilmesi gerekiyor
+- [x] (olmalı) `/cg/wallet`: `/onchain/wallets/{address}/balances?networks=solana` (Analyst+), kısa önbellek (~60 sn), adres log'lanmaz `(@ar0da)` — PR #13, canlıda doğrulandı (12 Aralık)
+- [x] (olmalı) `/cg/wallet-pnl`: `/onchain/wallets/{address}/pnl` (Analyst+), "spekülasyon ne kazandırdı/kaybettirdi" için `(@ar0da)` — PR #13, canlıda doğrulandı (12 Aralık)
 - [x] **ÖNCE BU (app ekranları ve mock'lar buna bağlı):** Uygulama ↔ proxy veri sözleşmesini `docs/proxy-api.md` ve `proxy/src/contract.ts`'te sabitle, proxy'yi 1. günden Vercel'e yayına al `(@ar0da)` — https://slow-money.vercel.app (PR #2, #4)
 - [x] Hono sunucu iskeleti, hız sınırı, hata/zaman aşımı yönetimi ve `ALLOWED_ORIGINS` `(@ar0da)` — PR #2
 - [x] CoinGecko uçları ve önbellek: anlık fiyat + TL kuru (`/simple/price`), geçmiş seri (`/coins/{id}/market_chart`) `(@ar0da)` — PR #2, canlıda doğrulandı
 - [x] CoinGecko OHLCV ucu (`/coins/{id}/ohlc`, "DCA vs panik" kartı için) (olmalı) `(@ar0da)` — `/cg/ohlc` (PR #2)
-- [ ] Jupiter Swap V2 `/build` ve Solana RPC yönlendirme uçları `(@ar0da)` — kod PR #13'te, anahtarların Vercel'e girilmesi gerekiyor
+- [x] Jupiter Swap V2 `/build` ve Solana RPC yönlendirme uçları `(@ar0da)` — PR #13, canlıda doğrulandı (12 Aralık)
 - [x] Proxy birim/sözleşme testleri `(@ar0da)` — PR #2
 
 ## Mobil uygulama (`app/`)
 - [x] **ÖNCE BU (UI işleri buna bağlı):** UI tasarım taslağı (ana ekran, kavanoz oluşturma, kavanoz detayı, çekim/geri sayım, cüzdan); paylaşılabilir HTML ekranlar, Melik ve Büşra koda geçirir `(@ar0da)` — PR #11, `design/v4` + `design/DESIGN.md`, UI dili İngilizce
-- [ ] (olmalı) Cüzdan röntgeni ekranı: bağlanan adresin **mainnet** bakiyeleri (salt okunur) → stabil/altın, SOL ve büyükler, spekülatif yüzdeleri; "spekülatif kısmın %10'unu kavanoza taşı" → kavanoz oluşturma ekranını doldurur. Boş cüzdan/emülatör için mock ya da örnek adres `(Melik)`
+- [ ] (olmalı) Cüzdan röntgeni ekranı: bağlanan adresin **mainnet** bakiyeleri (salt okunur) → stabil/altın, SOL ve büyükler, spekülatif yüzdeleri; "spekülatif kısmın %10'unu kavanoza taşı" → kavanoz oluşturma ekranını doldurur. Boş cüzdan/emülatör için mock ya da örnek adres `(Melik)` — **Not:** `/cg/wallet` canlıda (PR #13). Varlıkları **sembole göre değil**, `coingeckoCoinId` ya da bilinen mint adreslerine göre sınıflandır; kimliği olmayan token'ları spekülatif say. Test cüzdanında en büyük varlık, adı "ETH" olan ama gerçek ETH olmayan bir token'dı (fiyatı 17 $, `coingeckoCoinId: null`). Sembole bakılırsa sahte token'lar "büyükler" arasında görünür. Yanıt sayfalı (`perPage` 50); büyük cüzdanlarda toplam değer için `totalValueUsd` alanını kullan.
 - [ ] CoinGecko atıf metnini ve logosunu resmi atıf rehberiyle karşılaştır (tarayıcıdan; sayfa Cloudflare arkasında) `(Büşra)`
 - [x] **ÖNCE BU (tüm ekranlar buna bağlı):** Proxy istemcisi + yerel mock katmanı (`EXPO_PUBLIC_USE_MOCKS=true`) ve MWA cüzdan bağlantısı `(@ar0da)` — mock katmanı + şablonun MWA bağlantısı (PR #2)
 - [ ] Ana ekran: kavanoz listesi, TL cinsinden hedef ve ilerleme halkası, CoinGecko atfı, "Not financial advice" notu `(Büşra: UI, taslağa göre; Melik: zincir verisi)`
@@ -49,7 +49,7 @@ Görevi alan `(@?)` yerine adını yazar, bitince kutuyu işaretler. Teslim: **1
 - [x] Emülatörde uçtan uca deneme: Fake Wallet / Phantom (devnet) bağlan → kavanoz aç → test mint'iyle yatır → explorer'da doğrula `(@ar0da)` — 11 Aralık, witness_pixel + fakewallet: kavanoz `3VtsbDYML8xnYUeL6HDXkY8tdxsQCLpZPD65uWe1y66i`, kasada 10 USDC
 - [x] **ÖNCE BU (emülatör denemesi buna bağlı):** Devnet test mint'leri (USDC, XAUt0 ve PAXG yerine) oluştur ve verilen adrese token gönderen faucet betiği yaz `(@ar0da)` — `npm run mints:devnet` / `npm run faucet:devnet -- <adres>`; adresler `app/src/config.ts`'te
 - [ ] (olmalı) Mainnet: programı deploy et, Jupiter swap + `deposit` (min-out) tek işlemde, `EXPO_PUBLIC_MAX_LIVE_USDC` tavanıyla küçük tutarla dene `(Melik)`
-- [ ] README ve rapor: devnet/test mint notu; mainnet swap yapılamazsa yol haritası olarak yaz `(@ar0da)` — taslak bu PR'da (`README.md`)
+- [ ] README ve rapor: devnet/test mint notu; mainnet swap yapılamazsa yol haritası olarak yaz `(@ar0da)` — README taslağı `main`'de (PR #14); rapor metni bekliyor
 - [ ] Çekim talebi (`request_withdraw`), geri sayım ekranı ve CoinGecko geçmiş verisiyle **"bozmasaydın ne olurdu"** karşılaştırması `(Melik)`
 - [ ] Yerel bildirim planlama ("Hâlâ istiyor musun?"), çekim onay (`withdraw`) ve iptal (`cancel_withdraw`) akışları `(Melik: withdraw/cancel; Büşra: bildirim)`
 - [ ] PAXG ikinci altın seçeneği (Token-2022 risk testi sonrası) (olmalı) `(Melik)`
@@ -63,9 +63,9 @@ Görevi alan `(@?)` yerine adını yazar, bitince kutuyu işaretler. Teslim: **1
 - [ ] İmzalı release APK derle, temiz Android emülatör/Seeker üzerinde sıfırdan kurulum ve uçtan uca akış testi yap `(@ar0da)`
 
 ## Demo ve teslim
-- [ ] `README.md` zorunlu bölümleri: kurulum, `.env.example`, demo modu açıklaması, "How CoinGecko API is used", "How Solana Mobile is used", "Not financial advice", yerel para yol haritası (`docs/idea.md`'den), test ortamı ve APK bağlantısı `(@ar0da)` — taslak bu PR'da (ekran görüntüleri, APK ve video bağlantıları TODO)
+- [ ] `README.md` zorunlu bölümleri: kurulum, `.env.example`, demo modu açıklaması, "How CoinGecko API is used", "How Solana Mobile is used", "Not financial advice", yerel para yol haritası (`docs/idea.md`'den), test ortamı ve APK bağlantısı `(@ar0da)` — bölümler PR #14'te yazıldı; ekran görüntüleri, APK ve video bağlantıları eksik
 - [ ] `README.md` için 2–4 ekran görüntüsü ya da GIF `(@ar0da)`
-- [ ] Demo senaryosu (kavanoz aç → tek işlemle yatır → çekim iste → geri sayım & "bozmasaydın ne olurdu" → bildirim → çek / iptal) `(@ar0da)` — taslak bu PR'da (`docs/DEMO.md`)
+- [x] Demo senaryosu (kavanoz aç → tek işlemle yatır → çekim iste → geri sayım & "bozmasaydın ne olurdu" → bildirim → çek / iptal) `(@ar0da)` — `docs/DEMO.md` (PR #14); kayıttan önce gözden geçir
 - [ ] ≤ 3 dk demo videosu (demo modunda dakika gecikmesiyle tam akış), herkese açık bağlantı `(@ar0da)`
 - [ ] Superteam Earn'de teslim (15 Aralık 2026 23:59 UTC öncesi) `(@ar0da)`
 
