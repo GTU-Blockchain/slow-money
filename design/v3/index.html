@@ -1,0 +1,3311 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Slow Money — Design Exploration v3 (412×915 Seeker)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Bitter:wght@500;600;700&family=Figtree:wght@400;500;600;700&family=Fira+Code:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Roboto+Mono:wght@400;500;600&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* =====================================================================
+       PRESENTATION SHELL — QUIET, FLAT, ZERO BLUR, ZERO VIEWPORT-HEIGHT UNITS
+       ===================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: #ECECE8;
+      color: #161614;
+      font-family: 'Figtree', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background: #ECECE8;
+      color: #161614;
+      padding-bottom: 112px;
+      line-height: 1.5;
+    }
+
+    .tnum {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Sticky Top Navigation */
+    .shell-bar {
+      position: sticky;
+      top: 0;
+      z-index: 80;
+      background: #F6F6F3;
+      border-bottom: 1px solid #D8D8D2;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .shell-title {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .shell-title h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #161614;
+    }
+
+    .shell-title span {
+      font-size: 13px;
+      color: #575752;
+      font-family: 'IBM Plex Mono', monospace;
+    }
+
+    .switcher {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: #E4E4DE;
+      padding: 4px;
+      border-radius: 10px;
+      flex-wrap: wrap;
+    }
+
+    .switch-btn {
+      border: none;
+      background: transparent;
+      color: #464640;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .switch-btn:hover {
+      color: #161614;
+    }
+
+    .switch-btn.active {
+      background: #FFFFFF;
+      color: #161614;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .shell-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .zoom-btn {
+      border: 1px solid #D0D0C8;
+      background: #FFFFFF;
+      color: #2B2B27;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 7px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .zoom-btn.active {
+      background: #161614;
+      color: #F6F6F3;
+      border-color: #161614;
+    }
+
+    /* Main Wrapper */
+    .shell-main {
+      max-width: 1820px;
+      margin: 0 auto;
+      padding: 36px 28px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 72px;
+    }
+
+    .shell-intro {
+      max-width: 820px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .shell-kicker {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #575752;
+    }
+
+    .shell-intro h2 {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: #161614;
+    }
+
+    .shell-intro p {
+      font-size: 16px;
+      color: #42423D;
+      line-height: 1.55;
+    }
+
+    /* Concept Section */
+    .concept-section {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      padding-top: 32px;
+      border-top: 2px solid #D4D4CC;
+    }
+
+    .concept-section.is-hidden {
+      display: none;
+    }
+
+    .concept-top {
+      display: grid;
+      grid-template-columns: minmax(300px, 1.3fr) minmax(280px, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .concept-top {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .concept-id {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: #575752;
+      margin-bottom: 6px;
+    }
+
+    .concept-name-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .concept-name {
+      font-size: 34px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: #161614;
+      line-height: 1.1;
+    }
+
+    .concept-idea {
+      font-size: 18px;
+      line-height: 1.45;
+      color: #242420;
+      font-weight: 500;
+      margin-bottom: 12px;
+      max-width: 660px;
+    }
+
+    .concept-sig-box {
+      background: #F7F7F4;
+      border: 1px solid #D8D8D0;
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .spec-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #5A5A54;
+    }
+
+    .concept-sig-box p {
+      font-size: 14.5px;
+      color: #2E2E2A;
+      line-height: 1.5;
+    }
+
+    /* Design System Spec Card */
+    .spec-card {
+      background: #F7F7F4;
+      border: 1px solid #D8D8D0;
+      border-radius: 12px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .swatch-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .swatch-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #FFFFFF;
+      border: 1px solid #DCDCD4;
+      border-radius: 6px;
+      padding: 4px 8px 4px 5px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11.5px;
+      color: #22221E;
+    }
+
+    .swatch-sq {
+      width: 15px;
+      height: 15px;
+      border-radius: 3px;
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      flex-shrink: 0;
+    }
+
+    .spec-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .spec-val {
+      font-size: 13.5px;
+      color: #22221E;
+      line-height: 1.45;
+      margin-top: 4px;
+    }
+
+    .spec-specimen {
+      font-size: 13px;
+      color: #50504A;
+      margin-top: 3px;
+    }
+
+    .c3-mode-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #DEDED8;
+      padding: 3px;
+      border-radius: 8px;
+    }
+
+    .c3-mode-btn {
+      border: none;
+      background: transparent;
+      color: #3E3E38;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .c3-mode-btn.active {
+      background: #14171A;
+      color: #F8F9F7;
+    }
+
+    /* Phone Showcase Row — exact 412x915 frames */
+    .phones-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 28px;
+      align-items: flex-start;
+    }
+
+    .phone-unit {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 412px;
+      flex-shrink: 0;
+    }
+
+    .phones-row.is-compact .phone-unit {
+      width: 346px;
+    }
+
+    .phones-row.is-compact .phone-frame-wrap {
+      width: 346px;
+      height: 769px;
+      overflow: hidden;
+    }
+
+    .phones-row.is-compact .phone-frame {
+      transform: scale(0.84);
+      transform-origin: top left;
+    }
+
+    .phone-caption {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: 0 4px;
+    }
+
+    .phone-caption strong {
+      font-size: 14px;
+      font-weight: 700;
+      color: #161614;
+    }
+
+    .phone-caption span {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11.5px;
+      color: #5E5E58;
+    }
+
+    .phone-frame-wrap {
+      width: 412px;
+      height: 915px;
+      flex-shrink: 0;
+    }
+
+    /* Seeker 412x915 Hardware Frame */
+    .phone-frame {
+      width: 412px;
+      height: 915px;
+      border-radius: 34px;
+      border: 1px solid rgba(20, 20, 18, 0.18);
+      box-shadow: 0 18px 40px rgba(20, 20, 18, 0.11), 0 2px 6px rgba(20, 20, 18, 0.06);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Android Seeker Status Bar (36px) & Gesture Pill (24px) */
+    .status-bar {
+      height: 36px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      font-size: 12.5px;
+      font-weight: 600;
+      position: relative;
+    }
+
+    .status-cam {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: #141412;
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      opacity: 0.72;
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .screen-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .gesture-bar {
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .gesture-pill {
+      width: 112px;
+      height: 4px;
+      border-radius: 999px;
+      opacity: 0.28;
+    }
+
+    /* Tiny Asset Dots (ONLY place gold-ish hue appears, strictly 8px dot) */
+    .asset-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .dot-usdc { background: #2775CA; }
+    .dot-xaut { background: #B5943C; }
+    .dot-paxg { background: #9A8242; }
+
+    /* =====================================================================
+       CONCEPT 1 — MÜHÜR (SEALED LETTER / WARM RAG PAPER & SEALING WAX)
+       ===================================================================== */
+    .c1-frame {
+      --bg: #F4F0E8;
+      --surface: #FBF9F5;
+      --surface-2: #EAE3D6;
+      --ink: #1F1D1A;
+      --muted: #59534A;
+      --accent: #A33627;
+      --pine: #265743;
+      --border: #D9D0C1;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Source Sans 3', sans-serif;
+    }
+
+    .c1-frame .gesture-pill { background: var(--ink); }
+    .c1-serif { font-family: 'Newsreader', Georgia, serif; }
+    .c1-mono { font-family: 'IBM Plex Mono', monospace; font-variant-numeric: tabular-nums; }
+
+    .c1-body {
+      padding: 8px 20px 8px;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .c1-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 48px;
+    }
+
+    .c1-wordmark {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 19px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+
+    .c1-wallet {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 6px 10px;
+      border-radius: 4px;
+    }
+
+    .c1-back {
+      width: 48px;
+      height: 48px;
+      margin-left: -12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+    }
+
+    .c1-hero-ledger {
+      padding: 4px 0 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .c1-kicker {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .c1-big-num {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 46px;
+      font-weight: 500;
+      line-height: 1.04;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .c1-sub-row {
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* Folded Envelope Jar Card */
+    .c1-envelopes {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .c1-env {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      position: relative;
+      overflow: hidden;
+      padding: 16px 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .c1-env-pending {
+      background: #FDF7F4;
+      border-color: #D7A89E;
+    }
+
+    .c1-flap-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 22px;
+      pointer-events: none;
+    }
+
+    .c1-env-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .c1-env-title {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 20px;
+      font-weight: 500;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .c1-env-meta {
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .c1-env-figures {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .c1-env-try {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .c1-env-goal {
+      font-size: 14px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .c1-postage-bar {
+      height: 4px;
+      background: var(--surface-2);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .c1-postage-fill {
+      height: 100%;
+      background: var(--pine);
+    }
+
+    .c1-env-pending .c1-postage-fill {
+      background: var(--accent);
+    }
+
+    .c1-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--accent);
+      background: #F6E4DF;
+      border: 1px solid #DFB5AA;
+      padding: 4px 8px;
+      border-radius: 4px;
+      align-self: flex-start;
+    }
+
+    /* C1 Buttons */
+    .c1-btn-primary {
+      height: 52px;
+      width: 100%;
+      border: none;
+      border-radius: 6px;
+      background: var(--ink);
+      color: var(--surface);
+      font-family: 'Source Sans 3', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      letter-spacing: 0.01em;
+    }
+
+    .c1-btn-wax {
+      background: var(--accent);
+      color: #FBF9F5;
+    }
+
+    .c1-btn-pine {
+      background: var(--pine);
+      color: #FBF9F5;
+    }
+
+    .c1-btn-secondary {
+      height: 48px;
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: 'Source Sans 3', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .c1-btn-locked {
+      height: 48px;
+      width: 100%;
+      border: 1px dashed var(--border);
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      font-family: 'Source Sans 3', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .c1-footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+      padding-top: 2px;
+    }
+
+    /* C1 Create Form */
+    .c1-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .c1-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .c1-input {
+      min-height: 48px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 10px 14px;
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .c1-asset-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .c1-asset-opt {
+      min-height: 60px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .c1-asset-opt.selected {
+      border: 2px solid var(--ink);
+      background: #FFFFFF;
+    }
+
+    .c1-asset-name {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .c1-asset-sub {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.2;
+    }
+
+    .c1-delay-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .c1-delay-chip {
+      height: 48px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .c1-delay-chip.selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FBF9F5;
+    }
+
+    .c1-warn-stamp {
+      background: #F6E8E4;
+      border: 1px solid #D9ABA0;
+      border-left: 3px solid var(--accent);
+      border-radius: 4px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 15.5px;
+      line-height: 1.38;
+      color: var(--ink);
+    }
+
+    /* C1 Detail & Countdown */
+    .c1-folio-hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .c1-chart-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .c1-clause {
+      background: var(--surface-2);
+      border-radius: 5px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 16px;
+      line-height: 1.4;
+      color: var(--ink);
+    }
+
+    .c1-postal-hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .c1-countdown-big {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 36px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+
+    /* =====================================================================
+       CONCEPT 2 — HALKA (GROWTH RINGS / LIMESTONE & DEEP CEDAR-MOSS)
+       ===================================================================== */
+    .c2-frame {
+      --bg: #F1F4EE;
+      --surface: #FAFCF8;
+      --surface-2: #E4EAE0;
+      --ink: #17231C;
+      --muted: #495B4F;
+      --accent: #23573E;
+      --clay: #A84129;
+      --border: #CED8CB;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Figtree', sans-serif;
+    }
+
+    .c2-frame .gesture-pill { background: var(--ink); }
+    .c2-serif { font-family: 'Bitter', Georgia, serif; font-variant-numeric: tabular-nums; }
+    .c2-mono { font-family: 'Fira Code', monospace; font-variant-numeric: tabular-nums; }
+
+    .c2-body {
+      padding: 8px 20px 8px;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .c2-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 48px;
+    }
+
+    .c2-brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Bitter', serif;
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .c2-wallet-pill {
+      font-family: 'Fira Code', monospace;
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .c2-hero-center {
+      text-align: center;
+      padding: 6px 0 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .c2-hero-num {
+      font-family: 'Bitter', Georgia, serif;
+      font-size: 44px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.06;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .c2-hero-sub {
+      font-size: 14.5px;
+      color: var(--muted);
+      background: var(--surface-2);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-top: 4px;
+    }
+
+    /* Featured Unwinding Banner */
+    .c2-unwind-banner {
+      background: #FCF6F4;
+      border: 1px solid #DFB7AC;
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .c2-banner-text {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .c2-status-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--clay);
+    }
+
+    /* 2-Column Organic Ring Cards */
+    .c2-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .c2-ring-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .c2-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+
+    .c2-lock-pill {
+      font-family: 'Fira Code', monospace;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--accent);
+      background: var(--surface-2);
+      padding: 4px 8px;
+      border-radius: 999px;
+    }
+
+    .c2-card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .c2-card-try {
+      font-family: 'Bitter', serif;
+      font-size: 21px;
+      font-weight: 600;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+
+    .c2-card-goal {
+      font-size: 13px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* C2 Buttons */
+    .c2-btn-primary {
+      height: 52px;
+      width: 100%;
+      border: none;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #FAFCF8;
+      font-family: 'Figtree', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .c2-btn-secondary {
+      height: 48px;
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: 'Figtree', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .c2-btn-disabled {
+      height: 48px;
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--muted);
+      font-family: 'Figtree', sans-serif;
+      font-size: 14.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* C2 Form & Detail */
+    .c2-group {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .c2-input-row {
+      min-height: 48px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 16.5px;
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .c2-seg-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .c2-asset-pill {
+      min-height: 58px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .c2-asset-pill.selected {
+      background: var(--surface);
+      border: 2px solid var(--accent);
+    }
+
+    .c2-delay-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .c2-delay-pill {
+      height: 54px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .c2-delay-pill.selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FAFCF8;
+    }
+
+    .c2-warn-box {
+      background: #F9EAE5;
+      border: 1px solid #E2BDB3;
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14px;
+      line-height: 1.38;
+      color: var(--ink);
+    }
+
+    .c2-medallion-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+    }
+
+    /* =====================================================================
+       CONCEPT 3 — KADRAN (TIME-LOCK DIAL / MATTE ALUMINUM + SEEKER DARK)
+       ===================================================================== */
+    .c3-frame {
+      --bg: #EAECE9;
+      --surface: #F8F9F7;
+      --surface-2: #DDE1DB;
+      --ink: #14171A;
+      --muted: #4E565E;
+      --accent: #BF3B1D;
+      --border: #C9CFC7;
+      --cta-bg: #181E24;
+      --cta-fg: #F8F9F7;
+      --bay-bg: #191E23;
+      --bay-fg: #EFF1EE;
+      --bay-muted: #A4ACB4;
+      --bay-accent: #EE6342;
+      --tick-dim: #C4CAC2;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Barlow', sans-serif;
+    }
+
+    .c3-dark .c3-frame {
+      --bg: #101214;
+      --surface: #181B1E;
+      --surface-2: #22262B;
+      --ink: #EFF1EE;
+      --muted: #9DA5AD;
+      --accent: #EE6342;
+      --border: #2C3137;
+      --cta-bg: #EFF1EE;
+      --cta-fg: #101214;
+      --bay-bg: #202429;
+      --bay-fg: #EFF1EE;
+      --bay-muted: #9DA5AD;
+      --bay-accent: #EE6342;
+      --tick-dim: #363C44;
+    }
+
+    .c3-frame .gesture-pill { background: var(--ink); }
+    .c3-mono { font-family: 'Roboto Mono', monospace; font-variant-numeric: tabular-nums; }
+
+    .c3-body {
+      padding: 8px 18px 8px;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .c3-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 48px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .c3-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Roboto Mono', monospace;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+    }
+
+    .c3-index-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background: var(--accent);
+    }
+
+    .c3-hero-fascia {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 8px 2px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .c3-big-num {
+      font-family: 'Barlow', sans-serif;
+      font-size: 46px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    .c3-telemetry {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      font-family: 'Roboto Mono', monospace;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .c3-strips {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .c3-strip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .c3-strip-bay {
+      background: var(--bay-bg);
+      color: var(--bay-fg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .c3-strip-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .c3-jar-name {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+
+    .c3-pin-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: 'Roboto Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 4px;
+      background: var(--surface-2);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+
+    .c3-bay-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: 'Roboto Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 4px;
+      background: rgba(238, 99, 66, 0.16);
+      color: var(--bay-accent);
+      border: 1px solid rgba(238, 99, 66, 0.42);
+    }
+
+    /* Linear Vernier Tick Ruler */
+    .c3-vernier {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      height: 16px;
+      padding: 0 1px;
+    }
+
+    .c3-vtick {
+      width: 2px;
+      height: 8px;
+      background: var(--tick-dim);
+      border-radius: 1px;
+    }
+
+    .c3-vtick.maj { height: 14px; }
+    .c3-vtick.on { background: var(--ink); }
+    .c3-vtick.needle {
+      width: 3px;
+      height: 16px;
+      background: var(--accent);
+    }
+
+    .c3-strip-bay .c3-vtick { background: #3B424A; }
+    .c3-strip-bay .c3-vtick.on { background: #EFF1EE; }
+    .c3-strip-bay .c3-vtick.needle { background: var(--bay-accent); }
+
+    /* C3 Buttons */
+    .c3-btn-primary {
+      height: 52px;
+      width: 100%;
+      border: none;
+      border-radius: 8px;
+      background: var(--cta-bg);
+      color: var(--cta-fg);
+      font-family: 'Barlow', sans-serif;
+      font-size: 16.5px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .c3-btn-secondary {
+      height: 48px;
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: 'Barlow', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .c3-btn-locked {
+      height: 48px;
+      width: 100%;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-family: 'Roboto Mono', monospace;
+      font-size: 12.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* C3 Form & Detent Picker */
+    .c3-field-label {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .c3-input {
+      min-height: 48px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .c3-detent-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .c3-detent-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .c3-detent {
+      height: 48px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Roboto Mono', monospace;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .c3-detent.selected {
+      background: var(--cta-bg);
+      color: var(--cta-fg);
+      border-color: var(--cta-bg);
+    }
+
+    .c3-caution-plate {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 5px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 15.5px;
+      line-height: 1.38;
+      color: var(--ink);
+    }
+
+    /* C3 SVG Dial Styling */
+    .c3-frame .tick-filled { stroke: var(--ink); stroke-width: 1.8; stroke-linecap: square; }
+    .c3-frame .tick-empty { stroke: var(--tick-dim); stroke-width: 1.4; stroke-linecap: square; }
+    .c3-frame .tick-major { stroke-width: 2.2; }
+    .c3-frame .cd-tick-elapsed { stroke: var(--tick-dim); stroke-width: 1.4; }
+    .c3-frame .cd-tick-rem { stroke: var(--ink); stroke-width: 1.8; }
+    .c3-frame .cd-tick-major { stroke-width: 2.3; }
+
+    .c3-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    /* =====================================================================
+       COMPARISON TABLE & RECOMMENDATION
+       ===================================================================== */
+    .summary-section {
+      border-top: 2px solid #D4D4CC;
+      padding-top: 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    .summary-section.is-hidden {
+      display: none;
+    }
+
+    .comp-table-wrap {
+      overflow-x: auto;
+      background: #F7F7F4;
+      border: 1px solid #D8D8D0;
+      border-radius: 12px;
+    }
+
+    .comp-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 15px;
+    }
+
+    .comp-table th,
+    .comp-table td {
+      padding: 16px 20px;
+      border-bottom: 1px solid #E2E2DA;
+      vertical-align: top;
+    }
+
+    .comp-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .comp-table th {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: #575752;
+      background: #EFEFEB;
+    }
+
+    .comp-table td strong {
+      color: #161614;
+      font-weight: 700;
+    }
+
+    .rec-card {
+      background: #181E24;
+      color: #F4F5F2;
+      border-radius: 14px;
+      padding: 28px 32px;
+      display: grid;
+      grid-template-columns: minmax(280px, 1.3fr) minmax(260px, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .rec-card {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .rec-kicker {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: #EE6342;
+      margin-bottom: 8px;
+    }
+
+    .rec-card h3 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+      line-height: 1.2;
+    }
+
+    .rec-card p {
+      font-size: 15.5px;
+      line-height: 1.6;
+      color: #D2D7DC;
+    }
+
+    .rec-reasons {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .rec-reasons li {
+      padding-left: 16px;
+      border-left: 2px solid #EE6342;
+      font-size: 14.5px;
+      line-height: 1.5;
+      color: #E5E8EC;
+    }
+
+    .rec-reasons strong {
+      color: #FFFFFF;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- STICKY PRESENTATION BAR -->
+  <header class="shell-bar">
+    <div class="shell-title">
+      <h1>Slow Money · Tasarım Keşfi v3</h1>
+      <span>Seeker 412×915</span>
+    </div>
+
+    <nav class="switcher" aria-label="Konsept seçici">
+      <button class="switch-btn active" data-target="all">Tümü (3 Konsept)</button>
+      <button class="switch-btn" data-target="c1">01 Mühür</button>
+      <button class="switch-btn" data-target="c2">02 Halka</button>
+      <button class="switch-btn" data-target="c3">03 Kadran</button>
+      <button class="switch-btn" data-target="summary">Karşılaştırma &amp; Öneri</button>
+    </nav>
+
+    <div class="shell-tools">
+      <button class="zoom-btn active" data-zoom="100">100% · 412px</button>
+      <button class="zoom-btn" data-zoom="84">84% · 4'lü Bakış</button>
+    </div>
+  </header>
+
+  <main class="shell-main">
+    <section class="shell-intro">
+      <div class="shell-kicker">Pass 3 · Kavram ve İmza Öge Odaklı</div>
+      <h2>Renk paleti değişimi değil, üç ayrı ürün fikri.</h2>
+      <p>
+        Her konsept, "kısaltılamayan bekleme süresi" kuralını farklı bir fiziksel metaforla taşır:
+        <strong>Mühür</strong> (mühürlü zarf ve posta süresi), <strong>Halka</strong> (ağaç yaş halkaları) ve
+        <strong>Kadran</strong> (mekanik zaman kilidi). Altın marka rengi, neon gradyan, cam bulanıklığı veya emoji kullanılmadı.
+      </p>
+    </section>
+
+    <!-- =================================================================
+         CONCEPT 01 — MÜHÜR
+         ================================================================= -->
+    <section class="concept-section" id="c1" data-section="c1">
+      <div class="concept-top">
+        <div>
+          <div class="concept-id">Konsept 01 · Kişisel Kırtasiye &amp; Posta Ritüeli</div>
+          <div class="concept-name-row">
+            <h2 class="concept-name">Mühür</h2>
+          </div>
+          <p class="concept-idea">
+            "Kavanoz, gelecekteki kendine gönderdiğin mühürlü bir zarftır; çekim talebi mührü kırar, geri sayım ise posta süresidir."
+          </p>
+          <div class="concept-sig-box">
+            <span class="spec-label">İmza Öge — Balmumu Mühür ve Zarf Kapağı</span>
+            <p>
+              <strong>Ana ekranda</strong> her kavanoz üst kapağı çizgili bir zarftır; kilitli olanlar sağlam terakota mühür taşır, çekim bekleyen zarfın mührü ortadan çatlamıştır.
+              <strong>Detayda</strong> sağlam mühür damgası kilit kuralını sabitler.
+              <strong>Geri sayımda</strong> ikiye ayrılmış mühür ve posta damgası çizgileri kalan süreyi gösterir; ana aksiyon "mührü geri basmak"tır.
+            </p>
+          </div>
+        </div>
+
+        <div class="spec-card">
+          <div>
+            <div class="spec-label">Renk Paleti (Açık Mod · Altınsız)</div>
+            <div class="swatch-list">
+              <span class="swatch-chip"><span class="swatch-sq" style="background:#F4F0E8"></span>bg #F4F0E8</span>
+              <span class="swatch-chip"><span class="swatch-sq" style="background:#FBF9F5"></span>surface #FBF9F5</span>
+              <span class="swatch-chip"><span class="swatch-sq" style="background:#EAE3D6"></span>surface-2 #EAE3D6</span>
+              <span class="swatch-chip"><span class="swatch-sq" style="background:#1F1D1A"></span>ink #1F1D1A</span>
+              <span class="swatch-chip"><span class="swatch-sq" style="background:#59534A"></span>muted #59534A</span>
+              <span class="swatch-chip"><span class="swatch-sq" style="background:#A33627"></span>wax #A33627</span>
+              <span class="swatch-chip"><span class="swatch-sq" style="background:#265743"></span>pine #265743</span>
+              <span class="swatch-chip"><span class="swatch-sq" style="background:#D9D0C1"></span>border #D9D0C1</span>
+            </div>
+          </div>
+          <div class="spec-grid-2">
+            <div>
+              <div class="spec-label">Tipografi (Türkçe + Tabular)</div>
+              <div class="spec-val"><strong>Newsreader</strong> + <strong>Source Sans 3</strong> + <strong>IBM Plex Mono</strong></div>
+              <div class="spec-specimen c1-serif tnum">Ş ğ ı İ ç ö ü · ₺142.680,50</div>
+            </div>
+            <div>
+              <div class="spec-label">Ölçü &amp; İkon Seti</div>
+              <div class="spec-val">Radius: 4 / 6 / 999px · Grid: 8dp</div>
+              <div class="spec-specimen">İkonlar: Lucide · 1.5px stroke</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="phones-row">
+        <!-- C1-A: HOME -->
+        <div class="phone-unit">
+          <div class="phone-caption"><strong>a. Ana Ekran</strong><span>412×915</span></div>
+          <div class="phone-frame-wrap">
+            <div class="phone-frame c1-frame">
+              <div class="status-bar">
+                <span class="c1-mono">09:41</span>
+                <span class="status-cam"></span>
+                <div class="status-icons">
+                  <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 10h2v2H1zM5 7h2v5H5zM9 4h2v8H9zM13 1h2v11h-2z" fill="currentColor" stroke="none"/></svg>
+                  <svg width="20" height="11" viewBox="0 0 20 11" fill="none"><rect x="0.75" y="0.75" width="16.5" height="9.5" rx="2" stroke="currentColor" stroke-width="1.4"/><rect x="2.8" y="2.8" width="11" height="5.4" rx="1" fill="currentColor"/><path d="M18.5 3.5v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </div>
+              </div>
+
+              <div class="screen-body c1-body">
+                <div class="c1-topbar">
+                  <span class="c1-wordmark">Slow Money</span>
+                  <span class="c1-wallet">7xK9…4mP</span>
+                </div>
+
+                <div class="c1-hero-ledger">
+                  <div class="c1-kicker">Mühürlü toplam birikim</div>
+                  <div class="c1-big-num">₺142.680</div>
+                  <div class="c1-sub-row">
+                    <span>3 kavanoz · 1 çekim bekliyor</span>
+                    <span class="c1-mono">12 Ara</span>
+                  </div>
+                </div>
+
+                <div class="c1-envelopes">
+                  <!-- Jar 1: Acil Durum (Sealed) -->
+                  <div class="c1-env">
+                    <svg class="c1-flap-svg" viewBox="0 0 370 22" preserveAspectRatio="none" fill="none">
+                      <path d="M0 0 L185 18 L370 0" stroke="#DDD4C5" stroke-width="1"/>
+                    </svg>
+                    <div class="c1-env-head">
+                      <div>
+                        <div class="c1-env-title">Acil Durum</div>
+                        <div class="c1-env-meta">
+                          <span class="asset-dot dot-usdc"></span>
+                          <span class="c1-mono">1.850 USDC</span>
+                          <span>· 30 gün kilit</span>
+                        </div>
+                      </div>
+                      <!-- Intact Wax Seal SVG -->
+                      <svg width="44" height="44" viewBox="0 0 44 44" fill="none" aria-label="30 gün mühürlü">
+                        <circle cx="22" cy="22" r="20" fill="#EAE3D6" stroke="#265743" stroke-width="1.4"/>
+                        <circle cx="22" cy="22" r="15.5" stroke="#265743" stroke-width="1" stroke-dasharray="2 2"/>
+                        <text x="22" y="25.5" text-anchor="middle" fill="#265743" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600">30G</text>
+                      </svg>
+                    </div>
+                    <div class="c1-env-figures">
+                      <span class="c1-env-try">₺71.040</span>
+                      <span class="c1-env-goal">Hedef ₺100.000 · %71</span>
+                    </div>
+                    <div class="c1-postage-bar"><div class="c1-postage-fill" style="width:71%"></div></div>
+                  </div>
+
+                  <!-- Jar 2: Yeni Laptop (Broken Seal / Pending Withdrawal) -->
+                  <div class="c1-env c1-env-pending">
+                    <svg class="c1-flap-svg" viewBox="0 0 370 22" preserveAspectRatio="none" fill="none">
+                      <path d="M0 0 L185 18 L370 0" stroke="#DFB8AE" stroke-width="1" stroke-dasharray="4 3"/>
+                    </svg>
+                    <div class="c1-env-head">
+                      <div>
+                        <div class="c1-env-title">Yeni Laptop</div>
+                        <div class="c1-env-meta">
+                          <span class="asset-dot dot-xaut"></span>
+                          <span class="c1-mono">0,42 XAUt0</span>
+                          <span>· 7 gün kilit</span>
+                        </div>
+                      </div>
+                      <!-- Split Broken Wax Seal SVG -->
+                      <svg width="46" height="44" viewBox="0 0 46 44" fill="none" aria-label="Mühür açıldı">
+                        <path d="M20 4 A18 18 0 0 0 20 40 L21 31 L18 22 L21 13 Z" fill="#A33627"/>
+                        <path d="M26 4 A18 18 0 0 1 26 40 L25 31 L28 22 L25 13 Z" fill="#A33627" fill-opacity="0.82"/>
+                        <path d="M14 22 L10 22 M32 22 L36 22" stroke="#FBF9F5" stroke-width="1.4" stroke-linecap="round"/>
+                      </svg>
+                    </div>
+                    <div class="c1-status-pill">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                      <span>Mühür açıldı · 4g 06s kaldı</span>
+                    </div>
+                    <div class="c1-env-figures">
+                      <span class="c1-env-try">₺46.680</span>
+                      <span class="c1-env-goal">Hedef ₺65.000 · %72</span>
+                    </div>
+                    <div class="c1-postage-bar"><div class="c1-postage-fill" style="width:72%"></div></div>
+                  </div>
+
+                  <!-- Jar 3: Yaz Tatili (Sealed) -->
+                  <div class="c1-env">
+                    <svg class="c1-flap-svg" viewBox="0 0 370 22" preserveAspectRatio="none" fill="none">
+                      <path d="M0 0 L185 18 L370 0" stroke="#DDD4C5" stroke-width="1"/>
+                    </svg>
+                    <div class="c1-env-head">
+                      <div>
+                        <div class="c1-env-title">Yaz Tatili</div>
+                        <div class="c1-env-meta">
+                          <span class="asset-dot dot-usdc"></span>
+                          <span class="c1-mono">650 USDC</span>
+                          <span>· 14 gün kilit</span>
+                        </div>
+                      </div>
+                      <svg width="44" height="44" viewBox="0 0 44 44" fill="none" aria-label="14 gün mühürlü">
+                        <circle cx="22" cy="22" r="20" fill="#EAE3D6" stroke="#265743" stroke-width="1.4"/>
+                        <circle cx="22" cy="22" r="15.5" stroke="#265743" stroke-width="1" stroke-dasharray="2 2"/>
+                        <text x="22" y="25.5" text-anchor="middle" fill="#265743" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600">14G</text>
+                      </svg>
+                    </div>
+                    <div class="c1-env-figures">
+                      <span class="c1-env-try">₺24.960</span>
+                      <span class="c1-env-goal">Hedef ₺45.000 · %55</span>
+                    </div>
+                    <div class="c1-postage-bar"><div class="c1-postage-fill" style="width:55%"></div></div>
+                  </div>
+                </div>
+
+                <div>
+                  <button class="c1-btn-primary" type="button">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    <span>Yeni kavanoz aç</span>
+                  </button>
+                  <div class="c1-footer" style="margin-top:8px;">
+                    Fiyat verisi: CoinGecko · Yatırım tavsiyesi değildir / Not financial advice
+                  </div>
+                </div>
+              </div>
+
+              <div class="gesture-bar"><span class="gesture-pill"></span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- C1-B: CREATE JAR -->
+        <div class="phone-unit">
+          <div class="phone-caption"><strong>b. Yeni Kavanoz</strong><span>412×915</span></div>
+          <div class="phone-frame-wrap">
+            <div class="phone-frame c1-frame">
+              <div class="status-bar">
+                <span class="c1-mono">09:41</span>
+                <span class="status-cam"></span>
+                <div class="status-icons">
+                  <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M1 10h2v2H1zM5 7h2v5H5zM9 4h2v8H9zM13 1h2v11h-2z" fill="currentColor"/></svg>
+                  <svg width="20" height="11" viewBox="0 0 20 11" fill="none"><rect x="0.75" y="0.75" width="16.5" height="9.5" rx="2" stroke="currentColor" stroke-width="1.4"/><rect x="2.8" y="2.8" width="11" height="5.4" rx="1" fill="currentColor"/><path d="M18.5 3.5v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </div>
+              </div>
+
+              <div class="screen-body c1-body">
+                <div class="c1-topbar" style="border-bottom:1px solid var(--border); padding-bottom:6px;">
+                  <span class="c1-back">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                  </span>
+                  <span class="c1-serif" style="font-size:20px; font-weight:500;">Yeni zarf mühürle</span>
+                  <span style="width:36px;"></span>
+                </div>
+
+                <div style="display:flex; flex-direction:column; gap:14px; flex:1; justify-content:center;">
+                  <div class="c1-field">
+                    <span class="c1-label">Kavanoz adı</span>
+                    <div class="c1-input">
+                      <span class="c1-serif" style="font-size:19px;">Ev Peşinatı</span>
+                      <span class="c1-mono" style="font-size:12px; color:var(--muted);">11/24</span>
+                    </div>
+                  </div>
+
+                  <div class="c1-field">
+                    <span class="c1-label">Saklanacak varlık (senin seçimin)</span>
+                    <div class="c1-asset-grid">
+                      <div class="c1-asset-opt">
+                        <div class="c1-asset-name"><span class="asset-dot dot-usdc"></span>USDC</div>
+                        <div class="c1-asset-sub">Dolar endeksli</div>
+                      </div>
+                      <div class="c1-asset-opt selected">
+                        <div class="c1-asset-name"><span class="asset-dot dot-xaut"></span>XAUt0</div>
+                        <div class="c1-asset-sub">Altına dayalı</div>
+                      </div>
+                      <div class="c1-asset-opt">
+                        <div class="c1-asset-name"><span class="asset-dot dot-paxg"></span>PAXG</div>
+                        <div class="c1-asset-sub">Altına dayalı</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="c1-field">
+                    <span class="c1-label">TL hedefi</span>
+                    <div class="c1-input tnum">
+                      <span class="c1-serif" style="font-size:22px;">₺120.000</span>
+                      <span class="c1-mono" style="font-size:12.5px; color:var(--muted);">≈ 1,08 XAUt0</span>
+                    </div>
+                  </div>
+
+                  <div class="c1-field">
+                    <span class="c1-label">Çekim bekleme süresi</span>
+                    <div class="c1-delay-grid">
+                      <div class="c1-delay-chip">24 sa</div>
+                      <div class="c1-delay-chip">3 gün</div>
+                      <div class="c1-delay-chip selected">7 gün</div>
+                      <div class="c1-delay-chip">30 gün</div>
+                    </div>
+                    <div class="c1-warn-stamp">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A33627" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top:2px;"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                      <span><strong>Süre zincir üstünde sabitlenir.</strong> Kavanoz açıldıktan sonra kısaltılamaz.</span>
+                    </div>
+                  </div>
+
+                  <div class="c1-field">
+                    <span class="c1-label">İlk yatırma tutarı</span>
+                    <div class="c1-input tnum">
+                      <span class="c1-mono" style="font-size:18px;">250 USDC</span>
+                      <span style="font-size:14px; color:var(--muted);">≈ ₺9.600</span>
+                    </div>
+                    <div style="font-size:12px; color:var(--muted);">Tek işlemde seçtiğin varlığa çevrilip mühürlenir · Fiyat verisi: CoinGecko</div>
+                  </div>
+                </div>
+
+                <div>
+                  <button class="c1-btn-primary c1-btn-wax" type="button">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/></svg>
+                    <span>7 gün kilitle ve mühürle</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="gesture-bar"><span class="gesture-pill"></span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- C1-C: JAR DETAIL -->
+        <div class="phone-unit">
+          <div class="phone-caption"><strong>c. Kavanoz Detayı</strong><span>412×915</span></div>
+          <div class="phone-frame-wrap">
+            <div class="phone-frame c1-frame">
+              <div class="status-bar">
+                <span class="c1-mono">09:41</span>
+                <span class="status-cam"></span>
+                <div class="status-icons">
+                  <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M1 10h2v2H1zM5 7h2v5H5zM9 4h2v8H9zM13 1h2v11h-2z" fill="currentColor"/></svg>
+                  <svg width="20" height="11" viewBox="0 0 20 11" fill="none"><rect x="0.75" y="0.75" width="16.5" height="9.5" rx="2" stroke="currentColor" stroke-width="1.4"/><rect x="2.8" y="2.8" width="11" height="5.4" rx="1" fill="currentColor"/><path d="M18.5 3.5v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </div>
+              </div>
+
+              <div class="screen-body c1-body">
+                <div class="c1-topbar">
+                  <span class="c1-back">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                  </span>
+                  <span class="c1-serif" style="font-size:20px; font-weight:500;">Acil Durum</span>
+                  <span class="c1-wallet" style="display:inline-flex; align-items:center; gap:6px;"><span class="asset-dot dot-usdc"></span>USDC</span>
+                </div>
+
+                <!-- Folio Hero with Intact Wax Seal -->
+                <div class="c1-folio-hero">
+                  <div>
+                    <div class="c1-kicker">Güncel değer</div>
+                    <div class="c1-big-num" style="font-size:40px;">₺71.040</div>
+                    <div class="c1-mono" style="font-size:15px; color:var(--muted); margin-top:4px;">1.850 USDC</div>
+                  </div>
+                  <svg width="74" height="74" viewBox="0 0 74 74" fill="none" aria-label="30 gün mühürlü">
+                    <circle cx="37" cy="37" r="34" fill="#EAE3D6" stroke="#265743" stroke-width="1.5"/>
+                    <circle cx="37" cy="37" r="28" stroke="#265743" stroke-width="1" stroke-dasharray="3 2.5"/>
+                    <text x="37" y="34" text-anchor="middle" fill="#265743" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600">30G</text>
+                    <text x="37" y="48" text-anchor="middle" fill="#265743" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="500">MÜHÜRLÜ</text>
+                  </svg>
+                </div>
+
+                <!-- Goal Progress Strip -->
+                <div style="background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:14px 16px;">
+                  <div style="display:flex; justify-content:space-between; font-size:15px; margin-bottom:8px;">
+                    <span style="color:var(--muted);">Hedefe ilerleme</span>
+                    <span class="tnum" style="font-weight:600;">%71 · ₺100.000</span>
+                  </div>
+                  <div class="c1-postage-bar" style="height:6px;"><div class="c1-postage-fill" style="width:71%"></div></div>
+                  <div style="font-size:13.5px; color:var(--muted); margin-top:8px;">Hedefe ₺28.960 kaldı · 64 gündür mühürlü</div>
+                </div>
+
+                <!-- 30-Day TRY Ledger Chart -->
+                <div class="c1-chart-box">
+                  <div style="display:flex; justify-content:space-between; align-items:baseline;">
+                    <span class="c1-label">Son 30 günlük TL karşılığı</span>
+                    <span class="c1-mono" style="font-size:12.5px; color:var(--pine);">₺68.900 → ₺71.040</span>
+                  </div>
+                  <svg width="336" height="96" viewBox="0 0 336 96" fill="none">
+                    <line x1="0" y1="20" x2="336" y2="20" stroke="#EAE3D6" stroke-width="1"/>
+                    <line x1="0" y1="50" x2="336" y2="50" stroke="#EAE3D6" stroke-width="1"/>
+                    <line x1="0" y1="80" x2="336" y2="80" stroke="#EAE3D6" stroke-width="1"/>
+                    <path d="M4 76 L38 72 L72 74 L106 65 L140 60 L174 55 L208 57 L242 44 L276 38 L310 30 L332 22 L332 90 L4 90 Z" fill="#265743" fill-opacity="0.08"/>
+                    <path d="M4 76 L38 72 L72 74 L106 65 L140 60 L174 55 L208 57 L242 44 L276 38 L310 30 L332 22" stroke="#265743" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="332" cy="22" r="3.5" fill="#265743"/>
+                  </svg>
+                  <div style="display:flex; justify-content:space-between; font-size:11.5px; color:var(--muted);" class="c1-mono">
+                    <span>12 Kas</span><span>27 Kas</span><span>12 Ara</span>
+                  </div>
+                </div>
+
+                <!-- Lock Rule Clause -->
+                <div class="c1-clause">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#265743" stroke-width="1.6" style="flex-shrink:0; margin-top:2px;"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                  <span>Çekim talebi açtığında 30 gün bekleme başlar; süre kısaltılamaz, istediğin an iptal edebilirsin.</span>
+                </div>
+
+                <!-- Actions -->
+                <div style="display:flex; flex-direction:column; gap:10px;">
+                  <button class="c1-btn-primary" type="button">Para ekle</button>
+                  <button class="c1-btn-secondary" type="button">Mührü aç (Çekim talep et)</button>
+                  <div class="c1-footer">Fiyat verisi: CoinGecko · Yatırım tavsiyesi değildir / Not financial advice</div>
+                </div>
+              </div>
+
+              <div class="gesture-bar"><span class="gesture-pill"></span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- C1-D: WITHDRAWAL COUNTDOWN (HERO) -->
+        <div class="phone-unit">
+          <div class="phone-caption"><strong>d. Çekim Geri Sayımı · Hero</strong><span>412×915</span></div>
+          <div class="phone-frame-wrap">
+            <div class="phone-frame c1-frame">
+              <div class="status-bar">
+                <span class="c1-mono">09:41</span>
+                <span class="status-cam"></span>
+                <div class="status-icons">
+                  <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M1 10h2v2H1zM5 7h2v5H5zM9 4h2v8H9zM13 1h2v11h-2z" fill="currentColor"/></svg>
+                  <svg width="20" height="11" viewBox="0 0 20 11" fill="none"><rect x="0.75" y="0.75" width="16.5" height="9.5" rx="2" stroke="currentColor" stroke-width="1.4"/><rect x="2.8" y="2.8" width="11" height="5.4" rx="1" fill="currentColor"/><path d="M18.5 3.5v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </div>
+              </div>
+
+              <div class="screen-body c1-body">
+                <div class="c1-topbar">
+                  <span class="c1-back">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                  </span>
+                  <span class="c1-serif" style="font-size:20px; font-weight:500;">Yeni Laptop</span>
+                  <span class="c1-wallet" style="display:inline-flex; align-items:center; gap:6px;"><span class="asset-dot dot-xaut"></span>XAUt0</span>
+                </div>
+
+                <!-- Hero Broken Seal + Postal Transit Ticket -->
+                <div class="c1-postal-hero">
+                  <div class="c1-status-pill" style="align-self:center;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <span>Mühür açıldı · 7 günlük bekleme</span>
+                  </div>
+
+                  <!-- Split Seal + Postmark Transit Waves SVG -->
+                  <svg width="280" height="122" viewBox="0 0 280 122" fill="none" aria-label="Açılmış mühür ve bekleme çizgileri">
+                    <!-- Left postmark waves (elapsed) -->
+                    <path d="M14 42 Q26 36 38 42 T62 42 T86 42" stroke="#D9D0C1" stroke-width="1.6" stroke-linecap="round"/>
+                    <path d="M14 60 Q26 54 38 60 T62 60 T86 60" stroke="#D9D0C1" stroke-width="1.6" stroke-linecap="round"/>
+                    <path d="M14 78 Q26 72 38 78 T62 78 T86 78" stroke="#D9D0C1" stroke-width="1.6" stroke-linecap="round"/>
+                    <!-- Right postmark waves (remaining) -->
+                    <path d="M194 42 Q206 36 218 42 T242 42 T266 42" stroke="#A33627" stroke-width="1.8" stroke-linecap="round"/>
+                    <path d="M194 60 Q206 54 218 60 T242 60 T266 60" stroke="#A33627" stroke-width="1.8" stroke-linecap="round"/>
+                    <path d="M194 78 Q206 72 218 78 T242 78 T266 78" stroke="#A33627" stroke-width="1.8" stroke-linecap="round"/>
+                    <!-- Split Wax Seal -->
+                    <g transform="translate(0, 2)">
+                      <path d="M135 16 A42 42 0 0 0 135 100 L137 78 L131 58 L137 38 Z" fill="#A33627"/>
+                      <path d="M135 23 A35 35 0 0 0 135 93" stroke="#FBF9F5" stroke-width="1.1" stroke-dasharray="2.5 2.5" stroke-opacity="0.75"/>
+                      <path d="M145 16 A42 42 0 0 1 145 100 L143 78 L149 58 L143 38 Z" fill="#A33627" fill-opacity="0.82"/>
+                      <path d="M145 23 A35 35 0 0 1 145 93" stroke="#FBF9F5" stroke-width="1.1" stroke-dasharray="2.5 2.5" stroke-opacity="0.75"/>
+                    </g>
+                    <!-- Transit rule -->
+                    <line x1="20" y1="114" x2="260" y2="114" stroke="#D9D0C1" stroke-width="2" stroke-linecap="round"/>
+                    <line x1="20" y1="114" x2="114" y2="114" stroke="#A33627" stroke-width="2.5" stroke-linecap="round"/>
+                    <circle cx="114" cy="114" r="4" fill="#A33627"/>
+                  </svg>
+
+                  <div>
+                    <div class="c1-kicker">Kalan süre</div>
+                    <div class="c1-countdown-big">4 gün 06 sa 12 dk</div>
+                    <div class="c1-mono" style="font-size:13px; color:var(--muted); margin-top:6px;">
+                      Açılma: 16 Ara · 19:30 · 0,42 XAUt0 (₺46.680)
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Calm CoinGecko Context -->
+                <div style="background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:14px 16px; display:flex; flex-direction:column; gap:6px;">
+                  <div class="c1-label">Beklerken sakin bir not</div>
+                  <p style="font-size:16px; line-height:1.45; color:var(--ink);">
+                    Bu zarftaki <span class="c1-mono">0,42 XAUt0</span> son 30 günde <span class="tnum" style="font-weight:600;">₺43.890</span>'den <span class="tnum" style="font-weight:600;">₺46.680</span>'ye değişti.
+                  </p>
+                  <span style="font-size:12px; color:var(--muted);">Fiyat verisi: CoinGecko</span>
+                </div>
+
+                <!-- What happens when it ends -->
+                <div class="c1-clause">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#59534A" stroke-width="1.6" style="flex-shrink:0; margin-top:2px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                  <span>Süre bittiğinde para otomatik çıkmaz. Hazır olduğunda cüzdan onayınla çekebilirsin.</span>
+                </div>
+
+                <!-- Primary CTA = Re-seal / Cancel -->
+                <div style="display:flex; flex-direction:column; gap:10px;">
+                  <button class="c1-btn-primary c1-btn-pine" type="button">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    <span>Çekimi iptal et, mührü geri bas</span>
+                  </button>
+                  <button class="c1-btn-locked" type="button" disabled>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    <span>Çekim süresi dolunca açılır</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="gesture-bar"><span class="gesture-pill"></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         CONCEPT 02 — HALKA
+         ================================================================= -->
+    <section class="concept-section" id="c2" data-section="c2">
+      <div class="concept-top">
+        <div>
+          <div class="concept-id">Konsept 02 · Organik Sabır &amp; Seramik Sakinlik</div>
+          <div class="concept-name-row">
+            <h2 class="concept-name">Halka</h2>
+          </div>
+          <p class="concept-idea">
+            "Kavanoz büyüyen bir ağaç gövdesidir; dokunmadığın her dönem yeni bir yaş halkası ekler, çekim talebi ise dış halkayı yavaşça çözer."
+          </p>
+          <div class="concept-sig-box">
+            <span class="spec-label">İmza Öge — Eş Merkezli Yaş Halkaları</span>
+            <p>
+              <strong>Ana ekranda</strong> iki sütunlu dingin halka madalyonları ve üstte dış halkası çözülen aktif çekim şeridi yer alır.
+              <strong>Detayda</strong> iç halkalar dokunulmadan geçen sabrı, dış yosun yayı hedefe ilerlemeyi gösterir.
+              <strong>Geri sayımda</strong> kil kilidi rengindeki dış yay saat yönünde geri çözülürken iç çekirdek halkalar sağlam kalır.
+            </p>
+          </div>
+        </div>
+
+        <div class="spec-card">
+          <div>
+            <div class="spec-label">Renk Paleti (Açık Mod · Altınsız)</div>
+            <div class="swatch-list">
+              <span class="swatch-chip"><span class="swatch-sq" style="background:#F1F4EE"></span>bg #F1F4EE</span>
+              <span class="swatch-chip"><span class="swatch-sq" style="background:#FAFCF8"></span>surface #FAFCF8</span>
+              <span class="swatch-chip"><span class="swatch-sq" style="background:#E4EAE0"></span>surface-2 #E4EAE0</span>
+              <span class="swatch-chip"><span class="swatch-sq" style="background:#17231C"></span>ink #17231C</span>
+              <span class="swatch-chip"><span class="swatch-sq" style="background:#495B4F"></span>muted #495B4F</span>
+              <span class="swatch-chip"><span class="swatch-sq" style="background:#23573E"></span>moss #23573E</span>
+              <span class="swatch-chip"><span class="swatch-sq" style="background:#A84129"></span>clay #A84129</span>
+              <span class="swatch-chip"><span class="swatch-sq" style="background:#CED8CB"></span>border #CED8CB</span>
+            </div>
+          </div>
+          <div class="spec-grid-2">
+            <div>
+              <div class="spec-label">Tipografi (Türkçe + Tabular)</div>
+              <div class="spec-val"><strong>Bitter</strong> + <strong>Figtree</strong> + <strong>Fira Code</strong></div>
+              <div class="spec-specimen c2-serif">Ş ğ ı İ ç ö ü · ₺142.680,50</div>
+            </div>
+            <div>
+              <div class="spec-label">Ölçü &amp; İkon Seti</div>
+              <div class="spec-val">Radius: 14 / 20 / 999px · Grid: 8dp</div>
+              <div class="spec-specimen">İkonlar: Phosphor · 1.5px yuvarlak</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="phones-row">
+        <!-- C2-A: HOME -->
+        <div class="phone-unit">
+          <div class="phone-caption"><strong>a. Ana Ekran</strong><span>412×915</span></div>
+          <div class="phone-frame-wrap">
+            <div class="phone-frame c2-frame">
+              <div class="status-bar">
+                <span class="c2-mono">09:41</span>
+                <span class="status-cam"></span>
+                <div class="status-icons">
+                  <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M1 10h2v2H1zM5 7h2v5H5zM9 4h2v8H9zM13 1h2v11h-2z" fill="currentColor"/></svg>
+                  <svg width="20" height="11" viewBox="0 0 20 11" fill="none"><rect x="0.75" y="0.75" width="16.5" height="9.5" rx="2" stroke="currentColor" stroke-width="1.4"/><rect x="2.8" y="2.8" width="11" height="5.4" rx="1" fill="currentColor"/><path d="M18.5 3.5v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </div>
+              </div>
+
+              <div class="screen-body c2-body">
+                <div class="c2-topbar">
+                  <span class="c2-brand-pill">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#23573E" stroke-width="1.6"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="2" fill="#23573E"/></svg>
+                    <span>Slow Money</span>
+                  </span>
+                  <span class="c2-wallet-pill">7xK9…4mP</span>
+                </div>
+
+                <div class="c2-hero-center">
+                  <span style="font-size:14px; font-weight:600; color:var(--muted);">Toplam birikim</span>
+                  <div class="c2-hero-num">₺142.680</div>
+                  <div class="c2-hero-sub">3 kavanoz · 1 çekim sırada</div>
+                </div>
+
+                <!-- Featured Active Unwinding Jar -->
+                <div class="c2-unwind-banner">
+                  <!-- Unwinding Growth Rings Mini SVG -->
+                  <svg width="64" height="64" viewBox="0 0 64 64" fill="none" style="flex-shrink:0;">
+                    <circle cx="32" cy="32" r="28" stroke="#E8CFC8" stroke-width="3" stroke-dasharray="4 4"/>
+                    <circle cx="32" cy="32" r="28" stroke="#A84129" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="107 176" transform="rotate(-90 32 32)"/>
+                    <circle cx="32" cy="32" r="19" stroke="#23573E" stroke-width="1.5" stroke-opacity="0.55"/>
+                    <circle cx="32" cy="32" r="12" stroke="#23573E" stroke-width="1.5" stroke-opacity="0.75"/>
+                    <circle cx="32" cy="32" r="5" fill="#23573E"/>
+                  </svg>
+                  <div class="c2-banner-text">
+                    <div class="c2-status-tag">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                      <span>Çekim sırada · 4g 06s kaldı</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:baseline;">
+                      <span class="c2-card-title" style="font-size:17px;">Yeni Laptop</span>
+                      <span class="c2-serif" style="font-size:19px; font-weight:600;">₺46.680</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; font-size:13px; color:var(--muted);">
+                      <span style="display:inline-flex; align-items:center; gap:5px;"><span class="asset-dot dot-xaut"></span><span class="c2-mono">0,42 XAUt0</span></span>
+                      <span class="tnum">Hedef ₺65.000 (%72)</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 2-Column Organic Ring Cards -->
+                <div class="c2-grid">
+                  <!-- Acil Durum -->
+                  <div class="c2-ring-card">
+                    <div class="c2-card-top">
+                      <svg width="56" height="56" viewBox="0 0 56 56" fill="none" aria-label="%71 ilerleme">
+                        <circle cx="28" cy="28" r="24" stroke="#DCE4D9" stroke-width="3"/>
+                        <circle cx="28" cy="28" r="24" stroke="#23573E" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="107 151" transform="rotate(-90 28 28)"/>
+                        <circle cx="28" cy="28" r="16.5" stroke="#23573E" stroke-width="1.3" stroke-opacity="0.48"/>
+                        <circle cx="28" cy="28" r="10" stroke="#23573E" stroke-width="1.3" stroke-opacity="0.7"/>
+                        <circle cx="28" cy="28" r="4" fill="#23573E"/>
+                      </svg>
+                      <span class="c2-lock-pill">30 gün</span>
+                    </div>
+                    <div>
+                      <div class="c2-card-title">Acil Durum</div>
+                      <div style="display:flex; align-items:center; gap:5px; font-size:12.5px; color:var(--muted); margin-top:2px;">
+                        <span class="asset-dot dot-usdc"></span>
+                        <span class="c2-mono">1.850 USDC</span>
+                      </div>
+                    </div>
+                    <div style="margin-top:4px;">
+                      <div class="c2-card-try">₺71.040</div>
+                      <div class="c2-card-goal">₺100.000 · %71</div>
+                    </div>
+                  </div>
+
+                  <!-- Yaz Tatili -->
+                  <div class="c2-ring-card">
+                    <div class="c2-card-top">
+                      <svg width="56" height="56" viewBox="0 0 56 56" fill="none" aria-label="%55 ilerleme">
+                        <circle cx="28" cy="28" r="24" stroke="#DCE4D9" stroke-width="3"/>
+                        <circle cx="28" cy="28" r="24" stroke="#23573E" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="83 151" transform="rotate(-90 28 28)"/>
+                        <circle cx="28" cy="28" r="16.5" stroke="#23573E" stroke-width="1.3" stroke-opacity="0.48"/>
+                        <circle cx="28" cy="28" r="10" stroke="#23573E" stroke-width="1.3" stroke-opacity="0.7"/>
+                        <circle cx="28" cy="28" r="4" fill="#23573E"/>
+                      </svg>
+                      <span class="c2-lock-pill">14 gün</span>
+                    </div>
+                    <div>
+                      <div class="c2-card-title">Yaz Tatili</div>
+                      <div style="display:flex; align-items:center; gap:5px; font-size:12.5px; color:var(--muted); margin-top:2px;">
+                        <span class="asset-dot dot-usdc"></span>
+                        <span class="c2-mono">650 USDC</span>
+                      </div>
+                    </div>
+                    <div style="margin-top:4px;">
+                      <div class="c2-card-try">₺24.960</div>
+                      <div class="c2-card-goal">₺45.000 · %55</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Calm Patience Summary Strip -->
+                <div style="background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:12px 16px; display:flex; align-items:center; justify-content:space-between;">
+                  <span style="font-size:14.5px; color:var(--muted);">En uzun dokunulmayan halka</span>
+                  <span class="c2-mono" style="font-size:14px; font-weight:600; color:var(--accent);">64 gün</span>
+                </div>
+
+                <div>
+                  <button class="c2-btn-primary" type="button">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    <span>Yeni kavanoz oluştur</span>
+                  </button>
+                  <div style="text-align:center; font-size:12px; color:var(--muted); margin-top:8px;">
+                    Fiyat verisi: CoinGecko · Yatırım tavsiyesi değildir / Not financial advice
+                  </div>
+                </div>
+              </div>
+
+              <div class="gesture-bar"><span class="gesture-pill"></span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- C2-B: CREATE JAR -->
+        <div class="phone-unit">
+          <div class="phone-caption"><strong>b. Yeni Kavanoz</strong><span>412×915</span></div>
+          <div class="phone-frame-wrap">
+            <div class="phone-frame c2-frame">
+              <div class="status-bar">
+                <span class="c2-mono">09:41</span>
+                <span class="status-cam"></span>
+                <div class="status-icons">
+                  <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M1 10h2v2H1zM5 7h2v5H5zM9 4h2v8H9zM13 1h2v11h-2z" fill="currentColor"/></svg>
+                  <svg width="20" height="11" viewBox="0 0 20 11" fill="none"><rect x="0.75" y="0.75" width="16.5" height="9.5" rx="2" stroke="currentColor" stroke-width="1.4"/><rect x="2.8" y="2.8" width="11" height="5.4" rx="1" fill="currentColor"/><path d="M18.5 3.5v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </div>
+              </div>
+
+              <div class="screen-body c2-body">
+                <div class="c2-topbar">
+                  <span style="width:48px; height:48px; margin-left:-12px; display:inline-flex; align-items:center; justify-content:center;">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                  </span>
+                  <span class="c2-serif" style="font-size:19px; font-weight:600;">Yeni kavanoz</span>
+                  <span style="width:36px;"></span>
+                </div>
+
+                <div style="display:flex; flex-direction:column; gap:12px; flex:1; justify-content:center;">
+                  <div class="c2-group">
+                    <div>
+                      <div style="font-size:13.5px; font-weight:600; color:var(--muted); margin-bottom:6px;">Kavanoz adı</div>
+                      <div class="c2-input-row">
+                        <span>Ev Peşinatı</span>
+                        <span style="font-size:13px; color:var(--muted); font-weight:500;">11/24</span>
+                      </div>
+                    </div>
+
+                    <div>
+                      <div style="font-size:13.5px; font-weight:600; color:var(--muted); margin-bottom:6px;">Varlık seçimi</div>
+                      <div class="c2-seg-3">
+                        <div class="c2-asset-pill">
+                          <div style="display:flex; align-items:center; gap:6px; font-size:15px; font-weight:700;"><span class="asset-dot dot-usdc"></span>USDC</div>
+                          <span style="font-size:12px; color:var(--muted);">Dolar endeksli</span>
+                        </div>
+                        <div class="c2-asset-pill selected">
+                          <div style="display:flex; align-items:center; gap:6px; font-size:15px; font-weight:700;"><span class="asset-dot dot-xaut"></span>XAUt0</div>
+                          <span style="font-size:12px; color:var(--muted);">Altına dayalı</span>
+                        </div>
+                        <div class="c2-asset-pill">
+                          <div style="display:flex; align-items:center; gap:6px; font-size:15px; font-weight:700;"><span class="asset-dot dot-paxg"></span>PAXG</div>
+                          <span style="font-size:12px; color:var(--muted);">Altına dayalı</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div>
+                      <div style="font-size:13.5px; font-weight:600; color:var(--muted); margin-bottom:6px;">TL hedefi</div>
+                      <div class="c2-input-row tnum">
+                        <span class="c2-serif" style="font-size:20px;">₺120.000</span>
+                        <span class="c2-mono" style="font-size:12.5px; color:var(--muted);">≈ 1,08 XAUt0</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="c2-group">
+                    <div>
+                      <div style="font-size:13.5px; font-weight:600; color:var(--muted); margin-bottom:6px;">Bekleme süresi</div>
+                      <div class="c2-delay-row">
+                        <div class="c2-delay-pill">
+                          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5" stroke="currentColor" stroke-width="1.4"/></svg>
+                          <span>24 sa</span>
+                        </div>
+                        <div class="c2-delay-pill">
+                          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.3"/></svg>
+                          <span>3 gün</span>
+                        </div>
+                        <div class="c2-delay-pill selected">
+                          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="8" r="4" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="8" r="1.5" fill="currentColor"/></svg>
+                          <span>7 gün</span>
+                        </div>
+                        <div class="c2-delay-pill">
+                          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.2"/><circle cx="8" cy="8" r="4.3" stroke="currentColor" stroke-width="1.2"/><circle cx="8" cy="8" r="2.1" stroke="currentColor" stroke-width="1.2"/></svg>
+                          <span>30 gün</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="c2-warn-box">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A84129" stroke-width="1.75" stroke-linecap="round" style="flex-shrink:0; margin-top:2px;"><rect x="3" y="11" width="18" height="11" rx="3"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                      <span><strong>Bu süre sonradan kısaltılamaz.</strong> Çekim istediğinde 7 gün bekleme başlar.</span>
+                    </div>
+
+                    <div>
+                      <div style="font-size:13.5px; font-weight:600; color:var(--muted); margin-bottom:6px;">Başlangıç yatırımı</div>
+                      <div class="c2-input-row tnum">
+                        <span class="c2-mono" style="font-size:17px;">250 USDC</span>
+                        <span style="font-size:14px; color:var(--muted);">≈ ₺9.600</span>
+                      </div>
+                      <div style="font-size:12px; color:var(--muted); margin-top:6px;">Fiyat verisi: CoinGecko</div>
+                    </div>
+                  </div>
+                </div>
+
+                <button class="c2-btn-primary" type="button">İlk halkayı başlat · 7 gün kilit</button>
+              </div>
+
+              <div class="gesture-bar"><span class="gesture-pill"></span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- C2-C: JAR DETAIL -->
+        <div class="phone-unit">
+          <div class="phone-caption"><strong>c. Kavanoz Detayı</strong><span>412×915</span></div>
+          <div class="phone-frame-wrap">
+            <div class="phone-frame c2-frame">
+              <div class="status-bar">
+                <span class="c2-mono">09:41</span>
+                <span class="status-cam"></span>
+                <div class="status-icons">
+                  <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M1 10h2v2H1zM5 7h2v5H5zM9 4h2v8H9zM13 1h2v11h-2z" fill="currentColor"/></svg>
+                  <svg width="20" height="11" viewBox="0 0 20 11" fill="none"><rect x="0.75" y="0.75" width="16.5" height="9.5" rx="2" stroke="currentColor" stroke-width="1.4"/><rect x="2.8" y="2.8" width="11" height="5.4" rx="1" fill="currentColor"/><path d="M18.5 3.5v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </div>
+              </div>
+
+              <div class="screen-body c2-body">
+                <div class="c2-topbar">
+                  <span style="width:48px; height:48px; margin-left:-12px; display:inline-flex; align-items:center; justify-content:center;">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                  </span>
+                  <span class="c2-serif" style="font-size:19px; font-weight:600;">Acil Durum</span>
+                  <span class="c2-wallet-pill" style="display:inline-flex; align-items:center; gap:6px;"><span class="asset-dot dot-usdc"></span>USDC</span>
+                </div>
+
+                <!-- Concentric Growth Rings Medallion -->
+                <div class="c2-medallion-card">
+                  <svg width="144" height="144" viewBox="0 0 144 144" fill="none" aria-label="64 gün sabır halkaları ve %71 hedef">
+                    <!-- Outer goal track -->
+                    <circle cx="72" cy="72" r="64" stroke="#DFE7DC" stroke-width="5.5"/>
+                    <circle cx="72" cy="72" r="64" stroke="#23573E" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="285.5 402.1" transform="rotate(-90 72 72)"/>
+                    <!-- Inner growth rings (untouched patience) -->
+                    <circle cx="72" cy="72" r="51" stroke="#23573E" stroke-width="1.5" stroke-opacity="0.28"/>
+                    <circle cx="72" cy="72" r="41" stroke="#23573E" stroke-width="1.5" stroke-opacity="0.42"/>
+                    <circle cx="72" cy="72" r="31" stroke="#23573E" stroke-width="1.6" stroke-opacity="0.6"/>
+                    <circle cx="72" cy="72" r="22" fill="#E4EAE0"/>
+                    <text x="72" y="70" text-anchor="middle" fill="#17231C" font-family="Bitter, serif" font-size="16" font-weight="700">%71</text>
+                    <text x="72" y="83" text-anchor="middle" fill="#495B4F" font-family="Fira Code, monospace" font-size="9.5">64 GÜN</text>
+                  </svg>
+
+                  <div class="c2-serif" style="font-size:36px; font-weight:600; line-height:1.1;">₺71.040</div>
+                  <div style="font-size:15px; color:var(--muted);">
+                    <span class="c2-mono">1.850 USDC</span> · Hedef <span class="tnum">₺100.000</span>
+                  </div>
+                </div>
+
+                <!-- 30-Day Soft Organic Area Chart -->
+                <div class="c2-group" style="padding:14px 16px; gap:6px;">
+                  <div style="display:flex; justify-content:space-between; align-items:baseline;">
+                    <span style="font-size:13.5px; font-weight:600; color:var(--muted);">30 günlük TL değeri</span>
+                    <span class="c2-mono" style="font-size:12.5px; color:var(--accent);">₺68.900 → ₺71.040</span>
+                  </div>
+                  <svg width="338" height="84" viewBox="0 0 338 84" fill="none">
+                    <path d="M4 68 C48 64, 72 67, 114 55 C156 44, 188 50, 232 37 C272 25, 304 22, 334 14 L334 78 L4 78 Z" fill="#23573E" fill-opacity="0.1"/>
+                    <path d="M4 68 C48 64, 72 67, 114 55 C156 44, 188 50, 232 37 C272 25, 304 22, 334 14" stroke="#23573E" stroke-width="2.2" stroke-linecap="round"/>
+                    <circle cx="334" cy="14" r="4" fill="#23573E"/>
+                  </svg>
+                  <div style="display:flex; justify-content:space-between; font-size:11.5px; color:var(--muted);" class="c2-mono">
+                    <span>12 Kas</span><span>27 Kas</span><span>12 Ara</span>
+                  </div>
+                </div>
+
+                <!-- One-line Lock Rule -->
+                <div style="background:var(--surface-2); border-radius:14px; padding:11px 14px; display:flex; align-items:center; gap:10px; font-size:16px; line-height:1.38; color:var(--ink);">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#23573E" stroke-width="1.75" style="flex-shrink:0;"><rect x="3" y="11" width="18" height="11" rx="3"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                  <span>Çekim talebinde 30 gün bekleme başlar; süre kısaltılamaz.</span>
+                </div>
+
+                <div style="display:flex; flex-direction:column; gap:10px;">
+                  <button class="c2-btn-primary" type="button">Para ekle</button>
+                  <button class="c2-btn-secondary" type="button">Çekim talep et</button>
+                  <div style="text-align:center; font-size:12px; color:var(--muted);">
+                    Fiyat verisi: CoinGecko · Yatırım tavsiyesi değildir / Not financial advice
+                  </div>
+                </div>
+              </div>
+
+              <div class="gesture-bar"><span class="gesture-pill"></span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- C2-D: WITHDRAWAL COUNTDOWN (HERO) -->
+        <div class="phone-unit">
+          <div class="phone-caption"><strong>d. Çekim Geri Sayımı · Hero</strong><span>412×915</span></div>
+          <div class="phone-frame-wrap">
+            <div class="phone-frame c2-frame">
+              <div class="status-bar">
+                <span class="c2-mono">09:41</span>
+                <span class="status-cam"></span>
+                <div class="status-icons">
+                  <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M1 10h2v2H1zM5 7h2v5H5zM9 4h2v8H9zM13 1h2v11h-2z" fill="currentColor"/></svg>
+                  <svg width="20" height="11" viewBox="0 0 20 11" fill="none"><rect x="0.75" y="0.75" width="16.5" height="9.5" rx="2" stroke="currentColor" stroke-width="1.4"/><rect x="2.8" y="2.8" width="11" height="5.4" rx="1" fill="currentColor"/><path d="M18.5 3.5v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </div>
+              </div>
+
+              <div class="screen-body c2-body">
+                <div class="c2-topbar">
+                  <span style="width:48px; height:48px; margin-left:-12px; display:inline-flex; align-items:center; justify-content:center;">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                  </span>
+                  <span class="c2-serif" style="font-size:19px; font-weight:600;">Yeni Laptop</span>
+                  <span class="c2-wallet-pill" style="display:inline-flex; align-items:center; gap:6px;"><span class="asset-dot dot-xaut"></span>XAUt0</span>
+                </div>
+
+                <!-- Hero Unwinding Ring Card -->
+                <div class="c2-medallion-card" style="padding:18px 16px; gap:10px;">
+                  <div class="c2-status-tag" style="background:#F8EAE5; padding:5px 12px; border-radius:999px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                    <span>Dış halka çözülüyor · 7 günlük kilit</span>
+                  </div>
+
+                  <!-- 192px Unwinding Ring SVG -->
+                  <svg width="192" height="192" viewBox="0 0 192 192" fill="none" aria-label="Çözülen çekim halkası">
+                    <!-- Outer dashed remaining path -->
+                    <circle cx="96" cy="96" r="86" stroke="#E5CCC4" stroke-width="6" stroke-dasharray="6 6"/>
+                    <!-- Active unwinding clay arc (61% remaining) -->
+                    <circle cx="96" cy="96" r="86" stroke="#A84129" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="329 540.3" transform="rotate(-90 96 96)"/>
+                    <!-- Endpoint node at ~219 deg from 12 o'clock -->
+                    <circle cx="42" cy="162" r="6" fill="#A84129" stroke="#FAFCF8" stroke-width="2.5"/>
+                    <!-- Inner intact moss rings (42 days patience) -->
+                    <circle cx="96" cy="96" r="70" stroke="#23573E" stroke-width="1.5" stroke-opacity="0.25"/>
+                    <circle cx="96" cy="96" r="59" stroke="#23573E" stroke-width="1.5" stroke-opacity="0.4"/>
+                    <circle cx="96" cy="96" r="48" stroke="#23573E" stroke-width="1.6" stroke-opacity="0.58"/>
+                    <!-- Center subtle fill -->
+                    <circle cx="96" cy="96" r="40" fill="#F1F4EE"/>
+                    <text x="96" y="90" text-anchor="middle" fill="#495B4F" font-family="Figtree, sans-serif" font-size="11.5" font-weight="600">42 günlük</text>
+                    <text x="96" y="106" text-anchor="middle" fill="#23573E" font-family="Bitter, serif" font-size="14" font-weight="600">iç çekirdek</text>
+                  </svg>
+
+                  <div>
+                    <div class="c2-serif" style="font-size:34px; font-weight:600; letter-spacing:-0.02em; line-height:1.1;">4 gün 06 sa 12 dk</div>
+                    <div style="font-size:14px; color:var(--muted); margin-top:4px;">
+                      <span class="c2-mono">0,42 XAUt0</span> · <span class="tnum">₺46.680</span> · Açılış: 16 Ara 19:30
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Calm Context & End Rule -->
+                <div class="c2-group" style="padding:14px 16px; gap:8px;">
+                  <div style="font-size:16px; line-height:1.42; color:var(--ink);">
+                    Son 30 günde bu miktarın TL karşılığı <strong class="tnum">₺43.890</strong>'den <strong class="tnum">₺46.680</strong>'ye geldi.
+                  </div>
+                  <div style="font-size:15px; line-height:1.4; color:var(--muted);">
+                    Süre dolduğunda fonun otomatik çekilmez; dilersen o an onay verip alırsın.
+                  </div>
+                  <div style="font-size:12px; color:var(--muted);">Fiyat verisi: CoinGecko</div>
+                </div>
+
+                <div style="display:flex; flex-direction:column; gap:10px;">
+                  <button class="c2-btn-primary" type="button">Çekimi iptal et, halkayı koru</button>
+                  <button class="c2-btn-disabled" type="button" disabled>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="11" width="18" height="11" rx="3"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    <span>Süre bitince çekim açılır (16 Ara · 19:30)</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="gesture-bar"><span class="gesture-pill"></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         CONCEPT 03 — KADRAN (LIGHT + SEEKER DARK VARIANT)
+         ================================================================= -->
+    <section class="concept-section" id="c3" data-section="c3">
+      <div class="concept-top">
+        <div>
+          <div class="concept-id">Konsept 03 · Hassas Donanım &amp; Mekanik Zaman Kilidi</div>
+          <div class="concept-name-row">
+            <h2 class="concept-name">Kadran</h2>
+            <div class="c3-mode-toggle" role="group" aria-label="Kadran tema seçeneği">
+              <button class="c3-mode-btn active" data-c3-theme="light">Açık · Alüminyum</button>
+              <button class="c3-mode-btn" data-c3-theme="dark">Koyu · Seeker OLED</button>
+            </div>
+          </div>
+          <p class="concept-idea">
+            "Kavanoz, mekanik bir zaman kilidi kadranıdır; kilit pimini kurarsın, geri çevrilemez, çekim ise kadranın adım adım sıfıra dönmesidir."
+          </p>
+          <div class="concept-sig-box">
+            <span class="spec-label">İmza Öge — Zaman Kilidi Kadranı ve Doğrusal Verniye</span>
+            <p>
+              <strong>Ana ekranda</strong> her kavanoz yatay bir verniye çizgisiyle hedefi ölçer; çekim bekleyen kasa koyu sayaç yuvasında sinyal-vermilyon ibreyle ilerler.
+              <strong>Detayda</strong> 180° mekanik kadran hedef yüzdesini ve kilit pimini gösterir.
+              <strong>Geri sayımda</strong> 60 çentikli tam 360° zaman kilidi kadranı saat 12'deki açılma pimine doğru tik-tik döner.
+            </p>
+          </div>
+        </div>
+
+        <div class="spec-card">
+          <div>
+            <div class="spec-label">Renk Paleti (Açık Alüminyum · Koyu Seeker OLED Varyantı)</div>
+            <div class="swatch-list">
+              <span class="swatch-chip"><span class="swatch-sq" style="background:#EAECE9"></span>bg #EAECE9</span>
+              <span class="swatch-chip"><span class="swatch-sq" style="background:#F8F9F7"></span>panel #F8F9F7</span>
+              <span class="swatch-chip"><span class="swatch-sq" style="background:#14171A"></span>ink #14171A</span>
+              <span class="swatch-chip"><span class="swatch-sq" style="background:#4E565E"></span>muted #4E565E</span>
+              <span class="swatch-chip"><span class="swatch-sq" style="background:#BF3B1D"></span>signal #BF3B1D</span>
+              <span class="swatch-chip"><span class="swatch-sq" style="background:#101214"></span>dark-bg #101214</span>
+              <span class="swatch-chip"><span class="swatch-sq" style="background:#181B1E"></span>dark-panel #181B1E</span>
+              <span class="swatch-chip"><span class="swatch-sq" style="background:#EE6342"></span>dark-sig #EE6342</span>
+            </div>
+          </div>
+          <div class="spec-grid-2">
+            <div>
+              <div class="spec-label">Tipografi (Türkçe + Tabular)</div>
+              <div class="spec-val"><strong>Barlow</strong> + <strong>Roboto Mono</strong></div>
+              <div class="spec-specimen c3-mono">Ş ğ ı İ ç ö ü · ₺142.680,50</div>
+            </div>
+            <div>
+              <div class="spec-label">Ölçü &amp; İkon Seti</div>
+              <div class="spec-val">Radius: 4 / 8 / 12px · Grid: 8dp</div>
+              <div class="spec-specimen">İkonlar: Lucide · 1.75px keskin</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="phones-row" id="c3-phones">
+        <!-- C3-A: HOME -->
+        <div class="phone-unit">
+          <div class="phone-caption"><strong>a. Ana Ekran</strong><span>412×915</span></div>
+          <div class="phone-frame-wrap">
+            <div class="phone-frame c3-frame">
+              <div class="status-bar">
+                <span class="c3-mono">09:41</span>
+                <span class="status-cam"></span>
+                <div class="status-icons">
+                  <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M1 10h2v2H1zM5 7h2v5H5zM9 4h2v8H9zM13 1h2v11h-2z" fill="currentColor"/></svg>
+                  <svg width="20" height="11" viewBox="0 0 20 11" fill="none"><rect x="0.75" y="0.75" width="16.5" height="9.5" rx="2" stroke="currentColor" stroke-width="1.4"/><rect x="2.8" y="2.8" width="11" height="5.4" rx="1" fill="currentColor"/><path d="M18.5 3.5v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </div>
+              </div>
+
+              <div class="screen-body c3-body">
+                <div class="c3-topbar">
+                  <span class="c3-brand"><span class="c3-index-dot"></span>SLOW MONEY</span>
+                  <span class="c3-mono" style="font-size:12px; color:var(--muted);">7xK9…4mP</span>
+                </div>
+
+                <div class="c3-hero-fascia">
+                  <div>
+                    <div class="c3-mono" style="font-size:11.5px; color:var(--muted); margin-bottom:4px;">TOPLAM KİLİTLİ BAKİYE</div>
+                    <div class="c3-big-num">₺142.680</div>
+                  </div>
+                  <div class="c3-telemetry">
+                    <span>3 KAVANOZ</span>
+                    <span style="color:var(--accent); font-weight:600;">1 SAYAÇ AKTİF</span>
+                  </div>
+                </div>
+
+                <div class="c3-strips">
+                  <!-- Jar 1: Acil Durum (Vernier Strip) -->
+                  <div class="c3-strip">
+                    <div class="c3-strip-head">
+                      <div>
+                        <div class="c3-jar-name">Acil Durum</div>
+                        <div style="display:flex; align-items:center; gap:6px; font-size:13.5px; color:var(--muted); margin-top:2px;">
+                          <span class="asset-dot dot-usdc"></span>
+                          <span class="c3-mono">1.850 USDC</span>
+                        </div>
+                      </div>
+                      <span class="c3-pin-tag">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        30G
+                      </span>
+                    </div>
+
+                    <div style="display:flex; justify-content:space-between; align-items:baseline;">
+                      <span class="tnum" style="font-size:24px; font-weight:700;">₺71.040</span>
+                      <span class="c3-mono" style="font-size:12.5px; color:var(--muted);">/ ₺100.000 · %71</span>
+                    </div>
+
+                    <!-- 24-tick Linear Vernier Ruler (17/24 = 71%) -->
+                    <div class="c3-vernier" aria-label="%71 ilerleme">
+                      <span class="c3-vtick maj on"></span><span class="c3-vtick on"></span><span class="c3-vtick on"></span><span class="c3-vtick on"></span>
+                      <span class="c3-vtick maj on"></span><span class="c3-vtick on"></span><span class="c3-vtick on"></span><span class="c3-vtick on"></span>
+                      <span class="c3-vtick maj on"></span><span class="c3-vtick on"></span><span class="c3-vtick on"></span><span class="c3-vtick on"></span>
+                      <span class="c3-vtick maj on"></span><span class="c3-vtick on"></span><span class="c3-vtick on"></span><span class="c3-vtick on"></span>
+                      <span class="c3-vtick maj on"></span><span class="c3-vtick needle"></span><span class="c3-vtick"></span><span class="c3-vtick"></span>
+                      <span class="c3-vtick maj"></span><span class="c3-vtick"></span><span class="c3-vtick"></span><span class="c3-vtick maj"></span>
+                    </div>
+                  </div>
+
+                  <!-- Jar 2: Yeni Laptop (Active Countdown Bay) -->
+                  <div class="c3-strip-bay">
+                    <div class="c3-strip-head">
+                      <div>
+                        <div class="c3-jar-name">Yeni Laptop</div>
+                        <div style="display:flex; align-items:center; gap:6px; font-size:13.5px; color:var(--bay-muted); margin-top:2px;">
+                          <span class="asset-dot dot-xaut"></span>
+                          <span class="c3-mono">0,42 XAUt0</span>
+                        </div>
+                      </div>
+                      <span class="c3-bay-tag">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+                        SAYAÇ · 4g 06s
+                      </span>
+                    </div>
+
+                    <div style="display:flex; justify-content:space-between; align-items:baseline;">
+                      <span class="tnum" style="font-size:24px; font-weight:700;">₺46.680</span>
+                      <span class="c3-mono" style="font-size:12.5px; color:var(--bay-muted);">/ ₺65.000 · %72</span>
+                    </div>
+
+                    <!-- Countdown Vernier (9 elapsed, needle at 10, 14 remaining) -->
+                    <div class="c3-vernier" aria-label="Geri sayım cetveli">
+                      <span class="c3-vtick maj"></span><span class="c3-vtick"></span><span class="c3-vtick"></span><span class="c3-vtick"></span>
+                      <span class="c3-vtick maj"></span><span class="c3-vtick"></span><span class="c3-vtick"></span><span class="c3-vtick"></span>
+                      <span class="c3-vtick maj"></span><span class="c3-vtick needle"></span><span class="c3-vtick on"></span><span class="c3-vtick on"></span>
+                      <span class="c3-vtick maj on"></span><span class="c3-vtick on"></span><span class="c3-vtick on"></span><span class="c3-vtick on"></span>
+                      <span class="c3-vtick maj on"></span><span class="c3-vtick on"></span><span class="c3-vtick on"></span><span class="c3-vtick on"></span>
+                      <span class="c3-vtick maj on"></span><span class="c3-vtick on"></span><span class="c3-vtick on"></span><span class="c3-vtick maj on"></span>
+                    </div>
+                  </div>
+
+                  <!-- Jar 3: Yaz Tatili (Vernier Strip) -->
+                  <div class="c3-strip">
+                    <div class="c3-strip-head">
+                      <div>
+                        <div class="c3-jar-name">Yaz Tatili</div>
+                        <div style="display:flex; align-items:center; gap:6px; font-size:13.5px; color:var(--muted); margin-top:2px;">
+                          <span class="asset-dot dot-usdc"></span>
+                          <span class="c3-mono">650 USDC</span>
+                        </div>
+                      </div>
+                      <span class="c3-pin-tag">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        14G
+                      </span>
+                    </div>
+
+                    <div style="display:flex; justify-content:space-between; align-items:baseline;">
+                      <span class="tnum" style="font-size:24px; font-weight:700;">₺24.960</span>
+                      <span class="c3-mono" style="font-size:12.5px; color:var(--muted);">/ ₺45.000 · %55</span>
+                    </div>
+
+                    <!-- 24-tick Linear Vernier (13/24 = 55%) -->
+                    <div class="c3-vernier" aria-label="%55 ilerleme">
+                      <span class="c3-vtick maj on"></span><span class="c3-vtick on"></span><span class="c3-vtick on"></span><span class="c3-vtick on"></span>
+                      <span class="c3-vtick maj on"></span><span class="c3-vtick on"></span><span class="c3-vtick on"></span><span class="c3-vtick on"></span>
+                      <span class="c3-vtick maj on"></span><span class="c3-vtick on"></span><span class="c3-vtick on"></span><span class="c3-vtick on"></span>
+                      <span class="c3-vtick maj on"></span><span class="c3-vtick needle"></span><span class="c3-vtick"></span><span class="c3-vtick"></span>
+                      <span class="c3-vtick maj"></span><span class="c3-vtick"></span><span class="c3-vtick"></span><span class="c3-vtick"></span>
+                      <span class="c3-vtick maj"></span><span class="c3-vtick"></span><span class="c3-vtick"></span><span class="c3-vtick maj"></span>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <button class="c3-btn-primary" type="button">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    <span>Yeni kavanoz kur</span>
+                  </button>
+                  <div style="text-align:center; font-size:11.5px; color:var(--muted); margin-top:7px;">
+                    Fiyat verisi: CoinGecko · Yatırım tavsiyesi değildir / Not financial advice
+                  </div>
+                </div>
+              </div>
+
+              <div class="gesture-bar"><span class="gesture-pill"></span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- C3-B: CREATE JAR -->
+        <div class="phone-unit">
+          <div class="phone-caption"><strong>b. Yeni Kavanoz</strong><span>412×915</span></div>
+          <div class="phone-frame-wrap">
+            <div class="phone-frame c3-frame">
+              <div class="status-bar">
+                <span class="c3-mono">09:41</span>
+                <span class="status-cam"></span>
+                <div class="status-icons">
+                  <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M1 10h2v2H1zM5 7h2v5H5zM9 4h2v8H9zM13 1h2v11h-2z" fill="currentColor"/></svg>
+                  <svg width="20" height="11" viewBox="0 0 20 11" fill="none"><rect x="0.75" y="0.75" width="16.5" height="9.5" rx="2" stroke="currentColor" stroke-width="1.4"/><rect x="2.8" y="2.8" width="11" height="5.4" rx="1" fill="currentColor"/><path d="M18.5 3.5v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </div>
+              </div>
+
+              <div class="screen-body c3-body">
+                <div class="c3-topbar">
+                  <span style="width:48px; height:48px; margin-left:-12px; display:inline-flex; align-items:center; justify-content:center;">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><polyline points="15 18 9 12 15 6"/></svg>
+                  </span>
+                  <span style="font-size:18px; font-weight:700; letter-spacing:-0.01em;">Yeni Kavanoz</span>
+                  <span class="c3-mono" style="font-size:11.5px; color:var(--muted);">KURULUM</span>
+                </div>
+
+                <div style="display:flex; flex-direction:column; gap:13px; flex:1; justify-content:center;">
+                  <div>
+                    <div class="c3-field-label">01 · KAVANOZ ADI</div>
+                    <div class="c3-input">
+                      <span>Ev Peşinatı</span>
+                      <span class="c3-mono" style="font-size:12px; color:var(--muted);">11/24</span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="c3-field-label">02 · VARLIK (KULLANICI SEÇİMİ)</div>
+                    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px;">
+                      <div style="min-height:58px; background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:8px 10px; display:flex; flex-direction:column; justify-content:center; gap:2px;">
+                        <span style="display:flex; align-items:center; gap:6px; font-size:15px; font-weight:700;"><span class="asset-dot dot-usdc"></span>USDC</span>
+                        <span style="font-size:12px; color:var(--muted);">Dolar endeksli</span>
+                      </div>
+                      <div style="min-height:58px; background:var(--surface); border:2px solid var(--ink); border-radius:6px; padding:8px 10px; display:flex; flex-direction:column; justify-content:center; gap:2px;">
+                        <span style="display:flex; align-items:center; gap:6px; font-size:15px; font-weight:700;"><span class="asset-dot dot-xaut"></span>XAUt0</span>
+                        <span style="font-size:12px; color:var(--muted);">Altına dayalı</span>
+                      </div>
+                      <div style="min-height:58px; background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:8px 10px; display:flex; flex-direction:column; justify-content:center; gap:2px;">
+                        <span style="display:flex; align-items:center; gap:6px; font-size:15px; font-weight:700;"><span class="asset-dot dot-paxg"></span>PAXG</span>
+                        <span style="font-size:12px; color:var(--muted);">Altına dayalı</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="c3-field-label">03 · TL HEDEFİ</div>
+                    <div class="c3-input tnum">
+                      <span style="font-size:21px; font-weight:700;">₺120.000</span>
+                      <span class="c3-mono" style="font-size:12.5px; color:var(--muted);">≈ 1,08 XAUt0</span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="c3-field-label">04 · BEKLEME KADRANI (KİLİT PİMİ)</div>
+                    <div class="c3-detent-panel">
+                      <div class="c3-detent-row">
+                        <div class="c3-detent">24 SA</div>
+                        <div class="c3-detent">3 GÜN</div>
+                        <div class="c3-detent selected">
+                          <span>7 GÜN</span>
+                          <span style="width:14px; height:2px; background:var(--accent);"></span>
+                        </div>
+                        <div class="c3-detent">30 GÜN</div>
+                      </div>
+                      <div class="c3-caution-plate">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" style="flex-shrink:0; margin-top:2px;"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <span><strong>Kilit pimi sabitlenir.</strong> Bu bekleme süresi kavanoz açıldıktan sonra kısaltılamaz.</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="c3-field-label">05 · İLK YATIRIM</div>
+                    <div class="c3-input tnum">
+                      <span class="c3-mono" style="font-size:17px;">250 USDC</span>
+                      <span style="font-size:14.5px; color:var(--muted);">≈ ₺9.600</span>
+                    </div>
+                    <div style="font-size:12px; color:var(--muted); margin-top:5px;">Fiyat verisi: CoinGecko · Tek işlemde kasaya kilitlenir</div>
+                  </div>
+                </div>
+
+                <button class="c3-btn-primary" type="button">Kilidi 7 güne kur ve aç</button>
+              </div>
+
+              <div class="gesture-bar"><span class="gesture-pill"></span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- C3-C: JAR DETAIL -->
+        <div class="phone-unit">
+          <div class="phone-caption"><strong>c. Kavanoz Detayı</strong><span>412×915</span></div>
+          <div class="phone-frame-wrap">
+            <div class="phone-frame c3-frame">
+              <div class="status-bar">
+                <span class="c3-mono">09:41</span>
+                <span class="status-cam"></span>
+                <div class="status-icons">
+                  <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M1 10h2v2H1zM5 7h2v5H5zM9 4h2v8H9zM13 1h2v11h-2z" fill="currentColor"/></svg>
+                  <svg width="20" height="11" viewBox="0 0 20 11" fill="none"><rect x="0.75" y="0.75" width="16.5" height="9.5" rx="2" stroke="currentColor" stroke-width="1.4"/><rect x="2.8" y="2.8" width="11" height="5.4" rx="1" fill="currentColor"/><path d="M18.5 3.5v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </div>
+              </div>
+
+              <div class="screen-body c3-body">
+                <div class="c3-topbar">
+                  <span style="width:48px; height:48px; margin-left:-12px; display:inline-flex; align-items:center; justify-content:center;">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><polyline points="15 18 9 12 15 6"/></svg>
+                  </span>
+                  <span style="font-size:18px; font-weight:700;">Acil Durum</span>
+                  <span class="c3-pin-tag"><span class="asset-dot dot-usdc"></span>USDC</span>
+                </div>
+
+                <!-- 180-Degree Mechanical Dial Gauge Panel -->
+                <div class="c3-panel" style="padding:12px 14px 16px; display:flex; flex-direction:column; align-items:center;">
+                  <svg width="340" height="128" viewBox="10 6 340 124" fill="none" aria-label="180 derece hedef kadranı, %71">
+                    <!-- 37 mathematically computed precision ticks -->
+                    <line class="tick-filled tick-major" x1="84.0" y1="118.0" x2="98.0" y2="118.0" />
+                    <line class="tick-filled" x1="84.4" y1="109.6" x2="92.3" y2="110.3" />
+                    <line class="tick-filled" x1="85.5" y1="101.3" x2="93.3" y2="102.7" />
+                    <line class="tick-filled" x1="87.3" y1="93.2" x2="95.0" y2="95.2" />
+                    <line class="tick-filled" x1="89.8" y1="85.2" x2="97.3" y2="87.9" />
+                    <line class="tick-filled" x1="93.0" y1="77.4" x2="100.2" y2="80.8" />
+                    <line class="tick-filled tick-major" x1="96.9" y1="70.0" x2="109.0" y2="77.0" />
+                    <line class="tick-filled" x1="101.4" y1="62.9" x2="107.9" y2="67.5" />
+                    <line class="tick-filled" x1="106.5" y1="56.3" x2="112.6" y2="61.4" />
+                    <line class="tick-filled" x1="112.1" y1="50.1" x2="117.8" y2="55.8" />
+                    <line class="tick-filled" x1="118.3" y1="44.5" x2="123.4" y2="50.6" />
+                    <line class="tick-filled" x1="124.9" y1="39.4" x2="129.5" y2="45.9" />
+                    <line class="tick-filled tick-major" x1="132.0" y1="34.9" x2="139.0" y2="47.0" />
+                    <line class="tick-filled" x1="139.4" y1="31.0" x2="142.8" y2="38.2" />
+                    <line class="tick-filled" x1="147.2" y1="27.8" x2="149.9" y2="35.3" />
+                    <line class="tick-filled" x1="155.2" y1="25.3" x2="157.2" y2="33.0" />
+                    <line class="tick-filled" x1="163.3" y1="23.5" x2="164.7" y2="31.3" />
+                    <line class="tick-filled" x1="171.6" y1="22.4" x2="172.3" y2="30.3" />
+                    <line class="tick-filled tick-major" x1="180.0" y1="22.0" x2="180.0" y2="36.0" />
+                    <line class="tick-filled" x1="188.4" y1="22.4" x2="187.7" y2="30.3" />
+                    <line class="tick-filled" x1="196.7" y1="23.5" x2="195.3" y2="31.3" />
+                    <line class="tick-filled" x1="204.8" y1="25.3" x2="202.8" y2="33.0" />
+                    <line class="tick-filled" x1="212.8" y1="27.8" x2="210.1" y2="35.3" />
+                    <line class="tick-filled" x1="220.6" y1="31.0" x2="217.2" y2="38.2" />
+                    <line class="tick-filled tick-major" x1="228.0" y1="34.9" x2="221.0" y2="47.0" />
+                    <line class="tick-filled" x1="235.1" y1="39.4" x2="230.5" y2="45.9" />
+                    <line class="tick-empty" x1="241.7" y1="44.5" x2="236.6" y2="50.6" />
+                    <line class="tick-empty" x1="247.9" y1="50.1" x2="242.2" y2="55.8" />
+                    <line class="tick-empty" x1="253.5" y1="56.3" x2="247.4" y2="61.4" />
+                    <line class="tick-empty" x1="258.6" y1="62.9" x2="252.1" y2="67.5" />
+                    <line class="tick-empty tick-major" x1="263.1" y1="70.0" x2="251.0" y2="77.0" />
+                    <line class="tick-empty" x1="267.0" y1="77.4" x2="259.8" y2="80.8" />
+                    <line class="tick-empty" x1="270.2" y1="85.2" x2="262.7" y2="87.9" />
+                    <line class="tick-empty" x1="272.7" y1="93.2" x2="265.0" y2="95.2" />
+                    <line class="tick-empty" x1="274.5" y1="101.3" x2="266.7" y2="102.7" />
+                    <line class="tick-empty" x1="275.6" y1="109.6" x2="267.7" y2="110.3" />
+                    <line class="tick-empty tick-major" x1="276.0" y1="118.0" x2="262.0" y2="118.0" />
+                    <!-- Signal vermilion needle marker at 71% -->
+                    <line x1="226.6" y1="57.9" x2="241.0" y2="39.2" stroke="var(--accent)" stroke-width="3" stroke-linecap="square"/>
+                    <text x="180" y="76" text-anchor="middle" fill="var(--muted)" font-family="Roboto Mono, monospace" font-size="11" font-weight="600">HEDEF %71 · 30G KİLİT</text>
+                    <text x="180" y="114" text-anchor="middle" fill="var(--ink)" font-family="Barlow, sans-serif" font-size="36" font-weight="700">₺71.040</text>
+                  </svg>
+                  <div class="c3-mono" style="font-size:13.5px; color:var(--muted); margin-top:2px;">
+                    1.850 USDC · Hedef ₺100.000
+                  </div>
+                </div>
+
+                <!-- Technical Step-Line 30d Chart -->
+                <div class="c3-panel" style="display:flex; flex-direction:column; gap:8px;">
+                  <div style="display:flex; justify-content:space-between; align-items:baseline;">
+                    <span class="c3-mono" style="font-size:11.5px; color:var(--muted);">30 GÜNLÜK TL DEĞERİ</span>
+                    <span class="c3-mono" style="font-size:12px; color:var(--ink); font-weight:600;">₺68.900 → ₺71.040</span>
+                  </div>
+                  <svg width="346" height="88" viewBox="0 0 346 88" fill="none">
+                    <line x1="0" y1="18" x2="346" y2="18" stroke="var(--border)" stroke-width="1" stroke-dasharray="2 3"/>
+                    <line x1="0" y1="48" x2="346" y2="48" stroke="var(--border)" stroke-width="1" stroke-dasharray="2 3"/>
+                    <line x1="0" y1="78" x2="346" y2="78" stroke="var(--border)" stroke-width="1"/>
+                    <path d="M4 72 H46 V68 H88 V64 H130 V54 H172 V49 H214 V52 H256 V36 H298 V28 H340 V18" stroke="var(--ink)" stroke-width="2" fill="none"/>
+                    <rect x="336" y="14" width="8" height="8" fill="var(--accent)"/>
+                  </svg>
+                  <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--muted);" class="c3-mono">
+                    <span>12 KAS</span><span>27 KAS</span><span>12 ARA</span>
+                  </div>
+                </div>
+
+                <!-- Lock Rule Spec Strip -->
+                <div class="c3-caution-plate" style="border-left-color:var(--ink);">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0; margin-top:2px;"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                  <span>Çekim talebi açıldığında 30 gün geri sayım başlar; kilit pimi kısaltılamaz.</span>
+                </div>
+
+                <div style="display:flex; flex-direction:column; gap:10px;">
+                  <button class="c3-btn-primary" type="button">Para ekle</button>
+                  <button class="c3-btn-secondary" type="button">Çekim talep et</button>
+                  <div style="text-align:center; font-size:11.5px; color:var(--muted);">
+                    Fiyat verisi: CoinGecko · Yatırım tavsiyesi değildir / Not financial advice
+                  </div>
+                </div>
+              </div>
+
+              <div class="gesture-bar"><span class="gesture-pill"></span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- C3-D: WITHDRAWAL COUNTDOWN (HERO) -->
+        <div class="phone-unit">
+          <div class="phone-caption"><strong>d. Çekim Geri Sayımı · Hero</strong><span>412×915</span></div>
+          <div class="phone-frame-wrap">
+            <div class="phone-frame c3-frame">
+              <div class="status-bar">
+                <span class="c3-mono">09:41</span>
+                <span class="status-cam"></span>
+                <div class="status-icons">
+                  <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M1 10h2v2H1zM5 7h2v5H5zM9 4h2v8H9zM13 1h2v11h-2z" fill="currentColor"/></svg>
+                  <svg width="20" height="11" viewBox="0 0 20 11" fill="none"><rect x="0.75" y="0.75" width="16.5" height="9.5" rx="2" stroke="currentColor" stroke-width="1.4"/><rect x="2.8" y="2.8" width="11" height="5.4" rx="1" fill="currentColor"/><path d="M18.5 3.5v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </div>
+              </div>
+
+              <div class="screen-body c3-body">
+                <div class="c3-topbar">
+                  <span style="width:48px; height:48px; margin-left:-12px; display:inline-flex; align-items:center; justify-content:center;">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"><polyline points="15 18 9 12 15 6"/></svg>
+                  </span>
+                  <span style="font-size:18px; font-weight:700;">Yeni Laptop</span>
+                  <span class="c3-pin-tag"><span class="asset-dot dot-xaut"></span>XAUt0</span>
+                </div>
+
+                <!-- Full 360-Degree Precision Time-Lock Dial -->
+                <div class="c3-panel" style="padding:14px; display:flex; flex-direction:column; align-items:center; gap:8px;">
+                  <div style="width:100%; display:flex; justify-content:space-between; align-items:center;">
+                    <span class="c3-mono" style="font-size:11.5px; font-weight:600; color:var(--accent); display:inline-flex; align-items:center; gap:6px;">
+                      <span style="width:7px; height:7px; background:var(--accent); border-radius:1px;"></span>
+                      KADRAN GERİ SAYIYOR
+                    </span>
+                    <span class="c3-mono" style="font-size:11.5px; color:var(--muted);">7G KİLİT</span>
+                  </div>
+
+                  <svg width="220" height="220" viewBox="0 0 220 220" fill="none" aria-label="360 derece mekanik zaman kilidi kadranı">
+                    <!-- 60 mathematically exact radial ticks -->
+                    <line class="cd-tick-elapsed cd-tick-major" x1="110.0" y1="10.0" x2="110.0" y2="25.0" />
+                    <line class="cd-tick-elapsed" x1="120.5" y1="10.5" x2="119.6" y2="18.5" />
+                    <line class="cd-tick-elapsed" x1="130.8" y1="12.2" x2="129.1" y2="20.0" />
+                    <line class="cd-tick-elapsed" x1="140.9" y1="14.9" x2="138.4" y2="22.5" />
+                    <line class="cd-tick-elapsed" x1="150.7" y1="18.6" x2="147.4" y2="26.0" />
+                    <line class="cd-tick-elapsed cd-tick-major" x1="160.0" y1="23.4" x2="152.5" y2="36.4" />
+                    <line class="cd-tick-elapsed" x1="168.8" y1="29.1" x2="164.1" y2="35.6" />
+                    <line class="cd-tick-elapsed" x1="176.9" y1="35.7" x2="171.6" y2="41.6" />
+                    <line class="cd-tick-elapsed" x1="184.3" y1="43.1" x2="178.4" y2="48.4" />
+                    <line class="cd-tick-elapsed" x1="190.9" y1="51.2" x2="184.4" y2="55.9" />
+                    <line class="cd-tick-elapsed cd-tick-major" x1="196.6" y1="60.0" x2="183.6" y2="67.5" />
+                    <line class="cd-tick-elapsed" x1="201.4" y1="69.3" x2="194.0" y2="72.6" />
+                    <line class="cd-tick-elapsed" x1="205.1" y1="79.1" x2="197.5" y2="81.6" />
+                    <line class="cd-tick-elapsed" x1="207.8" y1="89.2" x2="200.0" y2="90.9" />
+                    <line class="cd-tick-elapsed" x1="209.5" y1="99.5" x2="201.5" y2="100.4" />
+                    <line class="cd-tick-elapsed cd-tick-major" x1="210.0" y1="110.0" x2="195.0" y2="110.0" />
+                    <line class="cd-tick-elapsed" x1="209.5" y1="120.5" x2="201.5" y2="119.6" />
+                    <line class="cd-tick-elapsed" x1="207.8" y1="130.8" x2="200.0" y2="129.1" />
+                    <line class="cd-tick-elapsed" x1="205.1" y1="140.9" x2="197.5" y2="138.4" />
+                    <line class="cd-tick-elapsed" x1="201.4" y1="150.7" x2="194.0" y2="147.4" />
+                    <line class="cd-tick-elapsed cd-tick-major" x1="196.6" y1="160.0" x2="183.6" y2="152.5" />
+                    <line class="cd-tick-elapsed" x1="190.9" y1="168.8" x2="184.4" y2="164.1" />
+                    <line class="cd-tick-elapsed" x1="184.3" y1="176.9" x2="178.4" y2="171.6" />
+                    <line class="cd-tick-elapsed" x1="176.9" y1="184.3" x2="171.6" y2="178.4" />
+                    <line class="cd-tick-rem" x1="168.8" y1="190.9" x2="164.1" y2="184.4" />
+                    <line class="cd-tick-rem cd-tick-major" x1="160.0" y1="196.6" x2="152.5" y2="183.6" />
+                    <line class="cd-tick-rem" x1="150.7" y1="201.4" x2="147.4" y2="194.0" />
+                    <line class="cd-tick-rem" x1="140.9" y1="205.1" x2="138.4" y2="197.5" />
+                    <line class="cd-tick-rem" x1="130.8" y1="207.8" x2="129.1" y2="200.0" />
+                    <line class="cd-tick-rem" x1="120.5" y1="209.5" x2="119.6" y2="201.5" />
+                    <line class="cd-tick-rem cd-tick-major" x1="110.0" y1="210.0" x2="110.0" y2="195.0" />
+                    <line class="cd-tick-rem" x1="99.5" y1="209.5" x2="100.4" y2="201.5" />
+                    <line class="cd-tick-rem" x1="89.2" y1="207.8" x2="90.9" y2="200.0" />
+                    <line class="cd-tick-rem" x1="79.1" y1="205.1" x2="81.6" y2="197.5" />
+                    <line class="cd-tick-rem" x1="69.3" y1="201.4" x2="72.6" y2="194.0" />
+                    <line class="cd-tick-rem cd-tick-major" x1="60.0" y1="196.6" x2="67.5" y2="183.6" />
+                    <line class="cd-tick-rem" x1="51.2" y1="190.9" x2="55.9" y2="184.4" />
+                    <line class="cd-tick-rem" x1="43.1" y1="184.3" x2="48.4" y2="178.4" />
+                    <line class="cd-tick-rem" x1="35.7" y1="176.9" x2="41.6" y2="171.6" />
+                    <line class="cd-tick-rem" x1="29.1" y1="168.8" x2="35.6" y2="164.1" />
+                    <line class="cd-tick-rem cd-tick-major" x1="23.4" y1="160.0" x2="36.4" y2="152.5" />
+                    <line class="cd-tick-rem" x1="18.6" y1="150.7" x2="26.0" y2="147.4" />
+                    <line class="cd-tick-rem" x1="14.9" y1="140.9" x2="22.5" y2="138.4" />
+                    <line class="cd-tick-rem" x1="12.2" y1="130.8" x2="20.0" y2="129.1" />
+                    <line class="cd-tick-rem" x1="10.5" y1="120.5" x2="18.5" y2="119.6" />
+                    <line class="cd-tick-rem cd-tick-major" x1="10.0" y1="110.0" x2="25.0" y2="110.0" />
+                    <line class="cd-tick-rem" x1="10.5" y1="99.5" x2="18.5" y2="100.4" />
+                    <line class="cd-tick-rem" x1="12.2" y1="89.2" x2="20.0" y2="90.9" />
+                    <line class="cd-tick-rem" x1="14.9" y1="79.1" x2="22.5" y2="81.6" />
+                    <line class="cd-tick-rem" x1="18.6" y1="69.3" x2="26.0" y2="72.6" />
+                    <line class="cd-tick-rem cd-tick-major" x1="23.4" y1="60.0" x2="36.4" y2="67.5" />
+                    <line class="cd-tick-rem" x1="29.1" y1="51.2" x2="35.6" y2="55.9" />
+                    <line class="cd-tick-rem" x1="35.7" y1="43.1" x2="41.6" y2="48.4" />
+                    <line class="cd-tick-rem" x1="43.1" y1="35.7" x2="48.4" y2="41.6" />
+                    <line class="cd-tick-rem" x1="51.2" y1="29.1" x2="55.9" y2="35.6" />
+                    <line class="cd-tick-rem cd-tick-major" x1="60.0" y1="23.4" x2="67.5" y2="36.4" />
+                    <line class="cd-tick-rem" x1="69.3" y1="18.6" x2="72.6" y2="26.0" />
+                    <line class="cd-tick-rem" x1="79.1" y1="14.9" x2="81.6" y2="22.5" />
+                    <line class="cd-tick-rem" x1="89.2" y1="12.2" x2="90.9" y2="20.0" />
+                    <line class="cd-tick-rem" x1="99.5" y1="10.5" x2="100.4" y2="18.5" />
+                    <!-- Remaining inner arc -->
+                    <path d="M 155.8 173.1 A 78 78 0 1 1 110.0 32.0" stroke="var(--accent)" stroke-width="2.5" fill="none"/>
+                    <!-- 12 o'clock mechanical stop-pin -->
+                    <rect x="106.5" y="4" width="7" height="12" rx="1.5" fill="var(--ink)"/>
+                    <!-- Active vermilion needle pointer -->
+                    <line x1="152.9" y1="169.1" x2="170.0" y2="192.5" stroke="var(--accent)" stroke-width="3.2" stroke-linecap="square"/>
+                    <!-- Center Digital Readout -->
+                    <text x="110" y="96" text-anchor="middle" fill="var(--muted)" font-family="Roboto Mono, monospace" font-size="10.5" font-weight="600">KALAN SÜRE</text>
+                    <text x="110" y="122" text-anchor="middle" fill="var(--ink)" font-family="Roboto Mono, monospace" font-size="22" font-weight="600">04g 06s 12d</text>
+                    <text x="110" y="142" text-anchor="middle" fill="var(--muted)" font-family="Roboto Mono, monospace" font-size="11">16 ARA · 19:30</text>
+                  </svg>
+
+                  <div style="font-size:15px; font-weight:600; color:var(--ink);">
+                    4 gün 06 sa 12 dk · <span class="c3-mono" style="font-size:13.5px; color:var(--muted);">0,42 XAUt0 (₺46.680)</span>
+                  </div>
+                </div>
+
+                <!-- Factual CoinGecko Spec Row -->
+                <div class="c3-panel" style="padding:12px 14px; display:flex; flex-direction:column; gap:6px;">
+                  <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted);" class="c3-mono">
+                    <span>SON 30 GÜN TL KARŞILIĞI</span>
+                  </div>
+                  <div style="font-size:16px; color:var(--ink);">
+                    <strong class="tnum">₺43.890</strong> → <strong class="tnum">₺46.680</strong> <span class="c3-mono" style="font-size:13.5px; color:var(--muted);">(+%6,4)</span>
+                  </div>
+                  <div style="font-size:15px; line-height:1.38; color:var(--muted);">
+                    Süre dolunca fon otomatik çıkmaz; son cüzdan onayınla aktarılır.
+                  </div>
+                  <div style="font-size:12px; color:var(--muted);">Fiyat verisi: CoinGecko</div>
+                </div>
+
+                <div style="display:flex; flex-direction:column; gap:10px;">
+                  <button class="c3-btn-primary" type="button">Çekimi iptal et, kilidi kapat</button>
+                  <button class="c3-btn-locked" type="button" disabled>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    <span>SÜRE DOLUNCA AÇILIR · 16 ARA 19:30</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="gesture-bar"><span class="gesture-pill"></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         COMPARISON TABLE & RECOMMENDATION
+         ================================================================= -->
+    <section class="summary-section" id="summary" data-section="summary">
+      <div>
+        <div class="shell-kicker">Karşılaştırma Matrisi</div>
+        <h2 style="font-size:28px; font-weight:700; letter-spacing:-0.025em; margin-top:4px;">Üç konseptin yan yana değerlendirmesi</h2>
+      </div>
+
+      <div class="comp-table-wrap">
+        <table class="comp-table">
+          <thead>
+            <tr>
+              <th style="width:15%;">Konsept</th>
+              <th style="width:24%;">Hissiyat</th>
+              <th style="width:25%;">İmza Öge</th>
+              <th style="width:16%;">RN Uygulama Eforu</th>
+              <th style="width:20%;">Risk</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>01 Mühür</strong></td>
+              <td>Sıcak, kişisel, kağıt-kırtasiye ritüeli. "Kendi geleceğine mektup" duygusu çok güçlü; kripto gürültüsünden tamamen uzak.</td>
+              <td>Zarf kapağı çizgisi + sağlam/kırılmış balmumu mühür + posta geçiş dalgaları.</td>
+              <td><strong>Orta</strong> (~1 gün). İki parçalı kırık mühür path'i + Reanimated yay ayrılma geçişi.</td>
+              <td>Kırtasiye estetiği bazı donanım/kripto kullanıcılarına fazla "edebi" veya narin gelebilir.</td>
+            </tr>
+            <tr>
+              <td><strong>02 Halka</strong></td>
+              <td>Dingin, botanik, sabır odaklı. Hiç yargılamayan sakin bir birikim alanı.</td>
+              <td>Eş merkezli yaş halkaları + çekimde dış halkanın saat yönünde çözülmesi.</td>
+              <td><strong>Düşük</strong> (~0.5 gün). Saf SVG <code>&lt;Circle&gt;</code> + <code>strokeDashoffset</code> animasyonu.</td>
+              <td>Eş merkezli halkalar aşırı minimalist kalırsa wellness/meditasyon uygulamalarına yaklaşabilir; "kısaltılamaz kilit" vurgusu daha yumuşaktır.</td>
+            </tr>
+            <tr>
+              <td><strong>03 Kadran</strong></td>
+              <td>Hassas, kendinden emin, fiziksel alet hissi (Braun / Teenage Engineering disiplini). Seeker donanımıyla birebir örtüşür.</td>
+              <td>Doğrusal verniye cetveli + 180° hedef kadranı + 60 çentikli 360° zaman kilidi kadranı ve sabit kilit pimi.</td>
+              <td><strong>Orta-Düşük</strong> (~0.75 gün). Polar koordinatla üretilen <code>&lt;Line&gt;</code> çentikler + tek dönen ibre ve yay.</td>
+              <td>Çok teknik kaçma riski — Türkçe mikro-metinlerin sıcak ve kısa tutulmasıyla dengelenir.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="rec-card">
+        <div>
+          <div class="rec-kicker">Öneri · Seçilen Yön</div>
+          <h3>03 Kadran (Seeker için en güçlü yön)</h3>
+          <p>
+            Solana Seeker fiziksel bir cihaz ve teslim süresi 5 gün. <strong>Kadran</strong>, uygulamanın tek cümlelik kuralını ("kilit süresi sonradan kısaltılamaz") ilk bakışta açıklayan tek metafor: mekanik zaman kilidi pimi geri dönmez. Hem açık alüminyum hem Seeker AMOLED koyu modda altın rengine, neonlara veya genel banka kartlarına hiç benzemeden öne çıkar.
+          </p>
+          <p style="margin-top:12px; font-size:14.5px; color:#A8B1BA;">
+            <strong>İkinci tercih:</strong> Ekip daha sıcak ve duygusal bir hikâye isterse <strong>01 Mühür</strong> ("mührü kırmak / geri basmak") 3 dakikalık demo videosunda çok akılda kalıcı bir anlatı kurar.
+          </p>
+        </div>
+
+        <ul class="rec-reasons">
+          <li><strong>3 dakikalık demo videosunda anında okunur:</strong> 360° kadranın tik-tik dönmesi ve saat 12'deki kilit pimi, ses kapalıyken bile "bekleme kilidi" mekaniğini anlatır.</li>
+          <li><strong>Seeker donanım kimliğiyle doğal uyum:</strong> Koyu grafit OLED varyantı, Seeker ekranında lüks değil hassas bir cep kasası hissi verir.</li>
+          <li><strong>Haptik destekli kilit seçimi:</strong> Kavanoz kurulumundaki 4 kademeli kadran seçicisi Android <code>Haptics.impactAsync</code> ile fiziksel tık hissi yaratır.</li>
+          <li><strong>5 günde hatasız RN üretimi:</strong> Tüm kadranlar deterministik <code>react-native-svg</code> çizgilerinden oluşur; illüstrasyon veya harici varlık gerektirmez.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var switchBtns = document.querySelectorAll('.switch-btn');
+      var sections = document.querySelectorAll('[data-section]');
+
+      switchBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var target = btn.getAttribute('data-target');
+          switchBtns.forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+
+          sections.forEach(function (sec) {
+            var id = sec.getAttribute('data-section');
+            if (target === 'all' || id === target) {
+              sec.classList.remove('is-hidden');
+            } else {
+              sec.classList.add('is-hidden');
+            }
+          });
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      var zoomBtns = document.querySelectorAll('.zoom-btn');
+      var phoneRows = document.querySelectorAll('.phones-row');
+      zoomBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var zoom = btn.getAttribute('data-zoom');
+          zoomBtns.forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          phoneRows.forEach(function (row) {
+            if (zoom === '84') {
+              row.classList.add('is-compact');
+            } else {
+              row.classList.remove('is-compact');
+            }
+          });
+        });
+      });
+
+      var c3Btns = document.querySelectorAll('.c3-mode-btn');
+      var c3Phones = document.getElementById('c3-phones');
+      c3Btns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var mode = btn.getAttribute('data-c3-theme');
+          c3Btns.forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          if (mode === 'dark') {
+            c3Phones.classList.add('c3-dark');
+          } else {
+            c3Phones.classList.remove('c3-dark');
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
