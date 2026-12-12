@@ -1,0 +1,372 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-12T11:05:00Z"
+ },
+ "title": "Slow Money — UI design v4",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [
+  {
+   "id": "dark",
+   "name": "Dark"
+  },
+  {
+   "id": "light",
+   "name": "Light"
+  }
+ ],
+ "boards": {
+  "Onboarding.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "01 Welcome",
+   "is_interactive": true,
+   "page": "dark"
+  },
+  "Main.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "02 Home",
+   "is_interactive": true,
+   "page": "dark"
+  },
+  "HomeEmpty.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "03 Home · empty",
+   "is_interactive": true,
+   "page": "dark"
+  },
+  "Wallet.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "04 Wallet",
+   "is_interactive": true,
+   "page": "dark"
+  },
+  "XRay.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "05 Wallet X-Ray",
+   "is_interactive": true,
+   "page": "dark"
+  },
+  "CreateJar.dc.html": {
+   "x": 0,
+   "y": 1364,
+   "w": 390,
+   "h": 844,
+   "title": "06 New jar",
+   "is_interactive": true,
+   "page": "dark"
+  },
+  "ReviewSign.dc.html": {
+   "x": 470,
+   "y": 1364,
+   "w": 390,
+   "h": 844,
+   "title": "07 Review and sign",
+   "is_interactive": true,
+   "page": "dark"
+  },
+  "JarDetail.dc.html": {
+   "x": 940,
+   "y": 1364,
+   "w": 390,
+   "h": 844,
+   "title": "08 Jar detail",
+   "is_interactive": true,
+   "page": "dark"
+  },
+  "Deposit.dc.html": {
+   "x": 1410,
+   "y": 1364,
+   "w": 390,
+   "h": 844,
+   "title": "09 Deposit",
+   "is_interactive": true,
+   "page": "dark"
+  },
+  "DepositDone.dc.html": {
+   "x": 1880,
+   "y": 1364,
+   "w": 390,
+   "h": 844,
+   "title": "10 Deposit done",
+   "is_interactive": true,
+   "page": "dark"
+  },
+  "RequestWithdraw.dc.html": {
+   "x": 0,
+   "y": 2728,
+   "w": 390,
+   "h": 844,
+   "title": "11 Request withdrawal",
+   "is_interactive": true,
+   "page": "dark"
+  },
+  "Countdown.dc.html": {
+   "x": 470,
+   "y": 2728,
+   "w": 390,
+   "h": 844,
+   "title": "12 Countdown",
+   "is_interactive": true,
+   "page": "dark"
+  },
+  "StillWant.dc.html": {
+   "x": 940,
+   "y": 2728,
+   "w": 390,
+   "h": 844,
+   "title": "13 Still want it?",
+   "is_interactive": true,
+   "page": "dark"
+  },
+  "OnboardingLight.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "01 Welcome",
+   "is_interactive": true,
+   "page": "light"
+  },
+  "MainLight.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "02 Home",
+   "is_interactive": true,
+   "page": "light"
+  },
+  "HomeEmptyLight.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "03 Home · empty",
+   "is_interactive": true,
+   "page": "light"
+  },
+  "WalletLight.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "04 Wallet",
+   "is_interactive": true,
+   "page": "light"
+  },
+  "XRayLight.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "05 Wallet X-Ray",
+   "is_interactive": true,
+   "page": "light"
+  },
+  "CreateJarLight.dc.html": {
+   "x": 0,
+   "y": 1364,
+   "w": 390,
+   "h": 844,
+   "title": "06 New jar",
+   "is_interactive": true,
+   "page": "light"
+  },
+  "ReviewSignLight.dc.html": {
+   "x": 470,
+   "y": 1364,
+   "w": 390,
+   "h": 844,
+   "title": "07 Review and sign",
+   "is_interactive": true,
+   "page": "light"
+  },
+  "JarDetailLight.dc.html": {
+   "x": 940,
+   "y": 1364,
+   "w": 390,
+   "h": 844,
+   "title": "08 Jar detail",
+   "is_interactive": true,
+   "page": "light"
+  },
+  "DepositLight.dc.html": {
+   "x": 1410,
+   "y": 1364,
+   "w": 390,
+   "h": 844,
+   "title": "09 Deposit",
+   "is_interactive": true,
+   "page": "light"
+  },
+  "DepositDoneLight.dc.html": {
+   "x": 1880,
+   "y": 1364,
+   "w": 390,
+   "h": 844,
+   "title": "10 Deposit done",
+   "is_interactive": true,
+   "page": "light"
+  },
+  "RequestWithdrawLight.dc.html": {
+   "x": 0,
+   "y": 2728,
+   "w": 390,
+   "h": 844,
+   "title": "11 Request withdrawal",
+   "is_interactive": true,
+   "page": "light"
+  },
+  "CountdownLight.dc.html": {
+   "x": 470,
+   "y": 2728,
+   "w": 390,
+   "h": 844,
+   "title": "12 Countdown",
+   "is_interactive": true,
+   "page": "light"
+  },
+  "StillWantLight.dc.html": {
+   "x": 940,
+   "y": 2728,
+   "w": 390,
+   "h": 844,
+   "title": "13 Still want it?",
+   "is_interactive": true,
+   "page": "light"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Onboarding.dc.html",
+  "HomeEmpty.dc.html",
+  "Wallet.dc.html",
+  "XRay.dc.html",
+  "CreateJar.dc.html",
+  "ReviewSign.dc.html",
+  "JarDetail.dc.html",
+  "Deposit.dc.html",
+  "DepositDone.dc.html",
+  "RequestWithdraw.dc.html",
+  "Countdown.dc.html",
+  "StillWant.dc.html",
+  "OnboardingLight.dc.html",
+  "MainLight.dc.html",
+  "HomeEmptyLight.dc.html",
+  "WalletLight.dc.html",
+  "XRayLight.dc.html",
+  "CreateJarLight.dc.html",
+  "ReviewSignLight.dc.html",
+  "JarDetailLight.dc.html",
+  "DepositLight.dc.html",
+  "DepositDoneLight.dc.html",
+  "RequestWithdrawLight.dc.html",
+  "CountdownLight.dc.html",
+  "StillWantLight.dc.html"
+ ],
+ "notes": {
+  "row0": {
+   "x": 0,
+   "y": -300,
+   "text": "Start and home",
+   "kind": "title1",
+   "maxW": 2270,
+   "page": "dark"
+  },
+  "row1": {
+   "x": 0,
+   "y": 1064,
+   "text": "Create a jar and deposit",
+   "kind": "title1",
+   "maxW": 2270,
+   "page": "dark"
+  },
+  "row2": {
+   "x": 0,
+   "y": 2428,
+   "text": "Withdraw: request, wait, decide",
+   "kind": "title1",
+   "maxW": 2270,
+   "page": "dark"
+  },
+  "tokens": {
+   "x": 2390,
+   "y": 0,
+   "w": 360,
+   "size": "s",
+   "fill": "gray",
+   "text": "Tokens\nCanvas #0F0E0C · Card #181613 · Raised #211E1A · Line #2C2823\nInk #F3EEE4 · Ink 2 #C4BCAE · Muted #958C7E\nProgress (sage) #9DC7A4 · Waiting (clay) #E08A6C\nPrimary button: ink fill, #14120F text\nAsset dots only: USDC #7FA6DB · XAUt0 #C9A85E · PAXG #B39470\n\nType: Fraunces (big numbers, headlines) · Plus Jakarta Sans (UI) · JetBrains Mono (addresses, timer)\nRadius 14 (buttons, fields) · 18 (cards) · 24 (sheet)\n\nSignature: the lock dial. One tick per slice of the wait; ticks fade as time passes.\n\nTheme: the app ships both palettes and follows the phone's setting (useColorScheme). No in-app toggle needed for v1.",
+   "page": "dark"
+  },
+  "row0_light": {
+   "x": 0,
+   "y": -300,
+   "text": "Start and home",
+   "kind": "title1",
+   "maxW": 2270,
+   "page": "light"
+  },
+  "row1_light": {
+   "x": 0,
+   "y": 1064,
+   "text": "Create a jar and deposit",
+   "kind": "title1",
+   "maxW": 2270,
+   "page": "light"
+  },
+  "row2_light": {
+   "x": 0,
+   "y": 2428,
+   "text": "Withdraw: request, wait, decide",
+   "kind": "title1",
+   "maxW": 2270,
+   "page": "light"
+  },
+  "tokens_light": {
+   "x": 2390,
+   "y": 0,
+   "w": 360,
+   "size": "s",
+   "fill": "gray",
+   "text": "Tokens (light)\nCanvas #F4F0E8 · Card #FFFDF9 · Raised #ECE6DA · Line #E2DACC\nInk #1C1915 · Ink 2 #4A443B · Muted #6B6356\nProgress (sage) #3F7A55 · Waiting (clay) #B4502F\nPrimary button: ink fill, #FFFDF9 text\nAsset dots only: USDC #3F72B8 · XAUt0 #A88838 · PAXG #8E7350\n\nSame type, radius, spacing and lock dial as the dark page.\n\nTheme: the app ships both palettes and follows the phone's setting (useColorScheme). No in-app toggle needed for v1.",
+   "page": "light"
+  },
+  "theme_code": {
+   "x": 2390,
+   "y": 900,
+   "w": 520,
+   "size": "s",
+   "fill": "gray",
+   "text": "theme.ts (React Native, copy into the app)\n\n// Slow Money theme tokens (UI design v4, \"Quiet Vault, calmer, no gold\").\n// The app follows the phone's setting: light or dark via useColorScheme().\nimport { useColorScheme } from \"react-native\";\n\nexport const dark = {\n  bg: \"#0F0E0C\",\n  surface: \"#181613\",\n  surface2: \"#211E1A\",\n  line: \"#2C2823\",\n  line2: \"#3A352E\",\n  ink: \"#F3EEE4\",\n  ink2: \"#C4BCAE\",\n  muted: \"#958C7E\",\n  dim: \"#4A443B\",\n  onInk: \"#14120F\", // text on the primary (ink-filled) button\n  progress: \"#9DC7A4\", // sage\n  waiting: \"#E08A6C\", // clay\n  coingecko: \"#8DC63F\",\n  asset: { USDC: \"#7FA6DB\", XAUt0: \"#C9A85E\", PAXG: \"#B39470\" }, // dots only\n} as const;\n\nexport const light = {\n  bg: \"#F4F0E8\",\n  surface: \"#FFFDF9\",\n  surface2: \"#ECE6DA\",\n  line: \"#E2DACC\",\n  line2: \"#D3C9B8\",\n  ink: \"#1C1915\",\n  ink2: \"#4A443B\",\n  muted: \"#6B6356\",\n  dim: \"#CFC5B3\",\n  onInk: \"#FFFDF9\",\n  progress: \"#3F7A55\",\n  waiting: \"#B4502F\",\n  coingecko: \"#5E9A1F\",\n  asset: { USDC: \"#3F72B8\", XAUt0: \"#A88838\", PAXG: \"#8E7350\" },\n} as const;\n\nexport type Theme = { [K in keyof typeof dark]: K extends \"asset\" ? Record<keyof typeof dark.asset, string> : string };\n\nexport const fonts = {\n  display: \"Fraunces\", // big numbers, headlines\n  ui: \"PlusJakartaSans\", // everything else\n  mono: \"JetBrainsMono\", // addresses, timer\n} as const;\n\nexport const radius = { field: 14, card: 18, sheet: 24 } as const;\n\nexport function useTheme(): Theme {\n  return useColorScheme() === \"light\" ? light : dark;\n}\n",
+   "page": "dark"
+  },
+  "theme_code_light": {
+   "x": 2390,
+   "y": 900,
+   "w": 520,
+   "size": "s",
+   "fill": "gray",
+   "text": "theme.ts (React Native, copy into the app)\n\n// Slow Money theme tokens (UI design v4, \"Quiet Vault, calmer, no gold\").\n// The app follows the phone's setting: light or dark via useColorScheme().\nimport { useColorScheme } from \"react-native\";\n\nexport const dark = {\n  bg: \"#0F0E0C\",\n  surface: \"#181613\",\n  surface2: \"#211E1A\",\n  line: \"#2C2823\",\n  line2: \"#3A352E\",\n  ink: \"#F3EEE4\",\n  ink2: \"#C4BCAE\",\n  muted: \"#958C7E\",\n  dim: \"#4A443B\",\n  onInk: \"#14120F\", // text on the primary (ink-filled) button\n  progress: \"#9DC7A4\", // sage\n  waiting: \"#E08A6C\", // clay\n  coingecko: \"#8DC63F\",\n  asset: { USDC: \"#7FA6DB\", XAUt0: \"#C9A85E\", PAXG: \"#B39470\" }, // dots only\n} as const;\n\nexport const light = {\n  bg: \"#F4F0E8\",\n  surface: \"#FFFDF9\",\n  surface2: \"#ECE6DA\",\n  line: \"#E2DACC\",\n  line2: \"#D3C9B8\",\n  ink: \"#1C1915\",\n  ink2: \"#4A443B\",\n  muted: \"#6B6356\",\n  dim: \"#CFC5B3\",\n  onInk: \"#FFFDF9\",\n  progress: \"#3F7A55\",\n  waiting: \"#B4502F\",\n  coingecko: \"#5E9A1F\",\n  asset: { USDC: \"#3F72B8\", XAUt0: \"#A88838\", PAXG: \"#8E7350\" },\n} as const;\n\nexport type Theme = { [K in keyof typeof dark]: K extends \"asset\" ? Record<keyof typeof dark.asset, string> : string };\n\nexport const fonts = {\n  display: \"Fraunces\", // big numbers, headlines\n  ui: \"PlusJakartaSans\", // everything else\n  mono: \"JetBrainsMono\", // addresses, timer\n} as const;\n\nexport const radius = { field: 14, card: 18, sheet: 24 } as const;\n\nexport function useTheme(): Theme {\n  return useColorScheme() === \"light\" ? light : dark;\n}\n",
+   "page": "light"
+  }
+ },
+ "designSystems": []
+}
