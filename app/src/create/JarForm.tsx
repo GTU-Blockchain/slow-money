@@ -1,4 +1,3 @@
-import { useQuery } from '@tanstack/react-query'
 import React, { useState } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { AttributionFooter } from '@/src/components/ui/AttributionFooter'
@@ -6,14 +5,8 @@ import { Button } from '@/src/components/ui/Button'
 import { Icon } from '@/src/components/ui/Icon'
 import { SegmentedControl } from '@/src/components/ui/SegmentedControl'
 import { TextField } from '@/src/components/ui/TextField'
-import {
-  appRuntimeConfig,
-  ASSET_COINGECKO_IDS,
-  DEMO_DELAY_OPTIONS,
-  PRODUCTION_DELAY_OPTIONS,
-  type SupportedAssetSymbol,
-} from '@/src/config'
-import { proxyClient } from '@/src/services/proxyClient'
+import { appRuntimeConfig, DEMO_DELAY_OPTIONS, PRODUCTION_DELAY_OPTIONS, type SupportedAssetSymbol } from '@/src/config'
+import { useAssetPriceTry } from '@/src/services/useAssetPriceTry'
 import { fonts, radius, useTheme } from '@/src/theme'
 import { formatDuration, formatTokenEstimate, formatTry } from '@/src/utils/format'
 
@@ -43,16 +36,10 @@ function parseGoal(text: string): number | null {
 }
 
 function useGoalHint(goalTry: number | null, asset: SupportedAssetSymbol): string {
-  const id = ASSET_COINGECKO_IDS[asset]
-  const { data, isError } = useQuery({
-    queryKey: ['asset-price-try', id],
-    queryFn: () => proxyClient.getPrices([id], ['try']),
-    staleTime: 60_000,
-  })
+  const { isLoading, price } = useAssetPriceTry(asset)
   if (goalTry === null) return 'Optional. Only shown on this phone.'
-  const price = data?.prices[id]?.prices.try
   if (price) return `≈ ${formatTokenEstimate(goalTry / price)} ${asset} at today's price`
-  return isError || data ? "Today's price isn't available right now." : "Getting today's price…"
+  return isLoading ? "Getting today's price…" : "Today's price isn't available right now."
 }
 
 interface JarFormProps {

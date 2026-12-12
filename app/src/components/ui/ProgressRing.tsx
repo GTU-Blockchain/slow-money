@@ -34,7 +34,10 @@ export function ProgressRing({ pct, pending = false, size = 56, strokeWidth = 4 
         ) : null}
       </Svg>
       <View style={styles.center}>
-        <Text maxFontSizeMultiplier={1.2} style={[styles.label, { color: theme.ink }]}>
+        <Text
+          maxFontSizeMultiplier={1.2}
+          style={[styles.label, size >= 100 && styles.labelLarge, { color: theme.ink }]}
+        >
           {pct === null ? '–' : `${pct}%`}
         </Text>
       </View>
@@ -52,5 +55,8 @@ const styles = StyleSheet.create({
     fontFamily: fonts.uiSemiBold,
     fontSize: 13,
     fontVariant: ['tabular-nums'],
+  },
+  labelLarge: {
+    fontSize: 22,
   },
 })

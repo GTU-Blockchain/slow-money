@@ -79,11 +79,18 @@ export interface OnChainJar {
   vaultBalanceUi: string
 }
 
+export interface TokenBalance {
+  raw: bigint
+  decimals: number
+}
+
 export interface SlowMoneyClient {
   createJar: (params: CreateJarParams) => Promise<CreateJarResult>
   deposit: (params: DepositParams) => Promise<DepositResult>
   fetchJar: (jarAddress: Address) => Promise<OnChainJar | null>
   fetchOwnerJars: () => Promise<OnChainJar[]>
+  /** What the connected wallet holds of `mint`, zero when it has no token account yet. */
+  fetchOwnerTokenBalance: (mint: Address) => Promise<TokenBalance>
 }
 
 function decodeBase64AccountData(encoded: string): Uint8Array {
@@ -241,6 +248,16 @@ export function createSlowMoneyClient(config: SlowMoneyClientConfig): SlowMoneyC
       }
       const jarAccount = decodeJarAccount(decodeBase64AccountData(response.value.data[0]))
       return hydrateJar(jarAddress, jarAccount)
+    },
+
+    async fetchOwnerTokenBalance(mint) {
+      const walletOwner = requireOwner()
+      const { tokenProgram, decimals } = await fetchMintInfo(mint)
+      const tokenAccount = await findAssociatedTokenAddress(walletOwner, mint, tokenProgram)
+      const account = await rpc.getAccountInfo(tokenAccount, { encoding: 'base64' }).send()
+      if (!account.value) return { raw: 0n, decimals }
+      const balance = await rpc.getTokenAccountBalance(tokenAccount).send()
+      return { raw: BigInt(balance.value.amount), decimals }
     },
 
     async fetchOwnerJars() {

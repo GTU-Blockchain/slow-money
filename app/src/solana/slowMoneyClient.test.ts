@@ -358,4 +358,27 @@ describe('slowMoneyClient operations', () => {
     expect(jars[0].account.jarId).toBe(11n)
     expect(jars[0].account.delaySeconds).toBe(259_200n)
   })
+
+  it('reads the wallet token balance and treats a missing token account as zero', async () => {
+    const ata = await findAssociatedTokenAddress(OWNER, USDC_MINT, SPL_TOKEN_PROGRAM)
+    const mintAccount = { dataBase64: makeMintBase64(6), owner: SPL_TOKEN_PROGRAM }
+    const makeClient = (cfg: FakeRpcConfig) =>
+      createSlowMoneyClient({
+        rpc: createFakeRpc(cfg).rpc,
+        programId: PROGRAM_ID,
+        owner: OWNER,
+        sendTransactions: vi.fn(),
+        cluster: 'devnet',
+        simulateOnly: true,
+      })
+
+    const funded = makeClient({
+      accounts: { [USDC_MINT]: mintAccount, [ata]: { dataBase64: '', owner: SPL_TOKEN_PROGRAM } },
+      balances: { [ata]: { amount: '420000000', decimals: 6 } },
+    })
+    await expect(funded.fetchOwnerTokenBalance(USDC_MINT)).resolves.toEqual({ raw: 420_000_000n, decimals: 6 })
+
+    const empty = makeClient({ accounts: { [USDC_MINT]: mintAccount } })
+    await expect(empty.fetchOwnerTokenBalance(USDC_MINT)).resolves.toEqual({ raw: 0n, decimals: 6 })
+  })
 })

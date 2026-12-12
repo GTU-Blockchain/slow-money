@@ -1,4 +1,5 @@
 import { Fraunces_400Regular } from '@expo-google-fonts/fraunces/400Regular'
+import { JetBrainsMono_400Regular } from '@expo-google-fonts/jetbrains-mono/400Regular'
 import { PlusJakartaSans_400Regular } from '@expo-google-fonts/plus-jakarta-sans/400Regular'
 import { PlusJakartaSans_600SemiBold } from '@expo-google-fonts/plus-jakarta-sans/600SemiBold'
 import { useFonts } from 'expo-font'
@@ -18,6 +19,7 @@ export default function RootLayout() {
   const theme = useTheme()
   const [fontsLoaded, fontError] = useFonts({
     Fraunces_400Regular,
+    JetBrainsMono_400Regular,
     PlusJakartaSans_400Regular,
     PlusJakartaSans_600SemiBold,
   })
@@ -42,7 +44,7 @@ export default function RootLayout() {
       >
         <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen name="jars/create" options={{ headerShown: false }} />
-        <Stack.Screen name="jars/[id]/index" options={{ title: 'Jar Detail' }} />
+        <Stack.Screen name="jars/[id]/index" options={{ headerShown: false }} />
         <Stack.Screen name="jars/[id]/withdraw" options={{ title: 'Withdraw Countdown' }} />
         <Stack.Screen name="wallet" options={{ title: 'Wallet & Network' }} />
       </Stack>
