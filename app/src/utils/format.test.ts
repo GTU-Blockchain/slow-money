@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { formatTimeLeft, formatTry, formatWait, getProgressPct } from '@/src/home/format'
+import {
+  formatDuration,
+  formatTimeLeft,
+  formatTokenEstimate,
+  formatTry,
+  formatWait,
+  getProgressPct,
+} from '@/src/utils/format'
 
 describe('formatTry', () => {
   it('groups thousands the Turkish way and drops kuruş', () => {
@@ -40,5 +47,17 @@ describe('formatTimeLeft', () => {
     expect(formatTimeLeft(3 * 3_600 + 5 * 60)).toBe('3h 5m')
     expect(formatTimeLeft(4 * 60 + 30)).toBe('4m')
     expect(formatTimeLeft(59)).toBe('under 1m')
+  })
+})
+
+describe('formatDuration', () => {
+  it('spells out the wait', () => {
+    expect([60, 180, 86_400, 259_200].map(formatDuration)).toEqual(['1 minute', '3 minutes', '24 hours', '3 days'])
+  })
+})
+
+describe('formatTokenEstimate', () => {
+  it('keeps more decimals for smaller amounts', () => {
+    expect([1425.4, 12.5, 0.63779, 100].map(formatTokenEstimate)).toEqual(['1.425', '12,5', '0,6378', '100'])
   })
 })

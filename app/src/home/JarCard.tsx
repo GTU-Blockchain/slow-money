@@ -5,7 +5,7 @@ import { Icon } from '@/src/components/ui/Icon'
 import { ProgressRing } from '@/src/components/ui/ProgressRing'
 import type { HomeJar } from '@/src/home/useHomeJars'
 import { fonts, radius, useTheme } from '@/src/theme'
-import { formatTimeLeft, formatTry, formatWait, getProgressPct } from '@/src/home/format'
+import { formatTimeLeft, formatTry, formatWait, getProgressPct } from '@/src/utils/format'
 
 interface JarCardProps {
   jar: HomeJar

@@ -32,3 +32,22 @@ export function formatTimeLeft(seconds: number): string {
   if (hours > 0) return minutes > 0 ? `${hours}h ${minutes}m` : `${hours}h`
   return `${minutes}m`
 }
+
+/** The jar's wait as a plain duration, e.g. `24 hours`, `3 days`, `1 minute`. */
+export function formatDuration(seconds: number): string {
+  const [count, unit] =
+    seconds < HOUR
+      ? [Math.round(seconds / MINUTE), 'minute']
+      : seconds <= DAY
+        ? [Math.round(seconds / HOUR), 'hour']
+        : [Math.round(seconds / DAY), 'day']
+  return `${count} ${unit}${count === 1 ? '' : 's'}`
+}
+
+/** Approximate token amount with Turkish separators, e.g. `1.425`, `12,5`, `0,6378`. */
+export function formatTokenEstimate(value: number): string {
+  const decimals = value >= 100 ? 0 : value >= 1 ? 2 : 4
+  const [whole, fraction = ''] = value.toFixed(decimals).split('.')
+  const trimmed = fraction.replace(/0+$/, '')
+  return whole.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (trimmed ? `,${trimmed}` : '')
+}

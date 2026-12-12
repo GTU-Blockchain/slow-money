@@ -10,7 +10,7 @@ import { HomeEmptyCard } from '@/src/home/HomeEmptyCard'
 import { JarCard } from '@/src/home/JarCard'
 import { type HomeJar, type HomeJarsState, useHomeJars } from '@/src/home/useHomeJars'
 import { fonts, radius, useTheme } from '@/src/theme'
-import { formatTry } from '@/src/home/format'
+import { formatTry } from '@/src/utils/format'
 
 const CLOCK_INTERVAL_MS = 5_000
 
