@@ -150,7 +150,7 @@ Every dark file has a matching `*Light.dc.html` sibling with identical structure
 
 ## 9. Open Questions
 
-1. **UI language / i18n:** All v4 screens use English copy while the target audience is Turkish (and numbers already use `₺` with Turkish grouping, e.g., `₺78.420`, `42,10`). Decide whether v1 ships in English, Turkish, or with an i18n layer before hardcoding strings.
-2. **Runtime states not mocked in v4:** Loading placeholders, MWA signing-in-progress state (between button press and `DepositDone`/jar creation), stale/cached CoinGecko price notices, and `SlowMoneyError` (6000–6007) error banners do not have dedicated v4 boards — align on lightweight v4-styled patterns (`surface2` notices, disabled spinner buttons).
+1. ~~**UI language / i18n:**~~ **Decided (2026-12-12): v1 ships in English**, as in the v4 screens. Amounts stay in ₺ with Turkish number formatting (e.g. `₺78.420`). No i18n layer for v1.
+2. **Runtime states not mocked in v4** (team builds these in v4 style during implementation): Loading placeholders, MWA signing-in-progress state (between button press and `DepositDone`/jar creation), stale/cached CoinGecko price notices, and `SlowMoneyError` (6000–6007) error banners do not have dedicated v4 boards — align on lightweight v4-styled patterns (`surface2` notices, disabled spinner buttons).
 3. **Onboarding route structure:** Confirm whether `Onboarding` renders as a disconnected gate in `app/app/index.tsx` or as a separate `app/app/onboarding.tsx` route.
 4. **Wallet X-Ray v1 scope:** Confirm whether `app/app/xray.tsx` ships in v1 and whether tapping `"Start a jar with ₺…"` pre-fills the goal field on `app/app/jars/create.tsx` (with clear devnet disclosure).
