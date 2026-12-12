@@ -1,0 +1,44 @@
+import React from 'react'
+import Svg, { Circle, Path, Rect } from 'react-native-svg'
+
+export type IconName = 'clock' | 'lock' | 'plus' | 'wallet'
+
+const SHAPES: Record<IconName, React.ReactNode> = {
+  clock: (
+    <>
+      <Circle cx={12} cy={12} r={9} />
+      <Path d="M12 7v5l3 2" />
+    </>
+  ),
+  lock: (
+    <>
+      <Rect height={10} rx={2} width={14} x={5} y={11} />
+      <Path d="M8 11V7a4 4 0 0 1 8 0v4" />
+    </>
+  ),
+  plus: <Path d="M12 5v14M5 12h14" />,
+  wallet: (
+    <>
+      <Rect height={13} rx={2} width={18} x={3} y={6} />
+      <Path d="M16 12.5h2M3 9h15V6" />
+    </>
+  ),
+}
+
+/** Line icons from the v4 screens (24px grid, 1.6 stroke). Decorative: label the pressable around them. */
+export function Icon({ color, name, size }: { color: string; name: IconName; size: number }) {
+  return (
+    <Svg
+      fill="none"
+      height={size}
+      stroke={color}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={1.6}
+      viewBox="0 0 24 24"
+      width={size}
+    >
+      {SHAPES[name]}
+    </Svg>
+  )
+}
