@@ -7,6 +7,7 @@ import type {
   CgMarketChartResponse,
   CgOhlcResponse,
   CgPricesResponse,
+  CgUsageResponse,
   HealthResponse,
 } from '../src/contract.js'
 import { createApp } from '../src/create-app.js'
@@ -134,5 +135,159 @@ describe('Slow Money proxy', () => {
     expect(cache.get('k')).toBe('v')
     nowMs += 10_000
     expect(cache.get('k')).toBeUndefined()
+  })
+
+  it('returns mapped CoinGecko usage on pro plan, caches for 60s, and strips extra fields', async () => {
+    let nowMs = 1_700_000_000_000
+    const apiKey = 'test-key-placeholder-pro'
+    const fetchFn = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+      expect(String(url)).toBe('https://pro-api.coingecko.com/api/v3/key')
+      expect(init?.headers).toEqual({
+        Accept: 'application/json',
+        'x-cg-pro-api-key': apiKey,
+      })
+      return new Response(
+        JSON.stringify({
+          plan: 'Analyst',
+          rate_limit_request_per_minute: 500,
+          monthly_call_credit: 500_000,
+          current_total_monthly_calls: 12_345,
+          current_remaining_monthly_calls: 487_655,
+          api_key: apiKey,
+          api_key_name: 'slowmoney-prod',
+          api_key_owner: 'internal-secret',
+        }),
+        { status: 200 },
+      )
+    }) as unknown as FetchLike
+
+    const config = loadConfig({
+      COINGECKO_KEY_TYPE: 'pro',
+      COINGECKO_API_KEY: apiKey,
+    })
+    const app = createApp(config, { fetchFn, now: () => nowMs })
+
+    const first = await app.request('/cg/usage')
+    expect(first.status).toBe(200)
+    expect(first.headers.get('X-Cache')).toBe('MISS')
+    expect(first.headers.get('Cache-Control')).toBe('public, max-age=60')
+    const firstText = await first.text()
+    expect(firstText).not.toContain(apiKey)
+    expect(firstText).not.toContain('api_key')
+    expect(firstText).not.toContain('slowmoney-prod')
+    expect(firstText).not.toContain('internal-secret')
+
+    const firstBody = JSON.parse(firstText) as CgUsageResponse
+    expect(firstBody).toEqual({
+      keyType: 'pro',
+      plan: 'Analyst',
+      rateLimitPerMinute: 500,
+      monthlyCredit: 500_000,
+      usedThisMonth: 12_345,
+      remainingThisMonth: 487_655,
+      fetchedAt: new Date(1_700_000_000_000).toISOString(),
+      cached: false,
+    })
+
+    // Second call within 60s should hit the cache
+    nowMs += 30_000
+    const second = await app.request('/cg/usage')
+    expect(second.status).toBe(200)
+    expect(second.headers.get('X-Cache')).toBe('HIT')
+    expect(second.headers.get('Cache-Control')).toBe('public, max-age=60')
+    const secondBody = (await second.json()) as CgUsageResponse
+    expect(secondBody).toEqual({
+      ...firstBody,
+      cached: true,
+    })
+    expect(fetchFn).toHaveBeenCalledTimes(1)
+
+    // Advance past 60s TTL
+    nowMs += 31_000
+    const third = await app.request('/cg/usage')
+    expect(third.status).toBe(200)
+    expect(third.headers.get('X-Cache')).toBe('MISS')
+    const thirdBody = (await third.json()) as CgUsageResponse
+    expect(thirdBody.cached).toBe(false)
+    expect(thirdBody.fetchedAt).toBe(new Date(nowMs).toISOString())
+    expect(fetchFn).toHaveBeenCalledTimes(2)
+  })
+
+  it('returns 200 with null fields and a note on demo key when upstream /key fails', async () => {
+    let nowMs = 1_700_000_000_000
+    const apiKey = 'test-key-placeholder-demo'
+    const fetchFn = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+      expect(String(url)).toBe('https://api.coingecko.com/api/v3/key')
+      expect(init?.headers).toEqual({
+        Accept: 'application/json',
+        'x-cg-demo-api-key': apiKey,
+      })
+      return new Response(JSON.stringify({ error: `Unauthorized for key ${apiKey}` }), { status: 403 })
+    }) as unknown as FetchLike
+
+    const config = loadConfig({
+      COINGECKO_KEY_TYPE: 'demo',
+      COINGECKO_API_KEY: apiKey,
+    })
+    const app = createApp(config, { fetchFn, now: () => nowMs })
+
+    const first = await app.request('/cg/usage')
+    expect(first.status).toBe(200)
+    expect(first.headers.get('X-Cache')).toBe('MISS')
+    expect(first.headers.get('Cache-Control')).toBe('public, max-age=60')
+    const firstText = await first.text()
+    expect(firstText).not.toContain(apiKey)
+
+    const firstBody = JSON.parse(firstText) as CgUsageResponse
+    expect(firstBody).toEqual({
+      keyType: 'demo',
+      plan: null,
+      rateLimitPerMinute: null,
+      monthlyCredit: null,
+      usedThisMonth: null,
+      remainingThisMonth: null,
+      fetchedAt: new Date(1_700_000_000_000).toISOString(),
+      cached: false,
+      note: expect.stringMatching(/paid plan.*developer dashboard/i),
+    })
+    expect(fetchFn).toHaveBeenCalledTimes(1)
+
+    // Subsequent call within 60s returns cached demo fallback
+    nowMs += 15_000
+    const second = await app.request('/cg/usage')
+    expect(second.status).toBe(200)
+    expect(second.headers.get('X-Cache')).toBe('HIT')
+    const secondBody = (await second.json()) as CgUsageResponse
+    expect(secondBody).toEqual({ ...firstBody, cached: true })
+    expect(fetchFn).toHaveBeenCalledTimes(1)
+  })
+
+  it('returns 503 UPSTREAM_NOT_CONFIGURED on GET /cg/usage when COINGECKO_API_KEY is missing', async () => {
+    const fetchFn = vi.fn() as unknown as FetchLike
+    const config = loadConfig({})
+    const app = createApp(config, { fetchFn })
+
+    const res = await app.request('/cg/usage')
+    expect(res.status).toBe(503)
+    const body = (await res.json()) as ApiErrorResponse
+    expect(body.error.code).toBe('UPSTREAM_NOT_CONFIGURED')
+    expect(fetchFn).not.toHaveBeenCalled()
+  })
+
+  it('propagates upstream error on pro key for GET /cg/usage without exposing the API key', async () => {
+    const apiKey = 'test-key-placeholder-fail'
+    const fetchFn = mockJsonFetch({ error: `Invalid key ${apiKey}` }, 401)
+    const config = loadConfig({
+      COINGECKO_KEY_TYPE: 'pro',
+      COINGECKO_API_KEY: apiKey,
+    })
+    const app = createApp(config, { fetchFn })
+
+    const res = await app.request('/cg/usage')
+    expect(res.status).toBe(502)
+    const rawText = await res.text()
+    expect(rawText).not.toContain(apiKey)
+    const body = JSON.parse(rawText) as ApiErrorResponse
+    expect(body.error.code).toBe('UPSTREAM_ERROR')
   })
 })
