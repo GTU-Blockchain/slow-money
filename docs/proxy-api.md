@@ -6,11 +6,12 @@ Every request/response type below MUST stay in sync with [`proxy/src/contract.ts
 ## General Rules
 
 - **Local base URL:** `http://localhost:8787` (Android emulator: `http://10.0.2.2:8787`).
-- **Key isolation:** The mobile app sends no API keys. The proxy reads `COINGECKO_API_KEY`, `JUPITER_API_KEY`, and `SOLANA_RPC_URL` strictly from server environment variables (`proxy/.env` locally or Vercel env vars in production) and never forwards client `Authorization` / `Cookie` headers upstream.
+- **Key isolation:** The mobile app sends no API keys. The proxy reads `COINGECKO_API_KEY`, `JUPITER_API_KEY`, `SOLANA_RPC_URL`, and `SOLANA_RPC_URL_MAINNET` strictly from server environment variables (`proxy/.env` locally or Vercel env vars in production) and never forwards client `Authorization` / `Cookie` headers upstream. Upstream RPC URLs (which may embed API keys) are never echoed in errors or responses.
+- **Privacy:** Wallet addresses passed to `/cg/wallet`, `/cg/wallet-pnl`, or `/jup/build` are never logged by the proxy and never echoed in validation errors.
 - **Missing keys:** The server still starts when an upstream key is unset; only routes depending on that service return `503 UPSTREAM_NOT_CONFIGURED`.
 - **Timeouts:** Upstream requests time out after `UPSTREAM_TIMEOUT_MS` (default `8000` ms) and return `504 UPSTREAM_TIMEOUT`.
-- **Rate limiting:** `/cg/*` is rate-limited per IP (`RATE_LIMIT_PER_MIN`, default `60`). Responses include `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `X-RateLimit-Reset`; excess calls return `429 RATE_LIMITED` with `Retry-After`. `/health` is exempt.
-- **Caching:** CoinGecko endpoints use an in-memory TTL cache configured via env (`CACHE_TTL_PRICES`, `CACHE_TTL_FIAT`, `CACHE_TTL_MARKET_CHART`, `CACHE_TTL_OHLC`, plus a fixed `60` s TTL for `/cg/usage`) and set `X-Cache: HIT | MISS`. Future `/jup/build` and `/rpc` routes are never cached (`Cache-Control: no-store`).
+- **Rate limiting:** `/cg/*`, `/rpc`, and `/jup/*` are rate-limited per IP (`RATE_LIMIT_PER_MIN`, default `60`). Responses include `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `X-RateLimit-Reset`; excess calls return `429 RATE_LIMITED` with `Retry-After`. `/health` is exempt.
+- **Caching:** CoinGecko endpoints use an in-memory TTL cache configured via env (`CACHE_TTL_PRICES`, `CACHE_TTL_FIAT`, `CACHE_TTL_MARKET_CHART`, `CACHE_TTL_OHLC`, plus fixed TTLs of `60` s for `/cg/usage` and `/cg/wallet`, and `300` s for `/cg/wallet-pnl`) and set `X-Cache: HIT | MISS`. `/jup/build` and `/rpc` are never cached (`Cache-Control: no-store`).
 
 ---
 
@@ -29,9 +30,10 @@ All `4xx` / `5xx` errors return `ApiErrorResponse`:
 
 | HTTP | `error.code` | Meaning |
 |---|---|---|
-| `400` | `BAD_REQUEST` | Missing or invalid query parameter |
+| `400` | `BAD_REQUEST` | Missing or invalid query parameter or request body |
 | `400` | `UPSTREAM_BAD_REQUEST` | Upstream rejected the request with HTTP 400 |
 | `404` | `NOT_FOUND` | Unknown route |
+| `413` | `PAYLOAD_TOO_LARGE` | Request body exceeded size limit (64 KB on `/rpc`) |
 | `429` | `RATE_LIMITED` | Client exceeded proxy IP rate limit |
 | `429` | `UPSTREAM_RATE_LIMITED` | Upstream returned HTTP 429 |
 | `500` | `INTERNAL_ERROR` | Unexpected proxy error |
@@ -56,7 +58,8 @@ Returns server liveness and boolean readiness flags for upstream services. Never
   "services": {
     "coingecko": true,
     "jupiter": false,
-    "rpc": false
+    "rpc": false,
+    "rpcMainnet": false
   }
 }
 ```
@@ -227,9 +230,188 @@ Reports the configured CoinGecko API key's plan, rate limit, and monthly call cr
 
 ---
 
-## Planned Endpoints (Follow-Up PRs)
+### 7. `GET /cg/wallet`
 
-Per `docs/TECHNICAL.md` and `docs/TODO.md`, the following uncached (`Cache-Control: no-store`) routes will be added next:
+Mainnet Solana token balances for the Wallet X-Ray screen. Maps only explicit fields from CoinGecko Onchain Wallets (`Analyst+` plan required); never passes raw upstream objects through and never logs wallet addresses.
 
-- `GET /jup/build` — Jupiter Swap V2 `/build` (ExactIn only, mainnet atomic swap + deposit).
-- `POST /rpc` — Allowlisted Solana JSON-RPC forwarding.
+- **Upstream:** `GET /onchain/wallets/{address}/balances?networks=solana` (plus optional `page`, `per_page`)
+- **Cache TTL:** `60` s (keyed by address + pagination; sets `X-Cache: HIT | MISS` and `Cache-Control: private, max-age=60`)
+- **Missing key:** Returns `503 UPSTREAM_NOT_CONFIGURED` when `COINGECKO_API_KEY` is unset.
+
+**Query (`CgWalletQuery`):**
+
+| Param | Required | Description |
+|---|---|---|
+| `address` | Yes | Solana wallet address (base58, 32–44 chars) |
+| `page` | No | Page number (`1..1000`). Default: `1` |
+| `per_page` | No | Results per page (`1..100`). Default: `50` |
+
+**Response (`200 OK`, `CgWalletResponse`):**
+
+```json
+{
+  "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  "network": "solana",
+  "totalValueUsd": 1425.5,
+  "totalHoldings": 2,
+  "lastUpdatedAt": "2026-09-09T04:53:53Z",
+  "page": 1,
+  "perPage": 50,
+  "holdings": [
+    {
+      "tokenAddress": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "symbol": "USDC",
+      "name": "USD Coin",
+      "tokenType": "spl",
+      "decimals": 6,
+      "coingeckoCoinId": "usd-coin",
+      "amount": 1250,
+      "priceUsd": 1,
+      "valueUsd": 1250,
+      "change24hPct": 0.01,
+      "totalReserveUsd": 76309888.57
+    }
+  ],
+  "cached": false
+}
+```
+
+- When CoinGecko returns `balance: null`, `amount` falls back to `balance_raw / 10^decimals`.
+- `priceUsd`, `valueUsd`, `change24hPct`, `totalReserveUsd`, and `coingeckoCoinId` may be `null` for unpriced or unrecognized tokens.
+
+---
+
+### 8. `GET /cg/wallet-pnl`
+
+Mainnet Solana realized/unrealized PnL and per-token trading stats for the Wallet X-Ray screen (`Analyst+` plan required). Maps only explicit fields and never logs wallet addresses.
+
+- **Upstream:** `GET /onchain/wallets/{address}/pnl?networks=solana` (plus optional `sort`, `page`, `per_page`)
+- **Cache TTL:** `300` s (keyed by address + sort + pagination; sets `X-Cache: HIT | MISS` and `Cache-Control: private, max-age=300`)
+- **Missing key:** Returns `503 UPSTREAM_NOT_CONFIGURED` when `COINGECKO_API_KEY` is unset.
+
+**Query (`CgWalletPnlQuery`):**
+
+| Param | Required | Description |
+|---|---|---|
+| `address` | Yes | Solana wallet address (base58, 32–44 chars) |
+| `sort` | No | One of `realized_pnl_usd_desc`, `unrealized_pnl_usd_desc`, `total_buy_usd_desc`, `total_sell_usd_desc` |
+| `page` | No | Page number (`1..1000`). Default: `1` |
+| `per_page` | No | Results per page (`1..300`). Default: `100` |
+
+**Response (`200 OK`, `CgWalletPnlResponse`):**
+
+```json
+{
+  "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  "network": "solana",
+  "totalRealizedPnlUsd": -412.75,
+  "totalUnrealizedPnlUsd": 85.2,
+  "totalTokens": 1,
+  "page": 1,
+  "perPage": 100,
+  "tokens": [
+    {
+      "tokenAddress": "So11111111111111111111111111111111111111112",
+      "symbol": "SOL",
+      "name": "Wrapped SOL",
+      "decimals": 9,
+      "realizedPnlUsd": -412.75,
+      "unrealizedPnlUsd": 85.2,
+      "averageBuyPriceUsd": 180.5,
+      "averageSellPriceUsd": 162.1,
+      "buyCount": 4,
+      "sellCount": 3,
+      "totalBuyUsd": 1805,
+      "totalSellUsd": 1392.25
+    }
+  ],
+  "cached": false
+}
+```
+
+---
+
+### 9. `POST /rpc`
+
+Allowlisted Solana JSON-RPC 2.0 forwarder (single requests only, no batch arrays).
+
+- **Upstream:** `POST SOLANA_RPC_URL` (`cluster=devnet`, default) or `POST SOLANA_RPC_URL_MAINNET` (`cluster=mainnet`)
+- **Cache:** None (`Cache-Control: no-store`)
+- **Body limit:** `64` KB (`65536` bytes); larger payloads return `413 PAYLOAD_TOO_LARGE`.
+- **Missing URL:** Returns `503 UPSTREAM_NOT_CONFIGURED` when the requested cluster's RPC env var is unset.
+- **Security:** Upstream RPC URLs (which may include an API key) are never echoed in errors or responses.
+
+**Query (`RpcQuery`):**
+
+| Param | Required | Description |
+|---|---|---|
+| `cluster` | No | Target Solana cluster: `devnet` or `mainnet`. Default: `devnet` |
+
+**Request Body (`RpcRequestBody`):**
+
+Must be a single JSON-RPC 2.0 object (`jsonrpc: "2.0"`, `id` string/number/null, optional `params` array or object, and an allowlisted `method`).
+
+Allowlisted `method` values (any other method returns `400 BAD_REQUEST`):
+
+- `getAccountInfo`
+- `getMultipleAccounts`
+- `getBalance`
+- `getTokenAccountBalance`
+- `getTokenAccountsByOwner`
+- `getProgramAccounts`
+- `getLatestBlockhash`
+- `getSignatureStatuses`
+- `getMinimumBalanceForRentExemption`
+- `getFeeForMessage`
+- `simulateTransaction`
+- `sendTransaction`
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "getBalance",
+  "params": ["11111111111111111111111111111111"]
+}
+```
+
+**Response (`200 OK`, `JsonRpcResponse`):**
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "context": { "slot": 123456 },
+    "value": 50000000
+  }
+}
+```
+
+---
+
+### 10. `GET /jup/build`
+
+Uncached passthrough to Jupiter Swap V2 `/build` for atomic swap + deposit (`ExactIn` only).
+
+- **Upstream:** `GET {JUPITER_API_BASE}/swap/v2/build` with `x-api-key: JUPITER_API_KEY` header (`JUPITER_API_BASE` defaults to `https://api.jup.ag`)
+- **Cache:** None (`Cache-Control: no-store`)
+- **Missing key:** Returns `503 UPSTREAM_NOT_CONFIGURED` when `JUPITER_API_KEY` is unset.
+- **Query allowlist:** Any query parameter outside the table below (or duplicate query parameters) returns `400 BAD_REQUEST`.
+
+**Query (`JupBuildQuery`):**
+
+| Param | Required | Description |
+|---|---|---|
+| `inputMint` | Yes | Base58 input token mint address (32–44 chars) |
+| `outputMint` | Yes | Base58 output token mint address (32–44 chars) |
+| `amount` | Yes | Positive integer input amount in smallest token unit |
+| `taker` | Yes | Base58 wallet address signing the swap (32–44 chars) |
+| `slippageBps` | No | Slippage tolerance in basis points (integer `1..1000`) |
+| `maxAccounts` | No | Max accounts in route (integer `1..64`) |
+| `maxBytes` | No | Max serialized transaction size for the route (integer `1..1232`) |
+| `swapMode` | No | Must be `ExactIn` if present; not forwarded (Jupiter `/build` is ExactIn-only) |
+
+**Response (`200 OK`, `JupBuildResponse`):**
+
+Returns the Jupiter Swap V2 `/build` JSON payload (including `inAmount`, `outAmount`, `otherAmountThreshold`, `computeBudgetInstructions`, `setupInstructions`, `swapInstruction`, `cleanupInstruction`, `otherInstructions`, `tipInstruction`, and `addressesByLookupTableAddress`).

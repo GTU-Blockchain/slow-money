@@ -13,6 +13,7 @@ export function createHealthRoutes(config: ProxyConfig, startedAtMs: number, now
         coingecko: Boolean(config.coingeckoApiKey),
         jupiter: Boolean(config.jupiterApiKey),
         rpc: Boolean(config.solanaRpcUrl),
+        rpcMainnet: Boolean(config.solanaRpcUrlMainnet),
       },
     }
     c.header('Cache-Control', 'no-store')

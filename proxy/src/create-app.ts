@@ -6,6 +6,8 @@ import { jsonError, ProxyError } from './errors.js'
 import { type ClientIpResolver, createRateLimitMiddleware, defaultClientIpResolver, RateLimiter } from './rate-limit.js'
 import { createCoinGeckoRoutes } from './routes/coingecko.js'
 import { createHealthRoutes } from './routes/health.js'
+import { createJupiterRoutes } from './routes/jupiter.js'
+import { createRpcRoutes } from './routes/rpc.js'
 import type { FetchLike } from './upstream.js'
 
 export interface AppDependencies {
@@ -42,11 +44,13 @@ export function createApp(config: ProxyConfig, deps: AppDependencies = {}): Hono
 
   const rateLimitMiddleware = createRateLimitMiddleware(rateLimiter, getClientIp)
   app.use('/cg/*', rateLimitMiddleware)
+  app.use('/rpc', rateLimitMiddleware)
+  app.use('/jup/*', rateLimitMiddleware)
 
   app.route('/', createHealthRoutes(config, startedAtMs, now))
   app.route('/', createCoinGeckoRoutes({ config, cache, fetchFn, now }))
-
-  // TODO(docs/TODO.md): Add uncached /jup/build and allowlisted /rpc routes in follow-up PRs.
+  app.route('/', createRpcRoutes({ config, fetchFn }))
+  app.route('/', createJupiterRoutes({ config, fetchFn }))
 
   app.notFound((c) => jsonError(c, 404, 'NOT_FOUND', 'Route not found'))
 

@@ -6,6 +6,7 @@
 export type ApiErrorCode =
   | 'BAD_REQUEST'
   | 'NOT_FOUND'
+  | 'PAYLOAD_TOO_LARGE'
   | 'RATE_LIMITED'
   | 'UPSTREAM_NOT_CONFIGURED'
   | 'UPSTREAM_BAD_REQUEST'
@@ -32,6 +33,7 @@ export interface HealthResponse {
     coingecko: boolean
     jupiter: boolean
     rpc: boolean
+    rpcMainnet: boolean
   }
 }
 
@@ -146,4 +148,211 @@ export interface CgUsageResponse {
   fetchedAt: string
   cached: boolean
   note?: string
+}
+
+/* -------------------------------------------------------------------------- */
+/* GET /cg/wallet?address=<solana-address>                                    */
+/* Upstream: GET /onchain/wallets/{address}/balances?networks=solana          */
+/* -------------------------------------------------------------------------- */
+
+export interface CgWalletQuery {
+  /** Solana wallet address (base58, 32-44 chars). */
+  address: string
+  /** Page number (>= 1). Defaults to 1. */
+  page?: number
+  /** Results per page (1..100). Defaults to 50. */
+  per_page?: number
+}
+
+export interface CgWalletHolding {
+  /** Token mint address on Solana (or CoinGecko native placeholder address). */
+  tokenAddress: string
+  symbol: string
+  name: string
+  /** Token type reported by CoinGecko (e.g. "native", "spl"). */
+  tokenType: string
+  decimals: number | null
+  /** CoinGecko coin ID when matched (useful for stable / gold / major classification). */
+  coingeckoCoinId: string | null
+  /** Human-readable token amount (falls back to balance_raw / 10^decimals when balance is null). */
+  amount: number | null
+  priceUsd: number | null
+  valueUsd: number | null
+  change24hPct: number | null
+  /** Total liquidity reserve in USD across pools (helps classify liquid vs speculative holdings). */
+  totalReserveUsd: number | null
+}
+
+export interface CgWalletResponse {
+  address: string
+  network: 'solana'
+  totalValueUsd: number
+  totalHoldings: number
+  lastUpdatedAt: string | null
+  page: number
+  perPage: number
+  holdings: CgWalletHolding[]
+  cached: boolean
+}
+
+/* -------------------------------------------------------------------------- */
+/* GET /cg/wallet-pnl?address=<solana-address>                                */
+/* Upstream: GET /onchain/wallets/{address}/pnl?networks=solana               */
+/* -------------------------------------------------------------------------- */
+
+export const ALLOWED_WALLET_PNL_SORTS = [
+  'realized_pnl_usd_desc',
+  'unrealized_pnl_usd_desc',
+  'total_buy_usd_desc',
+  'total_sell_usd_desc',
+] as const
+export type WalletPnlSort = (typeof ALLOWED_WALLET_PNL_SORTS)[number]
+
+export interface CgWalletPnlQuery {
+  /** Solana wallet address (base58, 32-44 chars). */
+  address: string
+  /** Optional sort order for token stats. */
+  sort?: WalletPnlSort
+  /** Page number (>= 1). Defaults to 1. */
+  page?: number
+  /** Results per page (1..300). Defaults to 100. */
+  per_page?: number
+}
+
+export interface CgWalletPnlTokenStat {
+  tokenAddress: string
+  symbol: string
+  name: string
+  decimals: number | null
+  realizedPnlUsd: number | null
+  unrealizedPnlUsd: number | null
+  averageBuyPriceUsd: number | null
+  averageSellPriceUsd: number | null
+  buyCount: number
+  sellCount: number
+  totalBuyUsd: number | null
+  totalSellUsd: number | null
+}
+
+export interface CgWalletPnlResponse {
+  address: string
+  network: 'solana'
+  totalRealizedPnlUsd: number
+  totalUnrealizedPnlUsd: number
+  totalTokens: number
+  page: number
+  perPage: number
+  tokens: CgWalletPnlTokenStat[]
+  cached: boolean
+}
+
+/* -------------------------------------------------------------------------- */
+/* POST /rpc?cluster=devnet|mainnet                                           */
+/* Upstream: POST SOLANA_RPC_URL (devnet) or SOLANA_RPC_URL_MAINNET (mainnet) */
+/* -------------------------------------------------------------------------- */
+
+export const ALLOWED_RPC_CLUSTERS = ['devnet', 'mainnet'] as const
+export type RpcCluster = (typeof ALLOWED_RPC_CLUSTERS)[number]
+
+export const ALLOWED_RPC_METHODS = [
+  'getAccountInfo',
+  'getMultipleAccounts',
+  'getBalance',
+  'getTokenAccountBalance',
+  'getTokenAccountsByOwner',
+  'getProgramAccounts',
+  'getLatestBlockhash',
+  'getSignatureStatuses',
+  'getMinimumBalanceForRentExemption',
+  'getFeeForMessage',
+  'simulateTransaction',
+  'sendTransaction',
+] as const
+export type AllowedRpcMethod = (typeof ALLOWED_RPC_METHODS)[number]
+
+export type JsonRpcId = string | number | null
+
+export interface RpcQuery {
+  /** Target Solana cluster. Defaults to "devnet". */
+  cluster?: RpcCluster
+}
+
+export interface RpcRequestBody {
+  jsonrpc: '2.0'
+  id: JsonRpcId
+  method: AllowedRpcMethod
+  params?: unknown[] | Record<string, unknown>
+}
+
+export interface JsonRpcErrorObject {
+  code: number
+  message: string
+  data?: unknown
+}
+
+export interface JsonRpcResponse {
+  jsonrpc: '2.0'
+  id: JsonRpcId
+  result?: unknown
+  error?: JsonRpcErrorObject
+}
+
+/* -------------------------------------------------------------------------- */
+/* GET /jup/build                                                             */
+/* Upstream: GET {JUPITER_API_BASE}/swap/v2/build (ExactIn only)              */
+/* -------------------------------------------------------------------------- */
+
+export interface JupBuildQuery {
+  /** Base58 input token mint address. */
+  inputMint: string
+  /** Base58 output token mint address. */
+  outputMint: string
+  /** Positive integer input amount in smallest token unit (raw u64/u128 string). */
+  amount: string
+  /** Base58 taker wallet public key. */
+  taker: string
+  /** Slippage tolerance in basis points (integer 1..1000). */
+  slippageBps?: number
+  /** Maximum accounts allowed in the swap route (integer 1..64). */
+  maxAccounts?: number
+  /** Swap mode; only "ExactIn" is accepted. */
+  swapMode?: 'ExactIn'
+}
+
+export interface JupInstructionAccount {
+  pubkey: string
+  isSigner: boolean
+  isWritable: boolean
+}
+
+export interface JupInstruction {
+  programId: string
+  accounts: JupInstructionAccount[]
+  data: string
+}
+
+export interface JupBuildResponse {
+  inputMint?: string
+  outputMint?: string
+  inAmount?: string
+  outAmount?: string
+  otherAmountThreshold?: string
+  swapMode?: string
+  slippageBps?: number
+  priceImpactPct?: string
+  routePlan?: unknown[]
+  computeBudgetInstructions?: JupInstruction[]
+  setupInstructions?: JupInstruction[]
+  swapInstruction?: JupInstruction
+  cleanupInstruction?: JupInstruction | null
+  otherInstructions?: JupInstruction[]
+  tipInstruction?: JupInstruction | null
+  addressesByLookupTableAddress?: Record<string, string[]>
+  transactionVersion?: number
+  computeUnitPrice?: string
+  blockhashWithMetadata?: {
+    blockhash?: number[] | string
+    lastValidBlockHeight?: number
+  }
+  [key: string]: unknown
 }
