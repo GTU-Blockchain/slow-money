@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Slow Money · Create jar, step 1 (light)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&amp;family=JetBrains+Mono:wght@400;500&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F0E8}
+.d{font-family:'Fraunces',Georgia,serif;font-variant-numeric:tabular-nums;font-weight:400}
+.m{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.t{font-variant-numeric:tabular-nums}
+a{color:#1C1915;text-decoration:none}a:hover{color:#4A443B}
+input{font:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 16px 20px 16px; background: #F4F0E8; color: #1C1915; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; display: flex; flex-direction: column; gap: 16px; overflow: hidden">
+
+<div style="display: flex; align-items: center; justify-content: space-between; height: 44px"><div style="display: flex; align-items: center; gap: 4px"><a href="MainLight.dc.html" aria-label="Back" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-left: -12px; color: #4A443B"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a><span style="font-size: 16px; font-weight: 600; color: #1C1915">New jar</span></div><span style="font-size: 13px; color: #6B6356">Step 1 of 2</span></div>
+<div><label for="jar-name" style="display: block; font-size: 13px; font-weight: 600; color: #6B6356; margin-bottom: 6px">Name</label><input id="jar-name" value="New phone" style="box-sizing: border-box; width: 100%; height: 52px; border-radius: 14px; border: 1px solid #D3C9B8; background: #FFFDF9; color: #1C1915; padding: 0 16px; font-size: 17px; outline: none"></div>
+<div><label for="jar-goal" style="display: block; font-size: 13px; font-weight: 600; color: #6B6356; margin-bottom: 6px">Goal in lira</label><input id="jar-goal" value="₺60.000" style="box-sizing: border-box; width: 100%; height: 52px; border-radius: 14px; border: 1px solid #D3C9B8; background: #FFFDF9; color: #1C1915; padding: 0 16px; font-size: 17px; outline: none"><div class="t" style="font-size: 13px; color: #6B6356; margin-top: 6px">≈ 1.425 USDC at today's price</div></div>
+<div>
+<div style="font-size: 13px; font-weight: 600; color: #6B6356; margin-bottom: 8px">Save in</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<button style="position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px; min-height: 76px; border-radius: 14px; border: 2px solid #1C1915; background: #FFFDF9; color: #1C1915; font: inherit; text-align: left; cursor: pointer"><span style="position: absolute; top: 8px; right: 8px; color: #1C1915"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span style="width: 10px; height: 10px; border-radius: 5px; background: #3F72B8"></span><span style="font-size: 15px; font-weight: 600">USDC</span><span style="font-size: 12px; color: #6B6356">Stablecoin</span></button><button style="position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px; min-height: 76px; border-radius: 14px; border: 1px solid #D3C9B8; background: #FFFDF9; color: #1C1915; font: inherit; text-align: left; cursor: pointer"><span style="width: 10px; height: 10px; border-radius: 5px; background: #A88838"></span><span style="font-size: 15px; font-weight: 600">XAUt0</span><span style="font-size: 12px; color: #6B6356">Tokenized gold</span></button><button style="position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px; min-height: 76px; border-radius: 14px; border: 1px solid #D3C9B8; background: #FFFDF9; color: #1C1915; font: inherit; text-align: left; cursor: pointer"><span style="width: 10px; height: 10px; border-radius: 5px; background: #8E7350"></span><span style="font-size: 15px; font-weight: 600">PAXG</span><span style="font-size: 12px; color: #6B6356">Tokenized gold</span></button>
+</div></div>
+<div>
+<div style="font-size: 13px; font-weight: 600; color: #6B6356; margin-bottom: 8px">Withdrawal wait</div>
+<div style="display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: #FFFDF9; border: 1px solid #E2DACC"><button style="flex: 1; height: 48px; border-radius: 11px; border: 1px solid transparent; background: transparent; color: #4A443B; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">24 hours</button><button style="flex: 1; height: 48px; border-radius: 11px; border: 1px solid #1C1915; background: #ECE6DA; color: #1C1915; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">3 days</button><button style="flex: 1; height: 48px; border-radius: 11px; border: 1px solid transparent; background: transparent; color: #4A443B; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">7 days</button></div>
+<div style="margin-top: 8px; border: 1px dashed #D3C9B8; border-radius: 14px; padding: 10px 10px 10px 14px; display: flex; align-items: center; gap: 10px">
+<span style="font-size: 12px; font-weight: 600; color: #B4502F; width: 64px; line-height: 16px">Demo<br>devnet only</span>
+<div style="flex: 1"><div style="display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: #FFFDF9; border: 1px solid #E2DACC"><button style="flex: 1; height: 40px; border-radius: 11px; border: 1px solid transparent; background: transparent; color: #4A443B; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">1 min</button><button style="flex: 1; height: 40px; border-radius: 11px; border: 1px solid transparent; background: transparent; color: #4A443B; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">3 min</button><button style="flex: 1; height: 40px; border-radius: 11px; border: 1px solid transparent; background: transparent; color: #4A443B; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">5 min</button></div></div>
+</div></div>
+<div style="display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: #ECE6DA">
+<span style="color: #B4502F; padding-top: 1px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B4502F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+<span style="font-size: 14px; line-height: 20px; color: #4A443B"><b style="color: #1C1915">This can't be shortened later.</b> Every withdrawal from this jar waits the full 3 days, even for you.</span>
+</div>
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 16px">
+<a href="ReviewSignLight.dc.html" style="display: flex; align-items: center; justify-content: center; gap: 8px; height: 52px; border-radius: 14px; font-size: 16px; font-weight: 600; background: #1C1915; color: #FFFDF9">Review</a>
+<div style="margin-top: auto; padding-top: 12px; border-top: 1px solid #E2DACC; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #6B6356"><a href="https://www.coingecko.com" style="display: inline-flex; align-items: center; gap: 6px; color: #6B6356; min-height: 24px"><span style="width: 6px; height: 6px; border-radius: 3px; background: #5E9A1F"></span>Data by CoinGecko</a><span>Not financial advice</span></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

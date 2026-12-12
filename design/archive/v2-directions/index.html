@@ -1,0 +1,3176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Slow Money — 4 Visual Directions (390×844)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Nunito:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* =====================================================================
+       OUTER COMPARISON SHELL
+       Neutral, quiet presentation chrome. Zero vh units anywhere.
+       ===================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #F2F3F6;
+      color: #111318;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background: #F2F3F6;
+      color: #111318;
+      padding-bottom: 96px;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Sticky Top Navigation */
+    .shell-nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(242, 243, 246, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid #DFE2E8;
+      padding: 12px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .shell-brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .shell-brand h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #111318;
+    }
+
+    .shell-brand span {
+      font-size: 13px;
+      color: #5A616E;
+    }
+
+    .shell-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .shell-links a {
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      color: #374151;
+      padding: 7px 12px;
+      border-radius: 999px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .shell-links a:hover {
+      background: #E4E7EE;
+      color: #111318;
+    }
+
+    .scale-toggle {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: #E6E8EE;
+      padding: 3px;
+      border-radius: 999px;
+    }
+
+    .scale-btn {
+      border: none;
+      background: transparent;
+      color: #4B5563;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .scale-btn.active {
+      background: #FFFFFF;
+      color: #111318;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Main Container */
+    .shell-main {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 32px 28px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 64px;
+    }
+
+    .shell-intro {
+      max-width: 780px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .shell-intro h2 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: #111318;
+    }
+
+    .shell-intro p {
+      font-size: 15px;
+      line-height: 1.55;
+      color: #4B5563;
+    }
+
+    /* Direction Section Wrapper */
+    .dir-section {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      scroll-margin-top: 76px;
+      padding-top: 8px;
+      border-top: 1px solid #D8DCE3;
+    }
+
+    .dir-header {
+      display: grid;
+      grid-template-columns: minmax(280px, 1.15fr) minmax(260px, 1fr) minmax(260px, 1fr);
+      gap: 24px;
+      padding-top: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .dir-header {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .dir-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #5A616E;
+      margin-bottom: 6px;
+    }
+
+    .dir-name {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: #111318;
+      margin-bottom: 6px;
+    }
+
+    .dir-mood {
+      font-size: 15px;
+      line-height: 1.45;
+      color: #4B5563;
+    }
+
+    .meta-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #6B7280;
+      margin-bottom: 10px;
+    }
+
+    .swatch-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .swatch {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #FFFFFF;
+      border: 1px solid #DFE2E8;
+      border-radius: 8px;
+      padding: 5px 9px 5px 6px;
+      cursor: pointer;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11.5px;
+      color: #1F2937;
+      transition: border-color 0.15s ease;
+    }
+
+    .swatch:hover {
+      border-color: #9CA3AF;
+    }
+
+    .swatch-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      border: 1px solid rgba(17, 19, 24, 0.12);
+      flex-shrink: 0;
+    }
+
+    .font-pair {
+      font-size: 13.5px;
+      color: #374151;
+      line-height: 1.5;
+    }
+
+    .font-pair strong {
+      color: #111318;
+      font-weight: 600;
+    }
+
+    .fit-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .fit-list li {
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: #374151;
+      padding-left: 14px;
+      position: relative;
+    }
+
+    .fit-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 8px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #6B7280;
+    }
+
+    /* 3-Frame Showcase Row */
+    .frames-scroller {
+      overflow-x: auto;
+      padding: 4px 2px 12px;
+    }
+
+    .frames-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 28px;
+      width: max-content;
+      transform-origin: top left;
+    }
+
+    body.compact-scale .frames-row {
+      gap: 22px;
+    }
+
+    .frame-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 406px;
+      flex-shrink: 0;
+    }
+
+    body.compact-scale .frame-col {
+      width: 345px;
+    }
+
+    .frame-caption {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: #5A616E;
+      padding-left: 6px;
+    }
+
+    .phone-wrap {
+      width: 406px;
+      height: 860px;
+      transform-origin: top left;
+    }
+
+    body.compact-scale .phone-wrap {
+      width: 345px;
+      height: 731px;
+    }
+
+    body.compact-scale .phone-bezel {
+      transform: scale(0.85);
+      transform-origin: top left;
+    }
+
+    .phone-bezel {
+      width: 406px;
+      height: 860px;
+      padding: 8px;
+      border-radius: 44px;
+      background: #1C1E24;
+      box-shadow:
+        0 20px 44px rgba(17, 19, 24, 0.14),
+        0 2px 6px rgba(17, 19, 24, 0.08);
+    }
+
+    .phone-screen {
+      width: 390px;
+      height: 844px;
+      border-radius: 36px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Minimal Android / Seeker Status Bar (40px) */
+    .status-bar {
+      height: 40px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Common screen body & compliance footer helpers */
+    .screen-body {
+      flex: 1;
+      height: 804px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cg-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 11.5px;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+
+    .cg-footer a {
+      text-decoration: none;
+      color: inherit;
+      font-weight: 500;
+      padding: 6px 0;
+      border-bottom: 1px solid transparent;
+    }
+
+    .cg-footer a:hover {
+      border-bottom-color: currentColor;
+    }
+
+    /* Shared SVG Progress Ring */
+    .ring-box {
+      position: relative;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .ring-box svg {
+      transform: rotate(-90deg);
+      display: block;
+    }
+
+    .ring-pct {
+      position: absolute;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    /* Interactive button reset inside frames */
+    .phone-screen button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    /* =====================================================================
+       DIRECTION A: SWISS LEDGER
+       Calm Light / Swiss Editorial — hairlines, almost no cards, cobalt
+       ===================================================================== */
+    .dir-a .phone-screen {
+      background: #FAFAFA;
+      color: #111318;
+      font-family: 'Inter', -apple-system, sans-serif;
+    }
+
+    .dir-a .status-bar {
+      color: #111318;
+    }
+
+    .dir-a .a-pad {
+      padding: 4px 24px 20px;
+      display: flex;
+      flex-direction: column;
+      height: 804px;
+    }
+
+    .dir-a .a-topbar {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .dir-a .a-brand {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: #111318;
+    }
+
+    .dir-a .a-top-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      color: #5A616E;
+    }
+
+    .dir-a .a-demo {
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #1D4ED8;
+    }
+
+    .dir-a .a-back {
+      width: 44px;
+      height: 44px;
+      margin-left: -12px;
+      border: none;
+      background: transparent;
+      color: #111318;
+      display: grid;
+      place-items: center;
+      border-radius: 6px;
+    }
+
+    .dir-a .a-hero {
+      padding-bottom: 24px;
+      border-bottom: 1px solid #111318;
+      margin-bottom: 8px;
+    }
+
+    .dir-a .a-kicker {
+      font-size: 12px;
+      font-weight: 500;
+      color: #5A616E;
+      margin-bottom: 6px;
+    }
+
+    .dir-a .a-total {
+      font-size: 46px;
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      line-height: 1.05;
+      color: #111318;
+    }
+
+    /* Hairline Jar List (NO cards) */
+    .dir-a .a-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .dir-a .a-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 0;
+      border-bottom: 1px solid #E2E5EA;
+      min-height: 92px;
+    }
+
+    .dir-a .a-row-main {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .dir-a .a-row-title {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: #111318;
+    }
+
+    .dir-a .a-row-sub {
+      font-size: 13px;
+      color: #5A616E;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dir-a .a-row-sub strong {
+      color: #111318;
+      font-weight: 600;
+    }
+
+    .dir-a .ring-pct {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      font-weight: 500;
+      color: #111318;
+    }
+
+    /* Swiss Buttons */
+    .dir-a .a-btn-primary {
+      width: 100%;
+      height: 50px;
+      border: none;
+      border-radius: 6px;
+      background: #1D4ED8;
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .dir-a .a-btn-secondary {
+      width: 100%;
+      height: 48px;
+      border: 1px solid #D1D6DF;
+      border-radius: 6px;
+      background: transparent;
+      color: #111318;
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    /* Swiss Form (underline ledger style) */
+    .dir-a .a-field {
+      margin-bottom: 22px;
+    }
+
+    .dir-a .a-label {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 500;
+      color: #5A616E;
+      margin-bottom: 8px;
+    }
+
+    .dir-a .a-hint {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      color: #5A616E;
+    }
+
+    .dir-a .a-input {
+      width: 100%;
+      height: 46px;
+      border: none;
+      border-bottom: 1.5px solid #111318;
+      background: transparent;
+      font-family: 'Inter', sans-serif;
+      font-size: 19px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: #111318;
+      outline: none;
+      padding: 4px 0;
+    }
+
+    .dir-a .a-seg {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 1px solid #D1D6DF;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .dir-a .a-seg-btn {
+      height: 44px;
+      border: none;
+      border-right: 1px solid #D1D6DF;
+      background: transparent;
+      color: #5A616E;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .dir-a .a-seg-btn:last-child {
+      border-right: none;
+    }
+
+    .dir-a .a-seg-btn.active {
+      background: #111318;
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .dir-a .a-demo-row {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed #D1D6DF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .dir-a .a-demo-label {
+      font-size: 12px;
+      color: #5A616E;
+      white-space: nowrap;
+    }
+
+    .dir-a .a-demo-opts {
+      display: flex;
+      gap: 6px;
+    }
+
+    .dir-a .a-mini-btn {
+      height: 44px;
+      min-width: 52px;
+      padding: 0 10px;
+      border: 1px solid #D1D6DF;
+      border-radius: 6px;
+      background: #FFFFFF;
+      color: #5A616E;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .dir-a .a-mini-btn.active {
+      border-color: #1D4ED8;
+      color: #1D4ED8;
+      background: #EFF4FF;
+      font-weight: 600;
+    }
+
+    .dir-a .a-note {
+      font-size: 13px;
+      line-height: 1.45;
+      color: #5A616E;
+      border-left: 2px solid #1D4ED8;
+      padding-left: 12px;
+      margin-top: 4px;
+    }
+
+    /* Swiss Countdown */
+    .dir-a .a-clock-wrap {
+      padding: 12px 0 24px;
+      border-bottom: 1px solid #111318;
+      margin-bottom: 24px;
+    }
+
+    .dir-a .a-clock {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 38px;
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      color: #111318;
+      line-height: 1.1;
+      margin: 6px 0;
+    }
+
+    .dir-a .a-clock-sub {
+      font-size: 13px;
+      color: #5A616E;
+    }
+
+    .dir-a .a-whatif-title {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: #111318;
+      margin-bottom: 14px;
+    }
+
+    .dir-a .a-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-top: 1px solid #E2E5EA;
+      border-bottom: 1px solid #E2E5EA;
+      margin-bottom: 16px;
+    }
+
+    .dir-a .a-comp-cell {
+      padding: 14px 0;
+    }
+
+    .dir-a .a-comp-cell:first-child {
+      padding-right: 16px;
+      border-right: 1px solid #E2E5EA;
+    }
+
+    .dir-a .a-comp-cell:last-child {
+      padding-left: 16px;
+    }
+
+    .dir-a .a-comp-label {
+      font-size: 12px;
+      color: #5A616E;
+      margin-bottom: 4px;
+    }
+
+    .dir-a .a-comp-val {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      color: #111318;
+    }
+
+    .dir-a .a-comp-val.kept {
+      color: #0F766E;
+    }
+
+    .dir-a .a-chart-axis {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: #5A616E;
+      margin-top: 6px;
+    }
+
+    .dir-a .a-actions {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 14px;
+    }
+
+    .dir-a .cg-footer {
+      color: #5A616E;
+      border-top: 1px solid #E2E5EA;
+      padding-top: 10px;
+    }
+
+    /* =====================================================================
+       DIRECTION B: MINT PIGGY
+       Soft Pastel / Friendly — pale mint, chunky rounded white cards, Nunito
+       ===================================================================== */
+    .dir-b .phone-screen {
+      background: #EEF7F3;
+      color: #142B24;
+      font-family: 'DM Sans', -apple-system, sans-serif;
+    }
+
+    .dir-b .status-bar {
+      color: #142B24;
+    }
+
+    .dir-b .b-pad {
+      padding: 4px 20px 18px;
+      display: flex;
+      flex-direction: column;
+      height: 804px;
+    }
+
+    .dir-b .b-topbar {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .dir-b .b-brand {
+      font-family: 'Nunito', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      color: #142B24;
+      letter-spacing: -0.02em;
+    }
+
+    .dir-b .b-pill-addr {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #FFFFFF;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #456359;
+      box-shadow: 0 2px 8px rgba(20, 43, 36, 0.05);
+    }
+
+    .dir-b .b-demo-tag {
+      color: #0F6347;
+      font-weight: 700;
+    }
+
+    .dir-b .b-back {
+      width: 44px;
+      height: 44px;
+      border: none;
+      border-radius: 999px;
+      background: #FFFFFF;
+      color: #142B24;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 2px 10px rgba(20, 43, 36, 0.06);
+    }
+
+    /* Cushioned Hero Card */
+    .dir-b .b-hero-card {
+      background: #FFFFFF;
+      border-radius: 26px;
+      padding: 24px 22px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(20, 43, 36, 0.06);
+      margin-bottom: 18px;
+    }
+
+    .dir-b .b-hero-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: #456359;
+      margin-bottom: 4px;
+    }
+
+    .dir-b .b-hero-total {
+      font-family: 'Nunito', sans-serif;
+      font-size: 42px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #142B24;
+      line-height: 1.1;
+    }
+
+    /* Puffy Jar Cards */
+    .dir-b .b-jar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .dir-b .b-jar-card {
+      background: #FFFFFF;
+      border-radius: 22px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 6px 18px rgba(20, 43, 36, 0.05);
+      min-height: 86px;
+    }
+
+    .dir-b .ring-pct {
+      font-family: 'Nunito', sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      color: #142B24;
+    }
+
+    .dir-b .b-jar-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex: 1;
+    }
+
+    .dir-b .b-jar-name {
+      font-family: 'Nunito', sans-serif;
+      font-size: 17px;
+      font-weight: 800;
+      color: #142B24;
+      line-height: 1.2;
+    }
+
+    .dir-b .b-jar-meta {
+      font-size: 13.5px;
+      color: #456359;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dir-b .b-jar-meta strong {
+      color: #142B24;
+      font-weight: 700;
+    }
+
+    /* Pill Buttons */
+    .dir-b .b-btn-primary {
+      width: 100%;
+      height: 52px;
+      border: none;
+      border-radius: 999px;
+      background: #137454;
+      color: #FFFFFF;
+      font-family: 'Nunito', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      box-shadow: 0 8px 18px rgba(19, 116, 84, 0.22);
+    }
+
+    .dir-b .b-btn-secondary {
+      width: 100%;
+      height: 48px;
+      border: none;
+      border-radius: 999px;
+      background: #DCEEE6;
+      color: #142B24;
+      font-family: 'Nunito', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    /* Friendly Form Card */
+    .dir-b .b-form-card {
+      background: #FFFFFF;
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 6px 20px rgba(20, 43, 36, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .dir-b .b-field-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      color: #456359;
+      margin-bottom: 7px;
+    }
+
+    .dir-b .b-input {
+      width: 100%;
+      height: 48px;
+      border: 2px solid #E0F0E8;
+      border-radius: 16px;
+      background: #F7FBF9;
+      padding: 0 14px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      color: #142B24;
+      outline: none;
+    }
+
+    .dir-b .b-pill-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .dir-b .b-pill-opt {
+      height: 44px;
+      border: 2px solid transparent;
+      border-radius: 999px;
+      background: #EEF7F3;
+      color: #456359;
+      font-family: 'Nunito', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .dir-b .b-pill-opt.active {
+      background: #137454;
+      color: #FFFFFF;
+    }
+
+    .dir-b .b-demo-box {
+      background: #F4FAF7;
+      border-radius: 16px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .dir-b .b-demo-box span {
+      font-size: 12px;
+      font-weight: 600;
+      color: #456359;
+    }
+
+    .dir-b .b-demo-pills {
+      display: flex;
+      gap: 6px;
+    }
+
+    .dir-b .b-mini-pill {
+      height: 44px;
+      min-width: 50px;
+      padding: 0 10px;
+      border: none;
+      border-radius: 999px;
+      background: #FFFFFF;
+      color: #456359;
+      font-family: 'Nunito', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 1px 4px rgba(20, 43, 36, 0.06);
+    }
+
+    .dir-b .b-mini-pill.active {
+      background: #142B24;
+      color: #FFFFFF;
+    }
+
+    .dir-b .b-note {
+      font-size: 13px;
+      line-height: 1.45;
+      color: #456359;
+      text-align: center;
+      padding: 10px 12px 0;
+    }
+
+    /* Friendly Countdown */
+    .dir-b .b-timer-card {
+      background: #FFFFFF;
+      border-radius: 26px;
+      padding: 22px 20px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(20, 43, 36, 0.06);
+      margin-bottom: 14px;
+    }
+
+    .dir-b .b-timer-ring {
+      width: 196px;
+      height: 98px;
+      margin: 0 auto 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #EEF7F3;
+      border-radius: 999px;
+    }
+
+    .dir-b .b-clock {
+      font-family: 'Nunito', sans-serif;
+      font-size: 32px;
+      font-weight: 800;
+      color: #142B24;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .dir-b .b-clock-sub {
+      font-size: 12.5px;
+      color: #456359;
+      margin-top: 4px;
+    }
+
+    .dir-b .b-whatif-card {
+      background: #FFFFFF;
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: 0 6px 20px rgba(20, 43, 36, 0.05);
+    }
+
+    .dir-b .b-whatif-head {
+      font-family: 'Nunito', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      color: #142B24;
+      margin-bottom: 12px;
+    }
+
+    .dir-b .b-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .dir-b .b-stat {
+      background: #F4FAF7;
+      border-radius: 16px;
+      padding: 12px 14px;
+    }
+
+    .dir-b .b-stat-label {
+      font-size: 12px;
+      color: #456359;
+      margin-bottom: 3px;
+    }
+
+    .dir-b .b-stat-val {
+      font-family: 'Nunito', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      color: #142B24;
+    }
+
+    .dir-b .b-stat-val.kept {
+      color: #0F6347;
+    }
+
+    .dir-b .b-actions {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 10px;
+    }
+
+    .dir-b .cg-footer {
+      color: #456359;
+      padding-top: 6px;
+    }
+
+    /* =====================================================================
+       DIRECTION C: ABYSSAL
+       Deep Ocean / Dark Minimal — deep teal, restrained glass, aqua + mono
+       ===================================================================== */
+    .dir-c .phone-screen {
+      background:
+        radial-gradient(280px 220px at 50% 60px, rgba(79, 209, 197, 0.12), transparent 72%),
+        #07161B;
+      color: #EDF7F6;
+      font-family: 'Space Grotesk', -apple-system, sans-serif;
+    }
+
+    .dir-c .status-bar {
+      color: #EDF7F6;
+    }
+
+    .dir-c .c-pad {
+      padding: 4px 22px 18px;
+      display: flex;
+      flex-direction: column;
+      height: 804px;
+    }
+
+    .dir-c .c-topbar {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .dir-c .c-brand {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: #EDF7F6;
+    }
+
+    .dir-c .c-top-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      color: #8EB3BA;
+    }
+
+    .dir-c .c-demo {
+      color: #4FD1C5;
+      font-weight: 600;
+    }
+
+    .dir-c .c-back {
+      width: 44px;
+      height: 44px;
+      margin-left: -10px;
+      border: 1px solid rgba(142, 179, 186, 0.2);
+      border-radius: 12px;
+      background: rgba(15, 39, 48, 0.65);
+      color: #EDF7F6;
+      display: grid;
+      place-items: center;
+    }
+
+    .dir-c .c-hero {
+      padding: 8px 0 26px;
+    }
+
+    .dir-c .c-kicker {
+      font-size: 12.5px;
+      color: #8EB3BA;
+      margin-bottom: 8px;
+    }
+
+    .dir-c .c-total {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 40px;
+      font-weight: 500;
+      letter-spacing: -0.04em;
+      color: #EDF7F6;
+      line-height: 1.08;
+    }
+
+    /* Restrained Dark Glass Cards */
+    .dir-c .c-jar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .dir-c .c-glass-card {
+      background: rgba(15, 39, 48, 0.74);
+      border: 1px solid rgba(142, 179, 186, 0.16);
+      border-top-color: rgba(79, 209, 197, 0.24);
+      border-radius: 16px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      min-height: 86px;
+    }
+
+    .dir-c .c-jar-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: #EDF7F6;
+      margin-bottom: 5px;
+    }
+
+    .dir-c .c-jar-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      color: #8EB3BA;
+    }
+
+    .dir-c .c-jar-sub strong {
+      color: #EDF7F6;
+      font-weight: 500;
+    }
+
+    .dir-c .ring-pct {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 500;
+      color: #4FD1C5;
+    }
+
+    .dir-c .c-btn-primary {
+      width: 100%;
+      height: 50px;
+      border: none;
+      border-radius: 14px;
+      background: #4FD1C5;
+      color: #051B1E;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .dir-c .c-btn-secondary {
+      width: 100%;
+      height: 48px;
+      border: 1px solid rgba(142, 179, 186, 0.28);
+      border-radius: 14px;
+      background: rgba(15, 39, 48, 0.55);
+      color: #EDF7F6;
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    /* Abyssal Form */
+    .dir-c .c-field {
+      margin-bottom: 18px;
+    }
+
+    .dir-c .c-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: #8EB3BA;
+      margin-bottom: 8px;
+    }
+
+    .dir-c .c-label .mono {
+      font-family: 'JetBrains Mono', monospace;
+      color: #4FD1C5;
+    }
+
+    .dir-c .c-input {
+      width: 100%;
+      height: 48px;
+      border: 1px solid rgba(142, 179, 186, 0.22);
+      border-radius: 12px;
+      background: #0B1F26;
+      padding: 0 14px;
+      color: #EDF7F6;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 16px;
+      outline: none;
+    }
+
+    .dir-c .c-input.text-val {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 500;
+    }
+
+    .dir-c .c-seg {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .dir-c .c-seg-btn {
+      height: 44px;
+      border: 1px solid rgba(142, 179, 186, 0.2);
+      border-radius: 12px;
+      background: #0B1F26;
+      color: #8EB3BA;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .dir-c .c-seg-btn.active {
+      border-color: #4FD1C5;
+      background: rgba(79, 209, 197, 0.14);
+      color: #EDF7F6;
+    }
+
+    .dir-c .c-demo-strip {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border: 1px dashed rgba(142, 179, 186, 0.26);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .dir-c .c-demo-strip span {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #8EB3BA;
+    }
+
+    .dir-c .c-demo-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .dir-c .c-mini-btn {
+      height: 44px;
+      min-width: 48px;
+      padding: 0 9px;
+      border: 1px solid rgba(142, 179, 186, 0.2);
+      border-radius: 10px;
+      background: #0B1F26;
+      color: #8EB3BA;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+    }
+
+    .dir-c .c-mini-btn.active {
+      border-color: #4FD1C5;
+      color: #4FD1C5;
+      background: rgba(79, 209, 197, 0.12);
+    }
+
+    .dir-c .c-note {
+      font-size: 13px;
+      line-height: 1.45;
+      color: #8EB3BA;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(15, 39, 48, 0.55);
+      border: 1px solid rgba(142, 179, 186, 0.14);
+    }
+
+    /* Abyssal Countdown */
+    .dir-c .c-orbital {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 6px 0 18px;
+    }
+
+    .dir-c .c-clock-ring {
+      position: relative;
+      width: 184px;
+      height: 184px;
+      display: grid;
+      place-items: center;
+    }
+
+    .dir-c .c-clock-ring svg {
+      transform: rotate(-90deg);
+      position: absolute;
+      inset: 0;
+    }
+
+    .dir-c .c-clock-inner {
+      text-align: center;
+    }
+
+    .dir-c .c-clock-lbl {
+      font-size: 11.5px;
+      color: #8EB3BA;
+      margin-bottom: 4px;
+    }
+
+    .dir-c .c-clock-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 23px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      color: #EDF7F6;
+    }
+
+    .dir-c .c-clock-date {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #F28B7D;
+      margin-top: 5px;
+    }
+
+    .dir-c .c-whatif {
+      background: rgba(15, 39, 48, 0.72);
+      border: 1px solid rgba(142, 179, 186, 0.16);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .dir-c .c-whatif-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: #EDF7F6;
+      margin-bottom: 12px;
+    }
+
+    .dir-c .c-comp-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .dir-c .c-comp-lbl {
+      font-size: 12px;
+      color: #8EB3BA;
+      margin-bottom: 3px;
+    }
+
+    .dir-c .c-comp-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 19px;
+      font-weight: 600;
+      color: #EDF7F6;
+    }
+
+    .dir-c .c-comp-num.kept {
+      color: #4FD1C5;
+    }
+
+    .dir-c .c-actions {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 12px;
+    }
+
+    .dir-c .cg-footer {
+      color: #8EB3BA;
+      border-top: 1px solid rgba(142, 179, 186, 0.14);
+      padding-top: 10px;
+    }
+
+    /* =====================================================================
+       DIRECTION D: POSTER BLOCK
+       Bold Editorial / Color-Block — flat vermilion & black blocks, Bricolage
+       ===================================================================== */
+    .dir-d .phone-screen {
+      background: #F7F6F2;
+      color: #111111;
+      font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+    }
+
+    .dir-d .d-top-block {
+      background: #C93022;
+      color: #FFFFFF;
+      flex-shrink: 0;
+    }
+
+    .dir-d .d-top-block.dark-block {
+      background: #111111;
+      color: #FFFFFF;
+    }
+
+    .dir-d .d-top-block .status-bar {
+      color: #FFFFFF;
+    }
+
+    .dir-d .d-block-pad {
+      padding: 4px 22px 22px;
+    }
+
+    .dir-d .d-topbar {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .dir-d .d-brand {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .dir-d .d-meta {
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0.9;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dir-d .d-back {
+      width: 44px;
+      height: 44px;
+      margin-left: -10px;
+      border: none;
+      background: transparent;
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+    }
+
+    .dir-d .d-hero-lbl {
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0.9;
+      margin-bottom: 4px;
+    }
+
+    .dir-d .d-hero-total {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 50px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      margin-bottom: 18px;
+    }
+
+    .dir-d .d-hero-cta {
+      width: 100%;
+      height: 48px;
+      border: none;
+      border-radius: 10px;
+      background: #111111;
+      color: #FFFFFF;
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .dir-d .d-body {
+      flex: 1;
+      padding: 18px 20px 18px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Color-Block Jar Tiles */
+    .dir-d .d-tile-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dir-d .d-tile {
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 92px;
+      background: #FFFFFF;
+      border: 2px solid #111111;
+    }
+
+    .dir-d .d-tile.tinted {
+      background: #E6EAE8;
+      border-color: #E6EAE8;
+    }
+
+    .dir-d .d-tile-name {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #111111;
+      margin-bottom: 4px;
+    }
+
+    .dir-d .d-tile-sub {
+      font-size: 13px;
+      font-weight: 500;
+      color: #4A4A48;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dir-d .d-tile-sub strong {
+      color: #111111;
+      font-weight: 700;
+    }
+
+    .dir-d .ring-pct {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      color: #111111;
+    }
+
+    /* Poster Form */
+    .dir-d .d-page-title {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+    }
+
+    .dir-d .d-field {
+      margin-bottom: 16px;
+    }
+
+    .dir-d .d-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #111111;
+      margin-bottom: 7px;
+    }
+
+    .dir-d .d-label .muted {
+      color: #4A4A48;
+      font-weight: 600;
+    }
+
+    .dir-d .d-input {
+      width: 100%;
+      height: 46px;
+      border: 2px solid #111111;
+      border-radius: 8px;
+      background: #FFFFFF;
+      padding: 0 14px;
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: #111111;
+      outline: none;
+    }
+
+    .dir-d .d-seg {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .dir-d .d-seg-btn {
+      height: 44px;
+      border: 2px solid #111111;
+      border-radius: 8px;
+      background: #FFFFFF;
+      color: #111111;
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .dir-d .d-seg-btn.active {
+      background: #111111;
+      color: #FFFFFF;
+    }
+
+    .dir-d .d-demo-band {
+      margin-top: 10px;
+      background: #E6EAE8;
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .dir-d .d-demo-band span {
+      font-size: 12px;
+      font-weight: 700;
+      color: #111111;
+    }
+
+    .dir-d .d-demo-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .dir-d .d-mini-btn {
+      height: 44px;
+      min-width: 48px;
+      padding: 0 9px;
+      border: 1.5px solid #111111;
+      border-radius: 6px;
+      background: #F7F6F2;
+      color: #111111;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .dir-d .d-mini-btn.active {
+      background: #C93022;
+      border-color: #C93022;
+      color: #FFFFFF;
+    }
+
+    .dir-d .d-note {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.4;
+      color: #4A4A48;
+      margin-top: 2px;
+    }
+
+    .dir-d .d-btn-red {
+      width: 100%;
+      height: 50px;
+      border: none;
+      border-radius: 10px;
+      background: #C93022;
+      color: #FFFFFF;
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .dir-d .d-btn-outline {
+      width: 100%;
+      height: 48px;
+      border: 2px solid #111111;
+      border-radius: 10px;
+      background: transparent;
+      color: #111111;
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    /* Poster Countdown */
+    .dir-d .d-clock {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 46px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.02;
+      margin: 4px 0 6px;
+    }
+
+    .dir-d .d-clock-sub {
+      font-size: 13px;
+      opacity: 0.82;
+    }
+
+    .dir-d .d-whatif-head {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #111111;
+      margin-bottom: 12px;
+    }
+
+    .dir-d .d-split-blocks {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .dir-d .d-kept-block {
+      background: #0B6E4F;
+      color: #FFFFFF;
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .dir-d .d-out-block {
+      background: #E6EAE8;
+      color: #111111;
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .dir-d .d-b-lbl {
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0.9;
+      margin-bottom: 4px;
+    }
+
+    .dir-d .d-b-val {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .dir-d .d-chart-box {
+      background: #FFFFFF;
+      border: 2px solid #111111;
+      border-radius: 10px;
+      padding: 12px 14px 10px;
+    }
+
+    .dir-d .d-actions {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 12px;
+    }
+
+    .dir-d .cg-footer {
+      color: #4A4A48;
+      padding-top: 8px;
+      border-top: 1px solid #DDDCD6;
+    }
+
+    /* =====================================================================
+       COMPARISON TABLE & RECOMMENDATION
+       ===================================================================== */
+    .compare-section {
+      border-top: 1px solid #D8DCE3;
+      padding-top: 28px;
+      scroll-margin-top: 76px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .compare-section h2 {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: #FFFFFF;
+      border: 1px solid #DFE2E8;
+      border-radius: 14px;
+    }
+
+    table.cmp-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+      text-align: left;
+    }
+
+    .cmp-table th {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #5A616E;
+      padding: 14px 18px;
+      background: #F8F9FB;
+      border-bottom: 1px solid #DFE2E8;
+    }
+
+    .cmp-table td {
+      font-size: 14px;
+      line-height: 1.45;
+      color: #1F2937;
+      padding: 15px 18px;
+      border-bottom: 1px solid #EEF0F4;
+      vertical-align: top;
+    }
+
+    .cmp-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .cmp-table td:first-child {
+      font-weight: 700;
+      color: #111318;
+      white-space: nowrap;
+    }
+
+    .rating {
+      display: inline-block;
+      font-weight: 700;
+      color: #111318;
+      margin-right: 6px;
+    }
+
+    .rec-box {
+      background: #111318;
+      color: #FFFFFF;
+      border-radius: 14px;
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .rec-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: #93C5FD;
+    }
+
+    .rec-text {
+      font-size: 16px;
+      line-height: 1.5;
+      color: #F9FAFB;
+    }
+
+    .rec-text strong {
+      color: #FFFFFF;
+    }
+  </style>
+</head>
+<body>
+  <header class="shell-nav">
+    <div class="shell-brand">
+      <h1>Slow Money · Design Directions</h1>
+      <span>4 visual explorations · 390×844 Seeker frames</span>
+    </div>
+
+    <nav class="shell-links" aria-label="Directions">
+      <a href="#dir-a">A · Swiss Ledger</a>
+      <a href="#dir-b">B · Mint Piggy</a>
+      <a href="#dir-c">C · Abyssal</a>
+      <a href="#dir-d">D · Poster Block</a>
+      <a href="#compare">Compare</a>
+    </nav>
+
+    <div class="scale-toggle" role="group" aria-label="Frame zoom">
+      <button type="button" class="scale-btn active" data-scale="100">100%</button>
+      <button type="button" class="scale-btn" data-scale="85">Fit 3-up</button>
+    </div>
+  </header>
+
+  <main class="shell-main">
+    <section class="shell-intro">
+      <h2>Four calmer, cleaner directions — zero gold, zero clutter</h2>
+      <p>
+        Each direction renders the same three core screens (<strong>Home</strong>, <strong>Create jar</strong>, and <strong>Withdrawal countdown</strong>) with generous whitespace, minimal hierarchy, WCAG AA contrast, and ≥ 44px touch targets. Click asset/delay selectors inside any Create Jar frame to test interaction, or click any swatch to copy its hex code.
+      </p>
+    </section>
+
+    <!-- ===================================================================
+         DIRECTION A — SWISS LEDGER
+         =================================================================== -->
+    <section id="dir-a" class="dir-section dir-a">
+      <div class="dir-header">
+        <div>
+          <div class="dir-kicker">Direction A · Calm Light / Swiss</div>
+          <h3 class="dir-name">Swiss Ledger</h3>
+          <p class="dir-mood">Quiet architectural clarity — alabaster paper, crisp ink hairlines, and one decisive cobalt accent.</p>
+        </div>
+
+        <div>
+          <div class="meta-label">Palette &amp; Typography</div>
+          <div class="swatch-grid">
+            <button type="button" class="swatch" data-hex="#FAFAFA"><span class="swatch-dot" style="background:#FAFAFA"></span>#FAFAFA</button>
+            <button type="button" class="swatch" data-hex="#111318"><span class="swatch-dot" style="background:#111318"></span>#111318</button>
+            <button type="button" class="swatch" data-hex="#5A616E"><span class="swatch-dot" style="background:#5A616E"></span>#5A616E</button>
+            <button type="button" class="swatch" data-hex="#1D4ED8"><span class="swatch-dot" style="background:#1D4ED8"></span>#1D4ED8</button>
+            <button type="button" class="swatch" data-hex="#0F766E"><span class="swatch-dot" style="background:#0F766E"></span>#0F766E</button>
+          </div>
+          <div class="font-pair"><strong>Inter</strong> (display &amp; UI) + <strong>IBM Plex Mono</strong> (timers &amp; addresses)</div>
+        </div>
+
+        <div>
+          <div class="meta-label">Why it fits Slow Money</div>
+          <ul class="fit-list">
+            <li>Eliminates visual noise completely — no nested cards, just clean rules and clear TRY numbers.</li>
+            <li>Feels like a calm Swiss bank ledger rather than a speculative crypto app.</li>
+            <li>Sharpest typography and contrast in bright outdoor mobile lighting.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="frames-scroller">
+        <div class="frames-row">
+          <!-- A1: HOME -->
+          <div class="frame-col">
+            <div class="frame-caption">01 · Home</div>
+            <div class="phone-wrap">
+              <div class="phone-bezel">
+                <div class="phone-screen">
+                  <div class="status-bar">
+                    <span>9:41</span>
+                    <span class="status-icons" aria-hidden="true">
+                      <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><rect x="1" y="7" width="2.5" height="4" rx="0.6"/><rect x="5" y="5" width="2.5" height="6" rx="0.6"/><rect x="9" y="3" width="2.5" height="8" rx="0.6"/><rect x="13" y="1" width="2.5" height="10" rx="0.6"/></svg>
+                      <svg width="20" height="11" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1" y="1.5" width="17" height="9" rx="2"/><rect x="3" y="3.5" width="11" height="5" rx="0.8" fill="currentColor" stroke="none"/><path d="M20 4.5v3" stroke-linecap="round"/></svg>
+                    </span>
+                  </div>
+                  <div class="a-pad">
+                    <div class="a-topbar">
+                      <span class="a-brand">Slow Money</span>
+                      <div class="a-top-right">
+                        <span class="a-demo">Demo</span>
+                        <span>6acM…pZBb</span>
+                      </div>
+                    </div>
+
+                    <div class="a-hero">
+                      <div class="a-kicker">Total saved</div>
+                      <div class="a-total tabular">₺68.400</div>
+                    </div>
+
+                    <div class="a-list">
+                      <div class="a-row">
+                        <div class="a-row-main">
+                          <div class="a-row-title">Emergency fund</div>
+                          <div class="a-row-sub"><strong>₺34.200</strong> / ₺40.000 · USDC · 3d</div>
+                        </div>
+                        <div class="ring-box" style="width:52px;height:52px;">
+                          <svg width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="22" fill="none" stroke="#E2E5EA" stroke-width="2.5"/><circle cx="26" cy="26" r="22" fill="none" stroke="#1D4ED8" stroke-width="2.5" stroke-dasharray="138.23" stroke-dashoffset="19.35" stroke-linecap="butt"/></svg>
+                          <span class="ring-pct">86%</span>
+                        </div>
+                      </div>
+
+                      <div class="a-row">
+                        <div class="a-row-main">
+                          <div class="a-row-title">Summer trip</div>
+                          <div class="a-row-sub"><strong>₺22.800</strong> / ₺30.000 · XAUt0 · 7d</div>
+                        </div>
+                        <div class="ring-box" style="width:52px;height:52px;">
+                          <svg width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="22" fill="none" stroke="#E2E5EA" stroke-width="2.5"/><circle cx="26" cy="26" r="22" fill="none" stroke="#1D4ED8" stroke-width="2.5" stroke-dasharray="138.23" stroke-dashoffset="33.17" stroke-linecap="butt"/></svg>
+                          <span class="ring-pct">76%</span>
+                        </div>
+                      </div>
+
+                      <div class="a-row">
+                        <div class="a-row-main">
+                          <div class="a-row-title">New laptop</div>
+                          <div class="a-row-sub"><strong>₺11.400</strong> / ₺25.000 · PAXG · 24h</div>
+                        </div>
+                        <div class="ring-box" style="width:52px;height:52px;">
+                          <svg width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="22" fill="none" stroke="#E2E5EA" stroke-width="2.5"/><circle cx="26" cy="26" r="22" fill="none" stroke="#1D4ED8" stroke-width="2.5" stroke-dasharray="138.23" stroke-dashoffset="74.64" stroke-linecap="butt"/></svg>
+                          <span class="ring-pct">46%</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="a-actions">
+                      <button type="button" class="a-btn-primary">New jar</button>
+                    </div>
+
+                    <footer class="cg-footer">
+                      <a href="https://www.coingecko.com" target="_blank" rel="noopener">Data by CoinGecko</a>
+                      <span>Not financial advice</span>
+                    </footer>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- A2: CREATE JAR -->
+          <div class="frame-col">
+            <div class="frame-caption">02 · Create jar</div>
+            <div class="phone-wrap">
+              <div class="phone-bezel">
+                <div class="phone-screen">
+                  <div class="status-bar">
+                    <span>9:41</span>
+                    <span class="status-icons" aria-hidden="true">
+                      <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><rect x="1" y="7" width="2.5" height="4" rx="0.6"/><rect x="5" y="5" width="2.5" height="6" rx="0.6"/><rect x="9" y="3" width="2.5" height="8" rx="0.6"/><rect x="13" y="1" width="2.5" height="10" rx="0.6"/></svg>
+                      <svg width="20" height="11" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1" y="1.5" width="17" height="9" rx="2"/><rect x="3" y="3.5" width="11" height="5" rx="0.8" fill="currentColor" stroke="none"/><path d="M20 4.5v3" stroke-linecap="round"/></svg>
+                    </span>
+                  </div>
+                  <div class="a-pad" data-create-form>
+                    <div class="a-topbar">
+                      <button type="button" class="a-back" aria-label="Back">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                      </button>
+                      <span class="a-brand">New jar</span>
+                      <span class="a-demo">Demo</span>
+                    </div>
+
+                    <div class="a-field">
+                      <div class="a-label"><span>Name</span></div>
+                      <input type="text" class="a-input" value="Emergency fund" aria-label="Jar name" />
+                    </div>
+
+                    <div class="a-field">
+                      <div class="a-label">
+                        <span>Goal (TRY)</span>
+                        <span class="a-hint" data-conv>≈ 1.048 USDC</span>
+                      </div>
+                      <input type="text" class="a-input tabular" value="₺40.000" aria-label="TRY goal" />
+                    </div>
+
+                    <div class="a-field">
+                      <div class="a-label"><span>Asset</span></div>
+                      <div class="a-seg" data-asset-group>
+                        <button type="button" class="a-seg-btn active" data-asset="USDC">USDC</button>
+                        <button type="button" class="a-seg-btn" data-asset="XAUt0">XAUt0</button>
+                        <button type="button" class="a-seg-btn" data-asset="PAXG">PAXG</button>
+                      </div>
+                    </div>
+
+                    <div class="a-field">
+                      <div class="a-label"><span>Withdrawal delay</span></div>
+                      <div class="a-seg" data-delay-group>
+                        <button type="button" class="a-seg-btn" data-delay="24h">24h</button>
+                        <button type="button" class="a-seg-btn active" data-delay="3d">3d</button>
+                        <button type="button" class="a-seg-btn" data-delay="7d">7d</button>
+                      </div>
+                      <div class="a-demo-row">
+                        <span class="a-demo-label">Demo · devnet</span>
+                        <div class="a-demo-opts" data-demo-group>
+                          <button type="button" class="a-mini-btn" data-delay="1m">1m</button>
+                          <button type="button" class="a-mini-btn" data-delay="3m">3m</button>
+                          <button type="button" class="a-mini-btn" data-delay="5m">5m</button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <p class="a-note">Delay can't be shortened once the jar is created.</p>
+
+                    <div class="a-actions">
+                      <button type="button" class="a-btn-primary">Create jar</button>
+                    </div>
+
+                    <footer class="cg-footer">
+                      <a href="https://www.coingecko.com" target="_blank" rel="noopener">Data by CoinGecko</a>
+                      <span>Not financial advice</span>
+                    </footer>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- A3: WITHDRAWAL COUNTDOWN -->
+          <div class="frame-col">
+            <div class="frame-caption">03 · Withdrawal countdown</div>
+            <div class="phone-wrap">
+              <div class="phone-bezel">
+                <div class="phone-screen">
+                  <div class="status-bar">
+                    <span>9:41</span>
+                    <span class="status-icons" aria-hidden="true">
+                      <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><rect x="1" y="7" width="2.5" height="4" rx="0.6"/><rect x="5" y="5" width="2.5" height="6" rx="0.6"/><rect x="9" y="3" width="2.5" height="8" rx="0.6"/><rect x="13" y="1" width="2.5" height="10" rx="0.6"/></svg>
+                      <svg width="20" height="11" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1" y="1.5" width="17" height="9" rx="2"/><rect x="3" y="3.5" width="11" height="5" rx="0.8" fill="currentColor" stroke="none"/><path d="M20 4.5v3" stroke-linecap="round"/></svg>
+                    </span>
+                  </div>
+                  <div class="a-pad">
+                    <div class="a-topbar">
+                      <button type="button" class="a-back" aria-label="Back">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                      </button>
+                      <span class="a-brand">Emergency fund</span>
+                      <span class="a-demo">Demo</span>
+                    </div>
+
+                    <div class="a-clock-wrap">
+                      <div class="a-kicker">Unlocks in</div>
+                      <div class="a-clock tabular">2d 14h 38m</div>
+                      <div class="a-clock-sub">Ready Dec 15, 14:30 · ₺40.000 requested</div>
+                    </div>
+
+                    <div>
+                      <div class="a-whatif-title">What if you hadn't touched it?</div>
+                      <div class="a-compare">
+                        <div class="a-comp-cell">
+                          <div class="a-comp-label">Kept (30d)</div>
+                          <div class="a-comp-val kept tabular">₺42.180</div>
+                        </div>
+                        <div class="a-comp-cell">
+                          <div class="a-comp-label">If withdrawn</div>
+                          <div class="a-comp-val tabular">₺40.000</div>
+                        </div>
+                      </div>
+
+                      <svg width="342" height="88" viewBox="0 0 342 88" fill="none" aria-label="30-day comparison chart">
+                        <line x1="0" y1="68" x2="342" y2="68" stroke="#9AA3B2" stroke-width="1.5" stroke-dasharray="4 4"/>
+                        <path d="M0 68 L42 63 L86 65 L130 55 L174 52 L218 40 L262 34 L304 22 L342 14" stroke="#0F766E" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"/>
+                        <circle cx="342" cy="14" r="3.5" fill="#0F766E"/>
+                      </svg>
+                      <div class="a-chart-axis">
+                        <span>30d ago</span>
+                        <span>+₺2.180 kept</span>
+                        <span>Today</span>
+                      </div>
+                    </div>
+
+                    <div class="a-actions">
+                      <button type="button" class="a-btn-primary">Cancel withdrawal</button>
+                      <button type="button" class="a-btn-secondary">Keep waiting</button>
+                    </div>
+
+                    <footer class="cg-footer">
+                      <a href="https://www.coingecko.com" target="_blank" rel="noopener">Data by CoinGecko</a>
+                      <span>Not financial advice</span>
+                    </footer>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         DIRECTION B — MINT PIGGY
+         =================================================================== -->
+    <section id="dir-b" class="dir-section dir-b">
+      <div class="dir-header">
+        <div>
+          <div class="dir-kicker">Direction B · Soft Pastel / Friendly</div>
+          <h3 class="dir-name">Mint Piggy</h3>
+          <p class="dir-mood">Approachable modern piggy bank — airy pale mint canvas, cushioned white cards, and warm rounded numerals.</p>
+        </div>
+
+        <div>
+          <div class="meta-label">Palette &amp; Typography</div>
+          <div class="swatch-grid">
+            <button type="button" class="swatch" data-hex="#EEF7F3"><span class="swatch-dot" style="background:#EEF7F3"></span>#EEF7F3</button>
+            <button type="button" class="swatch" data-hex="#FFFFFF"><span class="swatch-dot" style="background:#FFFFFF"></span>#FFFFFF</button>
+            <button type="button" class="swatch" data-hex="#142B24"><span class="swatch-dot" style="background:#142B24"></span>#142B24</button>
+            <button type="button" class="swatch" data-hex="#137454"><span class="swatch-dot" style="background:#137454"></span>#137454</button>
+            <button type="button" class="swatch" data-hex="#5B6AD0"><span class="swatch-dot" style="background:#5B6AD0"></span>#5B6AD0</button>
+          </div>
+          <div class="font-pair"><strong>Nunito</strong> (rounded display &amp; buttons) + <strong>DM Sans</strong> (clean UI copy)</div>
+        </div>
+
+        <div>
+          <div class="meta-label">Why it fits Slow Money</div>
+          <ul class="fit-list">
+            <li>Turns on-chain locking into a warm, everyday savings habit without feeling childish.</li>
+            <li>Soft pillow cards and pill controls make the 3-day pause feel supportive, never punitive.</li>
+            <li>Familiar consumer-finance friendliness lowers anxiety for non-DeFi savers.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="frames-scroller">
+        <div class="frames-row">
+          <!-- B1: HOME -->
+          <div class="frame-col">
+            <div class="frame-caption">01 · Home</div>
+            <div class="phone-wrap">
+              <div class="phone-bezel">
+                <div class="phone-screen">
+                  <div class="status-bar">
+                    <span>9:41</span>
+                    <span class="status-icons" aria-hidden="true">
+                      <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><rect x="1" y="7" width="2.5" height="4" rx="0.6"/><rect x="5" y="5" width="2.5" height="6" rx="0.6"/><rect x="9" y="3" width="2.5" height="8" rx="0.6"/><rect x="13" y="1" width="2.5" height="10" rx="0.6"/></svg>
+                      <svg width="20" height="11" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1" y="1.5" width="17" height="9" rx="2"/><rect x="3" y="3.5" width="11" height="5" rx="0.8" fill="currentColor" stroke="none"/><path d="M20 4.5v3" stroke-linecap="round"/></svg>
+                    </span>
+                  </div>
+                  <div class="b-pad">
+                    <div class="b-topbar">
+                      <span class="b-brand">Slow Money</span>
+                      <div class="b-pill-addr">
+                        <span class="b-demo-tag">Demo</span>
+                        <span>6acM…pZBb</span>
+                      </div>
+                    </div>
+
+                    <div class="b-hero-card">
+                      <div class="b-hero-label">Total saved</div>
+                      <div class="b-hero-total tabular">₺68.400</div>
+                    </div>
+
+                    <div class="b-jar-list">
+                      <div class="b-jar-card">
+                        <div class="ring-box" style="width:56px;height:56px;">
+                          <svg width="56" height="56" viewBox="0 0 56 56"><circle cx="28" cy="28" r="22" fill="none" stroke="#E0F0E8" stroke-width="6"/><circle cx="28" cy="28" r="22" fill="none" stroke="#137454" stroke-width="6" stroke-dasharray="138.23" stroke-dashoffset="19.35" stroke-linecap="round"/></svg>
+                          <span class="ring-pct">86%</span>
+                        </div>
+                        <div class="b-jar-info">
+                          <div class="b-jar-name">Emergency fund</div>
+                          <div class="b-jar-meta"><strong>₺34.200</strong> of ₺40.000 · USDC · 3d</div>
+                        </div>
+                      </div>
+
+                      <div class="b-jar-card">
+                        <div class="ring-box" style="width:56px;height:56px;">
+                          <svg width="56" height="56" viewBox="0 0 56 56"><circle cx="28" cy="28" r="22" fill="none" stroke="#E0F0E8" stroke-width="6"/><circle cx="28" cy="28" r="22" fill="none" stroke="#137454" stroke-width="6" stroke-dasharray="138.23" stroke-dashoffset="33.17" stroke-linecap="round"/></svg>
+                          <span class="ring-pct">76%</span>
+                        </div>
+                        <div class="b-jar-info">
+                          <div class="b-jar-name">Summer trip</div>
+                          <div class="b-jar-meta"><strong>₺22.800</strong> of ₺30.000 · XAUt0 · 7d</div>
+                        </div>
+                      </div>
+
+                      <div class="b-jar-card">
+                        <div class="ring-box" style="width:56px;height:56px;">
+                          <svg width="56" height="56" viewBox="0 0 56 56"><circle cx="28" cy="28" r="22" fill="none" stroke="#E0F0E8" stroke-width="6"/><circle cx="28" cy="28" r="22" fill="none" stroke="#5B6AD0" stroke-width="6" stroke-dasharray="138.23" stroke-dashoffset="74.64" stroke-linecap="round"/></svg>
+                          <span class="ring-pct">46%</span>
+                        </div>
+                        <div class="b-jar-info">
+                          <div class="b-jar-name">New laptop</div>
+                          <div class="b-jar-meta"><strong>₺11.400</strong> of ₺25.000 · PAXG · 24h</div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="b-actions">
+                      <button type="button" class="b-btn-primary">+ New jar</button>
+                    </div>
+
+                    <footer class="cg-footer">
+                      <a href="https://www.coingecko.com" target="_blank" rel="noopener">Data by CoinGecko</a>
+                      <span>Not financial advice</span>
+                    </footer>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- B2: CREATE JAR -->
+          <div class="frame-col">
+            <div class="frame-caption">02 · Create jar</div>
+            <div class="phone-wrap">
+              <div class="phone-bezel">
+                <div class="phone-screen">
+                  <div class="status-bar">
+                    <span>9:41</span>
+                    <span class="status-icons" aria-hidden="true">
+                      <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><rect x="1" y="7" width="2.5" height="4" rx="0.6"/><rect x="5" y="5" width="2.5" height="6" rx="0.6"/><rect x="9" y="3" width="2.5" height="8" rx="0.6"/><rect x="13" y="1" width="2.5" height="10" rx="0.6"/></svg>
+                      <svg width="20" height="11" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1" y="1.5" width="17" height="9" rx="2"/><rect x="3" y="3.5" width="11" height="5" rx="0.8" fill="currentColor" stroke="none"/><path d="M20 4.5v3" stroke-linecap="round"/></svg>
+                    </span>
+                  </div>
+                  <div class="b-pad" data-create-form>
+                    <div class="b-topbar">
+                      <button type="button" class="b-back" aria-label="Back">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                      </button>
+                      <span class="b-brand">New jar</span>
+                      <span class="b-pill-addr"><span class="b-demo-tag">Demo</span></span>
+                    </div>
+
+                    <div class="b-form-card">
+                      <div>
+                        <div class="b-field-label"><span>Jar name</span></div>
+                        <input type="text" class="b-input" value="Emergency fund" aria-label="Jar name" />
+                      </div>
+
+                      <div>
+                        <div class="b-field-label">
+                          <span>Goal (TRY)</span>
+                          <span data-conv>≈ 1.048 USDC</span>
+                        </div>
+                        <input type="text" class="b-input tabular" value="₺40.000" aria-label="TRY goal" />
+                      </div>
+
+                      <div>
+                        <div class="b-field-label"><span>Asset</span></div>
+                        <div class="b-pill-group" data-asset-group>
+                          <button type="button" class="b-pill-opt active" data-asset="USDC">USDC</button>
+                          <button type="button" class="b-pill-opt" data-asset="XAUt0">XAUt0</button>
+                          <button type="button" class="b-pill-opt" data-asset="PAXG">PAXG</button>
+                        </div>
+                      </div>
+
+                      <div>
+                        <div class="b-field-label"><span>Withdrawal delay</span></div>
+                        <div class="b-pill-group" data-delay-group>
+                          <button type="button" class="b-pill-opt" data-delay="24h">24h</button>
+                          <button type="button" class="b-pill-opt active" data-delay="3d">3d</button>
+                          <button type="button" class="b-pill-opt" data-delay="7d">7d</button>
+                        </div>
+                      </div>
+
+                      <div class="b-demo-box">
+                        <span>Demo · devnet</span>
+                        <div class="b-demo-pills" data-demo-group>
+                          <button type="button" class="b-mini-pill" data-delay="1m">1m</button>
+                          <button type="button" class="b-mini-pill" data-delay="3m">3m</button>
+                          <button type="button" class="b-mini-pill" data-delay="5m">5m</button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <p class="b-note">Delay can't be shortened after you create this jar.</p>
+
+                    <div class="b-actions">
+                      <button type="button" class="b-btn-primary">Create jar</button>
+                    </div>
+
+                    <footer class="cg-footer">
+                      <a href="https://www.coingecko.com" target="_blank" rel="noopener">Data by CoinGecko</a>
+                      <span>Not financial advice</span>
+                    </footer>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- B3: WITHDRAWAL COUNTDOWN -->
+          <div class="frame-col">
+            <div class="frame-caption">03 · Withdrawal countdown</div>
+            <div class="phone-wrap">
+              <div class="phone-bezel">
+                <div class="phone-screen">
+                  <div class="status-bar">
+                    <span>9:41</span>
+                    <span class="status-icons" aria-hidden="true">
+                      <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><rect x="1" y="7" width="2.5" height="4" rx="0.6"/><rect x="5" y="5" width="2.5" height="6" rx="0.6"/><rect x="9" y="3" width="2.5" height="8" rx="0.6"/><rect x="13" y="1" width="2.5" height="10" rx="0.6"/></svg>
+                      <svg width="20" height="11" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1" y="1.5" width="17" height="9" rx="2"/><rect x="3" y="3.5" width="11" height="5" rx="0.8" fill="currentColor" stroke="none"/><path d="M20 4.5v3" stroke-linecap="round"/></svg>
+                    </span>
+                  </div>
+                  <div class="b-pad">
+                    <div class="b-topbar">
+                      <button type="button" class="b-back" aria-label="Back">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                      </button>
+                      <span class="b-brand">Emergency fund</span>
+                      <span class="b-pill-addr"><span class="b-demo-tag">Demo</span></span>
+                    </div>
+
+                    <div class="b-timer-card">
+                      <div class="b-hero-label">Unlocks in</div>
+                      <div class="b-timer-ring">
+                        <div class="b-clock tabular">2d 14h 38m</div>
+                      </div>
+                      <div class="b-clock-sub">Ready Dec 15, 14:30</div>
+                    </div>
+
+                    <div class="b-whatif-card">
+                      <div class="b-whatif-head">What if you hadn't touched it?</div>
+                      <div class="b-stats">
+                        <div class="b-stat">
+                          <div class="b-stat-label">Value kept</div>
+                          <div class="b-stat-val kept tabular">₺42.180</div>
+                        </div>
+                        <div class="b-stat">
+                          <div class="b-stat-label">If withdrawn</div>
+                          <div class="b-stat-val tabular">₺40.000</div>
+                        </div>
+                      </div>
+
+                      <svg width="314" height="84" viewBox="0 0 314 84" fill="none" aria-label="30-day comparison chart">
+                        <defs>
+                          <linearGradient id="mintFill" x1="0" y1="0" x2="0" y2="84" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#137454" stop-opacity="0.18"/>
+                            <stop offset="100%" stop-color="#137454" stop-opacity="0"/>
+                          </linearGradient>
+                        </defs>
+                        <path d="M0 64 C48 60 88 58 134 48 C184 38 242 26 314 14 L314 84 L0 84 Z" fill="url(#mintFill)"/>
+                        <line x1="0" y1="64" x2="314" y2="64" stroke="#5B6AD0" stroke-width="1.8" stroke-dasharray="5 5" stroke-linecap="round"/>
+                        <path d="M0 64 C48 60 88 58 134 48 C184 38 242 26 314 14" stroke="#137454" stroke-width="3" stroke-linecap="round"/>
+                        <circle cx="314" cy="14" r="4.5" fill="#137454"/>
+                      </svg>
+                    </div>
+
+                    <div class="b-actions">
+                      <button type="button" class="b-btn-primary">Cancel withdrawal</button>
+                      <button type="button" class="b-btn-secondary">Keep waiting</button>
+                    </div>
+
+                    <footer class="cg-footer">
+                      <a href="https://www.coingecko.com" target="_blank" rel="noopener">Data by CoinGecko</a>
+                      <span>Not financial advice</span>
+                    </footer>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         DIRECTION C — ABYSSAL
+         =================================================================== -->
+    <section id="dir-c" class="dir-section dir-c">
+      <div class="dir-header">
+        <div>
+          <div class="dir-kicker">Direction C · Deep Ocean / Dark Minimal</div>
+          <h3 class="dir-name">Abyssal</h3>
+          <p class="dir-mood">Still deep-water dark mode for Seeker's AMOLED screen — abyssal teal, sparse translucent glass, and monospace numerals.</p>
+        </div>
+
+        <div>
+          <div class="meta-label">Palette &amp; Typography</div>
+          <div class="swatch-grid">
+            <button type="button" class="swatch" data-hex="#07161B"><span class="swatch-dot" style="background:#07161B"></span>#07161B</button>
+            <button type="button" class="swatch" data-hex="#0F2730"><span class="swatch-dot" style="background:#0F2730"></span>#0F2730</button>
+            <button type="button" class="swatch" data-hex="#EDF7F6"><span class="swatch-dot" style="background:#EDF7F6"></span>#EDF7F6</button>
+            <button type="button" class="swatch" data-hex="#4FD1C5"><span class="swatch-dot" style="background:#4FD1C5"></span>#4FD1C5</button>
+            <button type="button" class="swatch" data-hex="#F28B7D"><span class="swatch-dot" style="background:#F28B7D"></span>#F28B7D</button>
+          </div>
+          <div class="font-pair"><strong>Space Grotesk</strong> (headings &amp; UI) + <strong>JetBrains Mono</strong> (all TRY figures &amp; countdown)</div>
+        </div>
+
+        <div>
+          <div class="meta-label">Why it fits Slow Money</div>
+          <ul class="fit-list">
+            <li>AMOLED-native deep ocean canvas feels serene at night without harsh pure-black smearing.</li>
+            <li>Aqua + muted reef coral brings calm clarity with zero gold, zero neon, and zero trading-casino glare.</li>
+            <li>Monospace numerals give balances and countdowns quiet instrument-grade precision.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="frames-scroller">
+        <div class="frames-row">
+          <!-- C1: HOME -->
+          <div class="frame-col">
+            <div class="frame-caption">01 · Home</div>
+            <div class="phone-wrap">
+              <div class="phone-bezel">
+                <div class="phone-screen">
+                  <div class="status-bar">
+                    <span>9:41</span>
+                    <span class="status-icons" aria-hidden="true">
+                      <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><rect x="1" y="7" width="2.5" height="4" rx="0.6"/><rect x="5" y="5" width="2.5" height="6" rx="0.6"/><rect x="9" y="3" width="2.5" height="8" rx="0.6"/><rect x="13" y="1" width="2.5" height="10" rx="0.6"/></svg>
+                      <svg width="20" height="11" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1" y="1.5" width="17" height="9" rx="2"/><rect x="3" y="3.5" width="11" height="5" rx="0.8" fill="currentColor" stroke="none"/><path d="M20 4.5v3" stroke-linecap="round"/></svg>
+                    </span>
+                  </div>
+                  <div class="c-pad">
+                    <div class="c-topbar">
+                      <span class="c-brand">Slow Money</span>
+                      <div class="c-top-meta">
+                        <span class="c-demo">Demo</span>
+                        <span>6acM…pZBb</span>
+                      </div>
+                    </div>
+
+                    <div class="c-hero">
+                      <div class="c-kicker">Total saved</div>
+                      <div class="c-total tabular">₺68.400</div>
+                    </div>
+
+                    <div class="c-jar-list">
+                      <div class="c-glass-card">
+                        <div>
+                          <div class="c-jar-name">Emergency fund</div>
+                          <div class="c-jar-sub"><strong>₺34.200</strong> / ₺40.000 · USDC · 3d</div>
+                        </div>
+                        <div class="ring-box" style="width:52px;height:52px;">
+                          <svg width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="21" fill="none" stroke="rgba(142,179,186,0.18)" stroke-width="3.5"/><circle cx="26" cy="26" r="21" fill="none" stroke="#4FD1C5" stroke-width="3.5" stroke-dasharray="131.95" stroke-dashoffset="18.47" stroke-linecap="round"/></svg>
+                          <span class="ring-pct">86%</span>
+                        </div>
+                      </div>
+
+                      <div class="c-glass-card">
+                        <div>
+                          <div class="c-jar-name">Summer trip</div>
+                          <div class="c-jar-sub"><strong>₺22.800</strong> / ₺30.000 · XAUt0 · 7d</div>
+                        </div>
+                        <div class="ring-box" style="width:52px;height:52px;">
+                          <svg width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="21" fill="none" stroke="rgba(142,179,186,0.18)" stroke-width="3.5"/><circle cx="26" cy="26" r="21" fill="none" stroke="#4FD1C5" stroke-width="3.5" stroke-dasharray="131.95" stroke-dashoffset="31.67" stroke-linecap="round"/></svg>
+                          <span class="ring-pct">76%</span>
+                        </div>
+                      </div>
+
+                      <div class="c-glass-card">
+                        <div>
+                          <div class="c-jar-name">New laptop</div>
+                          <div class="c-jar-sub"><strong>₺11.400</strong> / ₺25.000 · PAXG · 24h</div>
+                        </div>
+                        <div class="ring-box" style="width:52px;height:52px;">
+                          <svg width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="21" fill="none" stroke="rgba(142,179,186,0.18)" stroke-width="3.5"/><circle cx="26" cy="26" r="21" fill="none" stroke="#4FD1C5" stroke-width="3.5" stroke-dasharray="131.95" stroke-dashoffset="71.25" stroke-linecap="round"/></svg>
+                          <span class="ring-pct">46%</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="c-actions">
+                      <button type="button" class="c-btn-primary">New jar</button>
+                    </div>
+
+                    <footer class="cg-footer">
+                      <a href="https://www.coingecko.com" target="_blank" rel="noopener">Data by CoinGecko</a>
+                      <span>Not financial advice</span>
+                    </footer>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- C2: CREATE JAR -->
+          <div class="frame-col">
+            <div class="frame-caption">02 · Create jar</div>
+            <div class="phone-wrap">
+              <div class="phone-bezel">
+                <div class="phone-screen">
+                  <div class="status-bar">
+                    <span>9:41</span>
+                    <span class="status-icons" aria-hidden="true">
+                      <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><rect x="1" y="7" width="2.5" height="4" rx="0.6"/><rect x="5" y="5" width="2.5" height="6" rx="0.6"/><rect x="9" y="3" width="2.5" height="8" rx="0.6"/><rect x="13" y="1" width="2.5" height="10" rx="0.6"/></svg>
+                      <svg width="20" height="11" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1" y="1.5" width="17" height="9" rx="2"/><rect x="3" y="3.5" width="11" height="5" rx="0.8" fill="currentColor" stroke="none"/><path d="M20 4.5v3" stroke-linecap="round"/></svg>
+                    </span>
+                  </div>
+                  <div class="c-pad" data-create-form>
+                    <div class="c-topbar">
+                      <button type="button" class="c-back" aria-label="Back">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                      </button>
+                      <span class="c-brand">New jar</span>
+                      <span class="c-top-meta"><span class="c-demo">Demo</span></span>
+                    </div>
+
+                    <div class="c-field">
+                      <div class="c-label"><span>Name</span></div>
+                      <input type="text" class="c-input text-val" value="Emergency fund" aria-label="Jar name" />
+                    </div>
+
+                    <div class="c-field">
+                      <div class="c-label">
+                        <span>Goal (TRY)</span>
+                        <span class="mono" data-conv>≈ 1.048 USDC</span>
+                      </div>
+                      <input type="text" class="c-input tabular" value="₺40.000" aria-label="TRY goal" />
+                    </div>
+
+                    <div class="c-field">
+                      <div class="c-label"><span>Asset</span></div>
+                      <div class="c-seg" data-asset-group>
+                        <button type="button" class="c-seg-btn active" data-asset="USDC">USDC</button>
+                        <button type="button" class="c-seg-btn" data-asset="XAUt0">XAUt0</button>
+                        <button type="button" class="c-seg-btn" data-asset="PAXG">PAXG</button>
+                      </div>
+                    </div>
+
+                    <div class="c-field">
+                      <div class="c-label"><span>Withdrawal delay</span></div>
+                      <div class="c-seg" data-delay-group>
+                        <button type="button" class="c-seg-btn" data-delay="24h">24h</button>
+                        <button type="button" class="c-seg-btn active" data-delay="3d">3d</button>
+                        <button type="button" class="c-seg-btn" data-delay="7d">7d</button>
+                      </div>
+
+                      <div class="c-demo-strip">
+                        <span>Demo · devnet</span>
+                        <div class="c-demo-btns" data-demo-group>
+                          <button type="button" class="c-mini-btn" data-delay="1m">1m</button>
+                          <button type="button" class="c-mini-btn" data-delay="3m">3m</button>
+                          <button type="button" class="c-mini-btn" data-delay="5m">5m</button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="c-note">Delay is locked on-chain and can't be shortened later.</div>
+
+                    <div class="c-actions">
+                      <button type="button" class="c-btn-primary">Create jar</button>
+                    </div>
+
+                    <footer class="cg-footer">
+                      <a href="https://www.coingecko.com" target="_blank" rel="noopener">Data by CoinGecko</a>
+                      <span>Not financial advice</span>
+                    </footer>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- C3: WITHDRAWAL COUNTDOWN -->
+          <div class="frame-col">
+            <div class="frame-caption">03 · Withdrawal countdown</div>
+            <div class="phone-wrap">
+              <div class="phone-bezel">
+                <div class="phone-screen">
+                  <div class="status-bar">
+                    <span>9:41</span>
+                    <span class="status-icons" aria-hidden="true">
+                      <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><rect x="1" y="7" width="2.5" height="4" rx="0.6"/><rect x="5" y="5" width="2.5" height="6" rx="0.6"/><rect x="9" y="3" width="2.5" height="8" rx="0.6"/><rect x="13" y="1" width="2.5" height="10" rx="0.6"/></svg>
+                      <svg width="20" height="11" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1" y="1.5" width="17" height="9" rx="2"/><rect x="3" y="3.5" width="11" height="5" rx="0.8" fill="currentColor" stroke="none"/><path d="M20 4.5v3" stroke-linecap="round"/></svg>
+                    </span>
+                  </div>
+                  <div class="c-pad">
+                    <div class="c-topbar">
+                      <button type="button" class="c-back" aria-label="Back">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                      </button>
+                      <span class="c-brand">Emergency fund</span>
+                      <span class="c-top-meta"><span class="c-demo">Demo</span></span>
+                    </div>
+
+                    <div class="c-orbital">
+                      <div class="c-clock-ring">
+                        <svg width="184" height="184" viewBox="0 0 184 184">
+                          <circle cx="92" cy="92" r="84" fill="none" stroke="rgba(142,179,186,0.16)" stroke-width="4"/>
+                          <circle cx="92" cy="92" r="84" fill="none" stroke="#F28B7D" stroke-width="4" stroke-dasharray="527.79" stroke-dashoffset="168" stroke-linecap="round"/>
+                        </svg>
+                        <div class="c-clock-inner">
+                          <div class="c-clock-lbl">Unlocks in</div>
+                          <div class="c-clock-val tabular">2d 14h 38m</div>
+                          <div class="c-clock-date">Dec 15 · 14:30</div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="c-whatif">
+                      <div class="c-whatif-title">What if you hadn't touched it?</div>
+                      <div class="c-comp-row">
+                        <div>
+                          <div class="c-comp-lbl">Kept (30d)</div>
+                          <div class="c-comp-num kept tabular">₺42.180</div>
+                        </div>
+                        <div style="text-align:right;">
+                          <div class="c-comp-lbl">If withdrawn</div>
+                          <div class="c-comp-num tabular">₺40.000</div>
+                        </div>
+                      </div>
+
+                      <svg width="312" height="72" viewBox="0 0 312 72" fill="none" aria-label="30-day comparison chart">
+                        <line x1="0" y1="54" x2="312" y2="54" stroke="#F28B7D" stroke-opacity="0.7" stroke-width="1.5" stroke-dasharray="4 4"/>
+                        <path d="M0 54 L46 50 L92 52 L140 42 L188 38 L236 27 L278 18 L312 12" stroke="#4FD1C5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="312" cy="12" r="3.5" fill="#4FD1C5"/>
+                      </svg>
+                    </div>
+
+                    <div class="c-actions">
+                      <button type="button" class="c-btn-primary">Cancel withdrawal</button>
+                      <button type="button" class="c-btn-secondary">Keep waiting</button>
+                    </div>
+
+                    <footer class="cg-footer">
+                      <a href="https://www.coingecko.com" target="_blank" rel="noopener">Data by CoinGecko</a>
+                      <span>Not financial advice</span>
+                    </footer>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         DIRECTION D — POSTER BLOCK
+         =================================================================== -->
+    <section id="dir-d" class="dir-section dir-d">
+      <div class="dir-header">
+        <div>
+          <div class="dir-kicker">Direction D · Bold Editorial / Color-Block</div>
+          <h3 class="dir-name">Poster Block</h3>
+          <p class="dir-mood">Confident flat color fields — vermilion and ink-black blocks, oversized display type, and sharp high-contrast structure.</p>
+        </div>
+
+        <div>
+          <div class="meta-label">Palette &amp; Typography</div>
+          <div class="swatch-grid">
+            <button type="button" class="swatch" data-hex="#F7F6F2"><span class="swatch-dot" style="background:#F7F6F2"></span>#F7F6F2</button>
+            <button type="button" class="swatch" data-hex="#C93022"><span class="swatch-dot" style="background:#C93022"></span>#C93022</button>
+            <button type="button" class="swatch" data-hex="#111111"><span class="swatch-dot" style="background:#111111"></span>#111111</button>
+            <button type="button" class="swatch" data-hex="#0B6E4F"><span class="swatch-dot" style="background:#0B6E4F"></span>#0B6E4F</button>
+            <button type="button" class="swatch" data-hex="#E6EAE8"><span class="swatch-dot" style="background:#E6EAE8"></span>#E6EAE8</button>
+          </div>
+          <div class="font-pair"><strong>Bricolage Grotesque</strong> (oversized display) + <strong>Plus Jakarta Sans</strong> (body &amp; controls)</div>
+        </div>
+
+        <div>
+          <div class="meta-label">Why it fits Slow Money</div>
+          <ul class="fit-list">
+            <li>Unmistakable in a hackathon demo — stands apart from every dark-mode crypto template instantly.</li>
+            <li>Flat color blocks create instant hierarchy without needing badges, labels, or shadows.</li>
+            <li>Gives the withdrawal pause unmistakable physical weight (black countdown block + red cancel action).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="frames-scroller">
+        <div class="frames-row">
+          <!-- D1: HOME -->
+          <div class="frame-col">
+            <div class="frame-caption">01 · Home</div>
+            <div class="phone-wrap">
+              <div class="phone-bezel">
+                <div class="phone-screen">
+                  <div class="d-top-block">
+                    <div class="status-bar">
+                      <span>9:41</span>
+                      <span class="status-icons" aria-hidden="true">
+                        <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><rect x="1" y="7" width="2.5" height="4" rx="0.6"/><rect x="5" y="5" width="2.5" height="6" rx="0.6"/><rect x="9" y="3" width="2.5" height="8" rx="0.6"/><rect x="13" y="1" width="2.5" height="10" rx="0.6"/></svg>
+                        <svg width="20" height="11" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1" y="1.5" width="17" height="9" rx="2"/><rect x="3" y="3.5" width="11" height="5" rx="0.8" fill="currentColor" stroke="none"/><path d="M20 4.5v3" stroke-linecap="round"/></svg>
+                      </span>
+                    </div>
+                    <div class="d-block-pad">
+                      <div class="d-topbar">
+                        <span class="d-brand">Slow Money</span>
+                        <div class="d-meta">
+                          <span>Demo</span>
+                          <span>6acM…pZBb</span>
+                        </div>
+                      </div>
+                      <div class="d-hero-lbl">Total saved</div>
+                      <div class="d-hero-total tabular">₺68.400</div>
+                      <button type="button" class="d-hero-cta">+ New jar</button>
+                    </div>
+                  </div>
+
+                  <div class="d-body">
+                    <div class="d-tile-stack">
+                      <div class="d-tile">
+                        <div>
+                          <div class="d-tile-name">Emergency fund</div>
+                          <div class="d-tile-sub"><strong>₺34.200</strong> / ₺40.000 · USDC · 3d</div>
+                        </div>
+                        <div class="ring-box" style="width:52px;height:52px;">
+                          <svg width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="21" fill="none" stroke="#E6EAE8" stroke-width="5"/><circle cx="26" cy="26" r="21" fill="none" stroke="#C93022" stroke-width="5" stroke-dasharray="131.95" stroke-dashoffset="18.47"/></svg>
+                          <span class="ring-pct">86%</span>
+                        </div>
+                      </div>
+
+                      <div class="d-tile tinted">
+                        <div>
+                          <div class="d-tile-name">Summer trip</div>
+                          <div class="d-tile-sub"><strong>₺22.800</strong> / ₺30.000 · XAUt0 · 7d</div>
+                        </div>
+                        <div class="ring-box" style="width:52px;height:52px;">
+                          <svg width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="21" fill="none" stroke="#D1D8D5" stroke-width="5"/><circle cx="26" cy="26" r="21" fill="none" stroke="#111111" stroke-width="5" stroke-dasharray="131.95" stroke-dashoffset="31.67"/></svg>
+                          <span class="ring-pct">76%</span>
+                        </div>
+                      </div>
+
+                      <div class="d-tile tinted">
+                        <div>
+                          <div class="d-tile-name">New laptop</div>
+                          <div class="d-tile-sub"><strong>₺11.400</strong> / ₺25.000 · PAXG · 24h</div>
+                        </div>
+                        <div class="ring-box" style="width:52px;height:52px;">
+                          <svg width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="21" fill="none" stroke="#D1D8D5" stroke-width="5"/><circle cx="26" cy="26" r="21" fill="none" stroke="#0B6E4F" stroke-width="5" stroke-dasharray="131.95" stroke-dashoffset="71.25"/></svg>
+                          <span class="ring-pct">46%</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <footer class="cg-footer" style="margin-top:auto;">
+                      <a href="https://www.coingecko.com" target="_blank" rel="noopener">Data by CoinGecko</a>
+                      <span>Not financial advice</span>
+                    </footer>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- D2: CREATE JAR -->
+          <div class="frame-col">
+            <div class="frame-caption">02 · Create jar</div>
+            <div class="phone-wrap">
+              <div class="phone-bezel">
+                <div class="phone-screen" data-create-form>
+                  <div class="d-top-block dark-block">
+                    <div class="status-bar">
+                      <span>9:41</span>
+                      <span class="status-icons" aria-hidden="true">
+                        <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><rect x="1" y="7" width="2.5" height="4" rx="0.6"/><rect x="5" y="5" width="2.5" height="6" rx="0.6"/><rect x="9" y="3" width="2.5" height="8" rx="0.6"/><rect x="13" y="1" width="2.5" height="10" rx="0.6"/></svg>
+                        <svg width="20" height="11" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1" y="1.5" width="17" height="9" rx="2"/><rect x="3" y="3.5" width="11" height="5" rx="0.8" fill="currentColor" stroke="none"/><path d="M20 4.5v3" stroke-linecap="round"/></svg>
+                      </span>
+                    </div>
+                    <div class="d-block-pad" style="padding-bottom:18px;">
+                      <div class="d-topbar" style="margin-bottom:8px;">
+                        <button type="button" class="d-back" aria-label="Back">
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                        </button>
+                        <span class="d-meta">Demo</span>
+                      </div>
+                      <div class="d-page-title">New jar</div>
+                    </div>
+                  </div>
+
+                  <div class="d-body">
+                    <div class="d-field">
+                      <div class="d-label"><span>Name</span></div>
+                      <input type="text" class="d-input" value="Emergency fund" aria-label="Jar name" />
+                    </div>
+
+                    <div class="d-field">
+                      <div class="d-label">
+                        <span>Goal (TRY)</span>
+                        <span class="muted" data-conv>≈ 1.048 USDC</span>
+                      </div>
+                      <input type="text" class="d-input tabular" value="₺40.000" aria-label="TRY goal" />
+                    </div>
+
+                    <div class="d-field">
+                      <div class="d-label"><span>Asset</span></div>
+                      <div class="d-seg" data-asset-group>
+                        <button type="button" class="d-seg-btn active" data-asset="USDC">USDC</button>
+                        <button type="button" class="d-seg-btn" data-asset="XAUt0">XAUt0</button>
+                        <button type="button" class="d-seg-btn" data-asset="PAXG">PAXG</button>
+                      </div>
+                    </div>
+
+                    <div class="d-field">
+                      <div class="d-label"><span>Withdrawal delay</span></div>
+                      <div class="d-seg" data-delay-group>
+                        <button type="button" class="d-seg-btn" data-delay="24h">24h</button>
+                        <button type="button" class="d-seg-btn active" data-delay="3d">3d</button>
+                        <button type="button" class="d-seg-btn" data-delay="7d">7d</button>
+                      </div>
+
+                      <div class="d-demo-band">
+                        <span>Demo · devnet</span>
+                        <div class="d-demo-btns" data-demo-group>
+                          <button type="button" class="d-mini-btn" data-delay="1m">1m</button>
+                          <button type="button" class="d-mini-btn" data-delay="3m">3m</button>
+                          <button type="button" class="d-mini-btn" data-delay="5m">5m</button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <p class="d-note">Delay can't be shortened once set.</p>
+
+                    <div class="d-actions">
+                      <button type="button" class="d-btn-red">Create jar</button>
+                    </div>
+
+                    <footer class="cg-footer">
+                      <a href="https://www.coingecko.com" target="_blank" rel="noopener">Data by CoinGecko</a>
+                      <span>Not financial advice</span>
+                    </footer>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- D3: WITHDRAWAL COUNTDOWN -->
+          <div class="frame-col">
+            <div class="frame-caption">03 · Withdrawal countdown</div>
+            <div class="phone-wrap">
+              <div class="phone-bezel">
+                <div class="phone-screen">
+                  <div class="d-top-block dark-block">
+                    <div class="status-bar">
+                      <span>9:41</span>
+                      <span class="status-icons" aria-hidden="true">
+                        <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><rect x="1" y="7" width="2.5" height="4" rx="0.6"/><rect x="5" y="5" width="2.5" height="6" rx="0.6"/><rect x="9" y="3" width="2.5" height="8" rx="0.6"/><rect x="13" y="1" width="2.5" height="10" rx="0.6"/></svg>
+                        <svg width="20" height="11" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1" y="1.5" width="17" height="9" rx="2"/><rect x="3" y="3.5" width="11" height="5" rx="0.8" fill="currentColor" stroke="none"/><path d="M20 4.5v3" stroke-linecap="round"/></svg>
+                      </span>
+                    </div>
+                    <div class="d-block-pad">
+                      <div class="d-topbar" style="margin-bottom:10px;">
+                        <button type="button" class="d-back" aria-label="Back">
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                        </button>
+                        <span class="d-brand">Emergency fund</span>
+                        <span class="d-meta">Demo</span>
+                      </div>
+                      <div class="d-hero-lbl">Unlocks in</div>
+                      <div class="d-clock tabular">2d 14h 38m</div>
+                      <div class="d-clock-sub">Ready Dec 15, 14:30</div>
+                    </div>
+                  </div>
+
+                  <div class="d-body">
+                    <div class="d-whatif-head">What if you hadn't touched it?</div>
+                    <div class="d-split-blocks">
+                      <div class="d-kept-block">
+                        <div class="d-b-lbl">Kept (30d)</div>
+                        <div class="d-b-val tabular">₺42.180</div>
+                      </div>
+                      <div class="d-out-block">
+                        <div class="d-b-lbl">If withdrawn</div>
+                        <div class="d-b-val tabular">₺40.000</div>
+                      </div>
+                    </div>
+
+                    <div class="d-chart-box">
+                      <svg width="318" height="78" viewBox="0 0 318 78" fill="none" aria-label="30-day comparison chart">
+                        <line x1="0" y1="60" x2="318" y2="60" stroke="#7A7E7C" stroke-width="2" stroke-dasharray="5 5"/>
+                        <path d="M0 60 L54 54 L106 56 L160 44 L214 38 L266 24 L318 12" stroke="#0B6E4F" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter"/>
+                        <rect x="313" y="8" width="8" height="8" fill="#0B6E4F"/>
+                      </svg>
+                    </div>
+
+                    <div class="d-actions">
+                      <button type="button" class="d-btn-red">Cancel withdrawal</button>
+                      <button type="button" class="d-btn-outline">Keep waiting</button>
+                    </div>
+
+                    <footer class="cg-footer">
+                      <a href="https://www.coingecko.com" target="_blank" rel="noopener">Data by CoinGecko</a>
+                      <span>Not financial advice</span>
+                    </footer>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         COMPARISON TABLE & RECOMMENDATION
+         =================================================================== -->
+    <section id="compare" class="compare-section">
+      <h2>Comparison</h2>
+      <div class="table-wrap">
+        <table class="cmp-table">
+          <thead>
+            <tr>
+              <th>Direction</th>
+              <th>Readability</th>
+              <th>Calmness</th>
+              <th>Distinctiveness</th>
+              <th>RN Implementation Effort</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>A · Swiss Ledger</td>
+              <td><span class="rating">5/5</span>Highest contrast, crisp daylight legibility, effortless scannability.</td>
+              <td><span class="rating">5/5</span>Zero clutter, zero shadows; slows the eye naturally.</td>
+              <td><span class="rating">4/5</span>Quiet confidence; stands out by restraint in crypto.</td>
+              <td><span class="rating">Low</span>Hairlines, flat views, standard Inter + mono; fastest to ship cleanly on Android.</td>
+            </tr>
+            <tr>
+              <td>B · Mint Piggy</td>
+              <td><span class="rating">4.5/5</span>Clear hierarchy and soft cards, slightly softer contrast on mint tints.</td>
+              <td><span class="rating">4.5/5</span>Warm and reassuring; feels welcoming rather than clinical.</td>
+              <td><span class="rating">3.5/5</span>Friendly fintech vibe, closer to mainstream neobank apps.</td>
+              <td><span class="rating">Low–Med</span>Simple layout, but soft multi-layer shadows need careful Android elevation tuning.</td>
+            </tr>
+            <tr>
+              <td>C · Abyssal</td>
+              <td><span class="rating">4.5/5</span>Strong OLED contrast indoors; mono figures align cleanly.</td>
+              <td><span class="rating">4.5/5</span>Still, nocturnal, zero neon glare; strong fit for Seeker AMOLED.</td>
+              <td><span class="rating">4/5</span>Deep ocean teal + coral avoids cliché dark-crypto black/purple.</td>
+              <td><span class="rating">Medium</span>Translucent borders and subtle ambient glow require careful alpha/SVG handling.</td>
+            </tr>
+            <tr>
+              <td>D · Poster Block</td>
+              <td><span class="rating">4.5/5</span>Unmissable giant numerals and stark contrast, slightly intense in long sessions.</td>
+              <td><span class="rating">3/5</span>Energetic and assertive rather than meditative.</td>
+              <td><span class="rating">5/5</span>Immediately memorable in screenshots and hackathon judging.</td>
+              <td><span class="rating">Low</span>100% flat blocks and solid borders — zero shadows or blur primitives needed.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="rec-box">
+        <div class="rec-kicker">Recommendation</div>
+        <p class="rec-text">
+          <strong>Choose Direction A (Swiss Ledger)</strong> — it directly eliminates visual clutter with the cleanest typography and highest calm-to-clarity ratio while requiring the lowest React Native effort on Android before the hackathon deadline.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      // Scale toggle (100% vs Fit 3-up)
+      var scaleBtns = document.querySelectorAll('.scale-btn');
+      scaleBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          scaleBtns.forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          document.body.classList.toggle('compact-scale', btn.dataset.scale === '85');
+        });
+      });
+
+      // Swatch hex copy
+      document.querySelectorAll('.swatch').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var hex = btn.dataset.hex;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(hex).catch(function () {});
+          }
+          var orig = btn.innerHTML;
+          btn.innerHTML = '<span class="swatch-dot" style="background:' + hex + '"></span>Copied';
+          setTimeout(function () { btn.innerHTML = orig; }, 900);
+        });
+      });
+
+      // Interactive Asset & Delay pickers inside Create Jar frames
+      var convMap = {
+        USDC: '≈ 1.048 USDC',
+        XAUt0: '≈ 0.342 XAUt0',
+        PAXG: '≈ 0.341 PAXG'
+      };
+
+      document.querySelectorAll('[data-create-form]').forEach(function (form) {
+        var convEl = form.querySelector('[data-conv]');
+        var assetBtns = form.querySelectorAll('[data-asset-group] button');
+        assetBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            assetBtns.forEach(function (b) { b.classList.remove('active'); });
+            btn.classList.add('active');
+            if (convEl && convMap[btn.dataset.asset]) {
+              convEl.textContent = convMap[btn.dataset.asset];
+            }
+          });
+        });
+
+        var allDelayBtns = form.querySelectorAll('[data-delay-group] button, [data-demo-group] button');
+        allDelayBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            allDelayBtns.forEach(function (b) { b.classList.remove('active'); });
+            btn.classList.add('active');
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
