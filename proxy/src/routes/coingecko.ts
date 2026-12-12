@@ -8,6 +8,10 @@ import type {
   CgPricesResponse,
   CgSimplePriceEntry,
   CgUsageResponse,
+  CgWalletHolding,
+  CgWalletPnlResponse,
+  CgWalletPnlTokenStat,
+  CgWalletResponse,
   OhlcCandle,
   TimestampValuePoint,
 } from '../contract.js'
@@ -19,7 +23,10 @@ import {
   parseCurrencyList,
   parseMarketChartDays,
   parseOhlcDays,
+  parseOptionalIntInRange,
   parseSingleCurrency,
+  parseSolanaAddress,
+  parseWalletPnlSort,
 } from '../validation.js'
 
 type UpstreamSimplePriceResponse = Record<string, Record<string, number> | undefined>
@@ -36,8 +43,69 @@ interface UpstreamKeyUsageResponse {
   current_remaining_monthly_calls?: unknown
 }
 
+interface UpstreamWalletNetworkSummary {
+  network?: unknown
+  last_updated_at?: unknown
+}
+
+interface UpstreamWalletBalanceItem {
+  network?: unknown
+  address?: unknown
+  token_type?: unknown
+  name?: unknown
+  symbol?: unknown
+  decimals?: unknown
+  coingecko_coin_id?: unknown
+  balance_raw?: unknown
+  balance?: unknown
+  price_usd?: unknown
+  value_usd?: unknown
+  h24_price_change_percentage?: unknown
+  total_reserve_in_usd?: unknown
+}
+
+interface UpstreamWalletBalancesResponse {
+  data?: {
+    attributes?: {
+      total_value_usd?: unknown
+      total_holdings?: unknown
+      networks?: unknown
+      balances?: unknown
+    }
+  }
+}
+
+interface UpstreamWalletPnlTokenStat {
+  network?: unknown
+  address?: unknown
+  name?: unknown
+  symbol?: unknown
+  decimals?: unknown
+  realized_pnl_usd?: unknown
+  unrealized_pnl_usd?: unknown
+  average_buy_price_usd?: unknown
+  average_sell_price_usd?: unknown
+  total_buy_count?: unknown
+  total_sell_count?: unknown
+  total_buy_usd?: unknown
+  total_sell_usd?: unknown
+}
+
+interface UpstreamWalletPnlResponse {
+  data?: {
+    attributes?: {
+      total_realized_pnl_usd?: unknown
+      total_unrealized_pnl_usd?: unknown
+      total_tokens?: unknown
+      token_stats?: unknown
+    }
+  }
+}
+
 const USAGE_CACHE_KEY = 'cg:usage'
 const USAGE_CACHE_TTL_SECONDS = 60
+const WALLET_CACHE_TTL_SECONDS = 60
+const WALLET_PNL_CACHE_TTL_SECONDS = 300
 const DEMO_USAGE_NOTE =
   'CoinGecko API usage stats require a paid plan. Check the CoinGecko developer dashboard to monitor demo key usage.'
 
@@ -50,6 +118,34 @@ export interface CoinGeckoRouteDeps {
 
 function toFiniteNumberOrNull(value: unknown): number | null {
   return typeof value === 'number' && Number.isFinite(value) ? value : null
+}
+
+function toFiniteIntOrNull(value: unknown): number | null {
+  return typeof value === 'number' && Number.isInteger(value) ? value : null
+}
+
+function toParsedNumberOrNull(value: unknown): number | null {
+  if (typeof value === 'number') {
+    return Number.isFinite(value) ? value : null
+  }
+  if (typeof value === 'string') {
+    const trimmed = value.trim()
+    if (trimmed.length === 0) return null
+    const parsed = Number(trimmed)
+    return Number.isFinite(parsed) ? parsed : null
+  }
+  return null
+}
+
+function parseHoldingAmount(balance: unknown, balanceRaw: unknown, decimals: number | null): number | null {
+  const parsed = toParsedNumberOrNull(balance)
+  if (parsed !== null) return parsed
+  const raw = toParsedNumberOrNull(balanceRaw)
+  if (raw !== null && decimals !== null && decimals >= 0 && decimals <= 30) {
+    const scaled = raw / 10 ** decimals
+    return Number.isFinite(scaled) ? scaled : null
+  }
+  return null
 }
 
 function toNonEmptyStringOrNull(value: unknown): string | null {
@@ -370,6 +466,170 @@ export function createCoinGeckoRoutes({ config, cache, fetchFn, now = () => Date
     c.header('X-Cache', 'MISS')
     c.header('Cache-Control', `public, max-age=${USAGE_CACHE_TTL_SECONDS}`)
     return c.json<CgUsageResponse>({ ...payload, cached: false }, 200)
+  })
+
+  /**
+   * GET /cg/wallet?address=<solana-address>&page=1&per_page=50
+   * Upstream: GET /onchain/wallets/{address}/balances?networks=solana
+   */
+  app.get('/cg/wallet', async (c) => {
+    const apiKey = requireCoinGeckoKey(config)
+    const address = parseSolanaAddress(c.req.query('address'), 'address')
+    const rawPage = c.req.query('page')
+    const rawPerPage = c.req.query('per_page')
+    const page = parseOptionalIntInRange(rawPage, 'page', 1, 1000) ?? 1
+    const perPage = parseOptionalIntInRange(rawPerPage, 'per_page', 1, 100) ?? 50
+    const cacheKey = `cg:wallet:${address}:${page}:${perPage}`
+
+    const cachedPayload = cache.get(cacheKey) as Omit<CgWalletResponse, 'cached'> | undefined
+    if (cachedPayload) {
+      c.header('X-Cache', 'HIT')
+      c.header('Cache-Control', `private, max-age=${WALLET_CACHE_TTL_SECONDS}`)
+      return c.json<CgWalletResponse>({ ...cachedPayload, cached: true }, 200)
+    }
+
+    const searchParams = new URLSearchParams({ networks: 'solana' })
+    if (rawPage !== undefined && rawPage.trim().length > 0) {
+      searchParams.set('page', String(page))
+    }
+    if (rawPerPage !== undefined && rawPerPage.trim().length > 0) {
+      searchParams.set('per_page', String(perPage))
+    }
+
+    const url = `${config.coingeckoApiBase}/onchain/wallets/${encodeURIComponent(address)}/balances?${searchParams.toString()}`
+    const upstream = await fetchUpstreamJson<UpstreamWalletBalancesResponse>({
+      url,
+      method: 'GET',
+      headers: buildCoinGeckoHeaders(config, apiKey),
+      timeoutMs: config.upstreamTimeoutMs,
+      serviceName: 'CoinGecko',
+      fetchFn,
+    })
+
+    const attributes = upstream?.data?.attributes ?? {}
+    const networks = Array.isArray(attributes.networks) ? (attributes.networks as UpstreamWalletNetworkSummary[]) : []
+    const solanaNetwork = networks.find((item) => item && typeof item === 'object' && item.network === 'solana')
+    const firstNetwork = networks[0]
+    const lastUpdatedAt =
+      toNonEmptyStringOrNull(solanaNetwork?.last_updated_at) ?? toNonEmptyStringOrNull(firstNetwork?.last_updated_at)
+
+    const rawBalances = Array.isArray(attributes.balances) ? (attributes.balances as UpstreamWalletBalanceItem[]) : []
+    const holdings: CgWalletHolding[] = []
+    for (const item of rawBalances) {
+      if (!item || typeof item !== 'object') continue
+      const decimals = toFiniteIntOrNull(item.decimals)
+      holdings.push({
+        tokenAddress: toNonEmptyStringOrNull(item.address) ?? '',
+        symbol: toNonEmptyStringOrNull(item.symbol) ?? '',
+        name: toNonEmptyStringOrNull(item.name) ?? '',
+        tokenType: toNonEmptyStringOrNull(item.token_type) ?? 'unknown',
+        decimals,
+        coingeckoCoinId: toNonEmptyStringOrNull(item.coingecko_coin_id),
+        amount: parseHoldingAmount(item.balance, item.balance_raw, decimals),
+        priceUsd: toParsedNumberOrNull(item.price_usd),
+        valueUsd: toParsedNumberOrNull(item.value_usd),
+        change24hPct: toParsedNumberOrNull(item.h24_price_change_percentage),
+        totalReserveUsd: toParsedNumberOrNull(item.total_reserve_in_usd),
+      })
+    }
+
+    const payload: Omit<CgWalletResponse, 'cached'> = {
+      address,
+      network: 'solana',
+      totalValueUsd: toParsedNumberOrNull(attributes.total_value_usd) ?? 0,
+      totalHoldings: toFiniteIntOrNull(attributes.total_holdings) ?? holdings.length,
+      lastUpdatedAt,
+      page,
+      perPage,
+      holdings,
+    }
+    cache.set(cacheKey, payload, WALLET_CACHE_TTL_SECONDS)
+
+    c.header('X-Cache', 'MISS')
+    c.header('Cache-Control', `private, max-age=${WALLET_CACHE_TTL_SECONDS}`)
+    return c.json<CgWalletResponse>({ ...payload, cached: false }, 200)
+  })
+
+  /**
+   * GET /cg/wallet-pnl?address=<solana-address>&sort=...&page=1&per_page=100
+   * Upstream: GET /onchain/wallets/{address}/pnl?networks=solana
+   */
+  app.get('/cg/wallet-pnl', async (c) => {
+    const apiKey = requireCoinGeckoKey(config)
+    const address = parseSolanaAddress(c.req.query('address'), 'address')
+    const sort = parseWalletPnlSort(c.req.query('sort'))
+    const rawPage = c.req.query('page')
+    const rawPerPage = c.req.query('per_page')
+    const page = parseOptionalIntInRange(rawPage, 'page', 1, 1000) ?? 1
+    const perPage = parseOptionalIntInRange(rawPerPage, 'per_page', 1, 300) ?? 100
+    const cacheKey = `cg:wallet-pnl:${address}:${sort ?? 'default'}:${page}:${perPage}`
+
+    const cachedPayload = cache.get(cacheKey) as Omit<CgWalletPnlResponse, 'cached'> | undefined
+    if (cachedPayload) {
+      c.header('X-Cache', 'HIT')
+      c.header('Cache-Control', `private, max-age=${WALLET_PNL_CACHE_TTL_SECONDS}`)
+      return c.json<CgWalletPnlResponse>({ ...cachedPayload, cached: true }, 200)
+    }
+
+    const searchParams = new URLSearchParams({ networks: 'solana' })
+    if (sort) {
+      searchParams.set('sort', sort)
+    }
+    if (rawPage !== undefined && rawPage.trim().length > 0) {
+      searchParams.set('page', String(page))
+    }
+    if (rawPerPage !== undefined && rawPerPage.trim().length > 0) {
+      searchParams.set('per_page', String(perPage))
+    }
+
+    const url = `${config.coingeckoApiBase}/onchain/wallets/${encodeURIComponent(address)}/pnl?${searchParams.toString()}`
+    const upstream = await fetchUpstreamJson<UpstreamWalletPnlResponse>({
+      url,
+      method: 'GET',
+      headers: buildCoinGeckoHeaders(config, apiKey),
+      timeoutMs: config.upstreamTimeoutMs,
+      serviceName: 'CoinGecko',
+      fetchFn,
+    })
+
+    const attributes = upstream?.data?.attributes ?? {}
+    const rawStats = Array.isArray(attributes.token_stats)
+      ? (attributes.token_stats as UpstreamWalletPnlTokenStat[])
+      : []
+    const tokens: CgWalletPnlTokenStat[] = []
+    for (const item of rawStats) {
+      if (!item || typeof item !== 'object') continue
+      tokens.push({
+        tokenAddress: toNonEmptyStringOrNull(item.address) ?? '',
+        symbol: toNonEmptyStringOrNull(item.symbol) ?? '',
+        name: toNonEmptyStringOrNull(item.name) ?? '',
+        decimals: toFiniteIntOrNull(item.decimals),
+        realizedPnlUsd: toParsedNumberOrNull(item.realized_pnl_usd),
+        unrealizedPnlUsd: toParsedNumberOrNull(item.unrealized_pnl_usd),
+        averageBuyPriceUsd: toParsedNumberOrNull(item.average_buy_price_usd),
+        averageSellPriceUsd: toParsedNumberOrNull(item.average_sell_price_usd),
+        buyCount: toFiniteIntOrNull(item.total_buy_count) ?? 0,
+        sellCount: toFiniteIntOrNull(item.total_sell_count) ?? 0,
+        totalBuyUsd: toParsedNumberOrNull(item.total_buy_usd),
+        totalSellUsd: toParsedNumberOrNull(item.total_sell_usd),
+      })
+    }
+
+    const payload: Omit<CgWalletPnlResponse, 'cached'> = {
+      address,
+      network: 'solana',
+      totalRealizedPnlUsd: toParsedNumberOrNull(attributes.total_realized_pnl_usd) ?? 0,
+      totalUnrealizedPnlUsd: toParsedNumberOrNull(attributes.total_unrealized_pnl_usd) ?? 0,
+      totalTokens: toFiniteIntOrNull(attributes.total_tokens) ?? tokens.length,
+      page,
+      perPage,
+      tokens,
+    }
+    cache.set(cacheKey, payload, WALLET_PNL_CACHE_TTL_SECONDS)
+
+    c.header('X-Cache', 'MISS')
+    c.header('Cache-Control', `private, max-age=${WALLET_PNL_CACHE_TTL_SECONDS}`)
+    return c.json<CgWalletPnlResponse>({ ...payload, cached: false }, 200)
   })
 
   return app

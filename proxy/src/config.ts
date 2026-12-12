@@ -42,6 +42,7 @@ const envSchema = z.object({
   JUPITER_API_BASE: optionalHttpUrl,
   JUPITER_API_KEY: optionalTrimmedString,
   SOLANA_RPC_URL: optionalHttpUrl,
+  SOLANA_RPC_URL_MAINNET: optionalHttpUrl,
   CACHE_TTL_PRICES: positiveInt(15),
   CACHE_TTL_FIAT: positiveInt(300),
   CACHE_TTL_MARKET_CHART: positiveInt(1800),
@@ -63,6 +64,7 @@ export interface ProxyConfig {
   jupiterApiBase: string
   jupiterApiKey: string | undefined
   solanaRpcUrl: string | undefined
+  solanaRpcUrlMainnet: string | undefined
   cacheTtlPrices: number
   cacheTtlFiat: number
   cacheTtlMarketChart: number
@@ -106,6 +108,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     jupiterApiBase: stripTrailingSlashes(data.JUPITER_API_BASE ?? DEFAULT_JUPITER_BASE),
     jupiterApiKey: data.JUPITER_API_KEY,
     solanaRpcUrl: data.SOLANA_RPC_URL,
+    solanaRpcUrlMainnet: data.SOLANA_RPC_URL_MAINNET,
     cacheTtlPrices: data.CACHE_TTL_PRICES,
     cacheTtlFiat: data.CACHE_TTL_FIAT,
     cacheTtlMarketChart: data.CACHE_TTL_MARKET_CHART,

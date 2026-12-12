@@ -56,7 +56,11 @@ export async function fetchUpstreamJson<T = unknown>(options: UpstreamRequestOpt
   }
 
   if (!response.ok) {
-    const upstreamMessage = extractSafeUpstreamMessage(parsedBody)
+    const secretValues = Object.entries(options.headers)
+      .filter(([key]) => key.toLowerCase().includes('key') || key.toLowerCase() === 'authorization')
+      .map(([, value]) => value)
+      .filter((value) => value.length > 0)
+    const upstreamMessage = extractSafeUpstreamMessage(parsedBody, options.url, secretValues)
 
     if (response.status === 400) {
       throw new ProxyError(
@@ -80,20 +84,31 @@ export async function fetchUpstreamJson<T = unknown>(options: UpstreamRequestOpt
   return parsedBody as T
 }
 
-function extractSafeUpstreamMessage(body: unknown): string | undefined {
+export function redactSensitiveUrls(message: string, upstreamUrl?: string, secretValues: string[] = []): string {
+  let safe = upstreamUrl ? message.replaceAll(upstreamUrl, '[redacted-url]') : message
+  safe = safe.replace(/https?:\/\/\S+/gi, '[redacted-url]')
+  for (const secret of secretValues) {
+    if (secret.length > 0) {
+      safe = safe.replaceAll(secret, '[redacted]')
+    }
+  }
+  return safe
+}
+
+function extractSafeUpstreamMessage(body: unknown, upstreamUrl: string, secretValues: string[]): string | undefined {
   if (!body || typeof body !== 'object') return undefined
   const record = body as Record<string, unknown>
 
   if (typeof record.error === 'string' && record.error.trim().length > 0) {
-    return record.error.trim().slice(0, 200)
+    return redactSensitiveUrls(record.error.trim(), upstreamUrl, secretValues).slice(0, 200)
   }
   if (typeof record.message === 'string' && record.message.trim().length > 0) {
-    return record.message.trim().slice(0, 200)
+    return redactSensitiveUrls(record.message.trim(), upstreamUrl, secretValues).slice(0, 200)
   }
   if (record.error && typeof record.error === 'object') {
     const nested = record.error as Record<string, unknown>
     if (typeof nested.message === 'string' && nested.message.trim().length > 0) {
-      return nested.message.trim().slice(0, 200)
+      return redactSensitiveUrls(nested.message.trim(), upstreamUrl, secretValues).slice(0, 200)
     }
   }
   return undefined

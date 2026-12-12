@@ -31,7 +31,8 @@ serve(
       `[proxy] listening on http://localhost:${info.port} ` +
         `(coingecko=${Boolean(config.coingeckoApiKey)}, ` +
         `jupiter=${Boolean(config.jupiterApiKey)}, ` +
-        `rpc=${Boolean(config.solanaRpcUrl)})`,
+        `rpc=${Boolean(config.solanaRpcUrl)}, ` +
+        `rpcMainnet=${Boolean(config.solanaRpcUrlMainnet)})`,
     )
   },
 )
