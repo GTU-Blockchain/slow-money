@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
 import { AttributionFooter } from '@/src/components/ui/AttributionFooter'
-import { BottomSheet } from '@/src/components/ui/BottomSheet'
+import { BottomSheet, BottomSheetBody, BottomSheetFooter } from '@/src/components/ui/BottomSheet'
 import { Button } from '@/src/components/ui/Button'
 import { Icon } from '@/src/components/ui/Icon'
 import { Notice } from '@/src/components/ui/Notice'
@@ -48,7 +48,6 @@ export function DepositSheet({ deposit, jar, onClose, price, visible }: DepositS
       ) : (
         <DepositForm deposit={deposit} jar={jar} price={price} />
       )}
-      <AttributionFooter />
     </BottomSheet>
   )
 }
@@ -79,86 +78,91 @@ function DepositForm({ deposit, jar, price }: Pick<DepositSheetProps, 'deposit' 
 
   return (
     <>
-      <View style={styles.heading}>
-        <Text accessibilityRole="header" style={[styles.title, { color: theme.ink }]}>
-          Deposit to {jar.name}
-        </Text>
-        <Text style={[styles.small, { color: theme.muted }]}>
-          Leaves your wallet now, comes back after a {formatWait(jar.delaySeconds)}
-        </Text>
-      </View>
-
-      <View style={styles.amountBlock}>
-        <View style={styles.amountRow}>
-          <TextInput
-            accessibilityLabel={`Amount in ${assetLabel}`}
-            editable={!isSubmitting}
-            keyboardType="decimal-pad"
-            maxFontSizeMultiplier={1.1}
-            onChangeText={(text) => setAmount(sanitizeAmount(text, decimals))}
-            placeholder="0"
-            placeholderTextColor={theme.muted}
-            selectionColor={theme.progress}
-            style={[styles.amount, { color: theme.ink }]}
-            value={amount.replace('.', ',')}
-          />
-          <Text style={[styles.amountUnit, { color: theme.ink2 }]}>{assetLabel}</Text>
+      <BottomSheetBody>
+        <View style={styles.heading}>
+          <Text accessibilityRole="header" style={[styles.title, { color: theme.ink }]}>
+            Deposit to {jar.name}
+          </Text>
+          <Text style={[styles.small, { color: theme.muted }]}>
+            Leaves your wallet now, comes back after a {formatWait(jar.delaySeconds)}
+          </Text>
         </View>
-        <Text style={[styles.estimate, { color: theme.muted }]}>
-          {price === null
-            ? "Lira value isn't available right now"
-            : `≈ ${formatTry(toNumber(raw) * price)} · 1 ${assetLabel} ≈ ${formatTryPrice(price)}`}
-        </Text>
-      </View>
 
-      <View style={styles.presets}>
-        {presets.map(({ label, value }) => {
-          const selected = value === amount
-          return (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ selected }}
-              disabled={isSubmitting}
-              key={label}
-              onPress={() => setAmount(value)}
-              style={[
-                styles.preset,
-                selected ? { backgroundColor: theme.surface2, borderColor: theme.ink } : { borderColor: theme.line2 },
-              ]}
-            >
-              <Text style={[styles.presetText, { color: selected ? theme.ink : theme.ink2 }]}>{label}</Text>
-            </Pressable>
-          )
-        })}
-      </View>
-
-      <Text style={[styles.wallet, { color: isTooMuch ? theme.waiting : theme.muted }]}>
-        {walletRaw === null
-          ? 'In wallet: –'
-          : `${isTooMuch ? 'More than your wallet holds: ' : 'In wallet: '}${formatTokenAmount(
-              formatRawAmount(walletRaw, decimals),
-              jar.asset === 'USDC' ? 2 : 4,
-            )} ${assetLabel}`}
-      </Text>
-
-      {goal ? (
-        <View style={[styles.goal, { backgroundColor: theme.surface2 }]}>
-          <View style={styles.goalTop}>
-            <Text style={[styles.small, { color: theme.ink2 }]}>Goal after this deposit</Text>
-            <Text style={[styles.goalValue, { color: theme.ink }]}>
-              {goal.before}% → {goal.after}%
-            </Text>
+        <View style={styles.amountBlock}>
+          <View style={styles.amountRow}>
+            <TextInput
+              accessibilityLabel={`Amount in ${assetLabel}`}
+              editable={!isSubmitting}
+              keyboardType="decimal-pad"
+              maxFontSizeMultiplier={1.1}
+              onChangeText={(text) => setAmount(sanitizeAmount(text, decimals))}
+              placeholder="0"
+              placeholderTextColor={theme.muted}
+              selectionColor={theme.progress}
+              style={[styles.amount, { color: theme.ink }]}
+              value={amount.replace('.', ',')}
+            />
+            <Text style={[styles.amountUnit, { color: theme.ink2 }]}>{assetLabel}</Text>
           </View>
-          <View style={[styles.track, { backgroundColor: theme.line2 }]}>
-            <View style={[styles.bar, styles.barNext, { backgroundColor: theme.progress, width: `${goal.after}%` }]} />
-            <View style={[styles.bar, { backgroundColor: theme.progress, width: `${goal.before}%` }]} />
-          </View>
+          <Text style={[styles.estimate, { color: theme.muted }]}>
+            {price === null
+              ? "Lira value isn't available right now"
+              : `≈ ${formatTry(toNumber(raw) * price)} · 1 ${assetLabel} ≈ ${formatTryPrice(price)}`}
+          </Text>
         </View>
-      ) : null}
 
-      {error ? <Notice body={error} title="Couldn't make the deposit" /> : null}
+        <View style={styles.presets}>
+          {presets.map(({ label, value }) => {
+            const selected = value === amount
+            return (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ selected }}
+                disabled={isSubmitting}
+                key={label}
+                onPress={() => setAmount(value)}
+                style={[
+                  styles.preset,
+                  selected ? { backgroundColor: theme.surface2, borderColor: theme.ink } : { borderColor: theme.line2 },
+                ]}
+              >
+                <Text style={[styles.presetText, { color: selected ? theme.ink : theme.ink2 }]}>{label}</Text>
+              </Pressable>
+            )
+          })}
+        </View>
 
-      <View style={styles.actions}>
+        <Text style={[styles.wallet, { color: isTooMuch ? theme.waiting : theme.muted }]}>
+          {walletRaw === null
+            ? 'In wallet: –'
+            : `${isTooMuch ? 'More than your wallet holds: ' : 'In wallet: '}${formatTokenAmount(
+                formatRawAmount(walletRaw, decimals),
+                jar.asset === 'USDC' ? 2 : 4,
+              )} ${assetLabel}`}
+        </Text>
+
+        {goal ? (
+          <View style={[styles.goal, { backgroundColor: theme.surface2 }]}>
+            <View style={styles.goalTop}>
+              <Text style={[styles.small, { color: theme.ink2 }]}>Goal after this deposit</Text>
+              <Text style={[styles.goalValue, { color: theme.ink }]}>
+                {goal.before}% → {goal.after}%
+              </Text>
+            </View>
+            <View style={[styles.track, { backgroundColor: theme.line2 }]}>
+              <View
+                style={[styles.bar, styles.barNext, { backgroundColor: theme.progress, width: `${goal.after}%` }]}
+              />
+              <View style={[styles.bar, { backgroundColor: theme.progress, width: `${goal.before}%` }]} />
+            </View>
+          </View>
+        ) : null}
+
+        {error ? <Notice body={error} title="Couldn't make the deposit" /> : null}
+      </BottomSheetBody>
+
+      {/* Outside the scroll view so the keyboard never hides the button */}
+      <BottomSheetFooter>
         <Button
           disabled={raw === 0n || isTooMuch || isSubmitting}
           label={
@@ -173,7 +177,8 @@ function DepositForm({ deposit, jar, price }: Pick<DepositSheetProps, 'deposit' 
         <Text style={[styles.caption, { color: theme.muted }]}>
           Network fee ≈ 0,00001 SOL{appRuntimeConfig.cluster === 'devnet' ? ' · devnet test token' : ''}
         </Text>
-      </View>
+        <AttributionFooter />
+      </BottomSheetFooter>
     </>
   )
 }
@@ -206,52 +211,54 @@ function DepositDone({ jar, onDone, price, receipt }: DepositDoneProps) {
 
   return (
     <>
-      <View accessibilityLiveRegion="polite" style={styles.done}>
-        <View style={[styles.check, { borderColor: theme.progress }]}>
-          <Icon color={theme.progress} name="check" size={30} />
+      <BottomSheetBody>
+        <View accessibilityLiveRegion="polite" style={styles.done}>
+          <View style={[styles.check, { borderColor: theme.progress }]}>
+            <Icon color={theme.progress} name="check" size={30} />
+          </View>
+          <Text style={[styles.doneTitle, { color: theme.ink }]}>{amountLabel} saved</Text>
+          <Text style={[styles.doneBody, { color: theme.ink2 }]}>
+            {price === null ? `Added to ${jar.name}` : `≈ ${formatTry(lira(receipt.amountRaw))} added to ${jar.name}`}
+          </Text>
         </View>
-        <Text style={[styles.doneTitle, { color: theme.ink }]}>{amountLabel} saved</Text>
-        <Text style={[styles.doneBody, { color: theme.ink2 }]}>
-          {price === null ? `Added to ${jar.name}` : `≈ ${formatTry(lira(receipt.amountRaw))} added to ${jar.name}`}
-        </Text>
-      </View>
 
-      <View style={[styles.receipt, { backgroundColor: theme.surface2, borderColor: theme.line }]}>
-        {rows.map((row) => (
-          <View key={row.label} style={[styles.receiptRow, { borderBottomColor: theme.line }]}>
-            <Text style={[styles.receiptText, { color: theme.ink2 }]}>{row.label}</Text>
-            <Text style={[styles.receiptText, { color: theme.ink }]}>{row.value}</Text>
-          </View>
-        ))}
-        {signature ? (
-          <Pressable
-            accessibilityHint="Opens Solana Explorer"
-            accessibilityRole="link"
-            onPress={() => void openExplorerTx(signature)}
-            style={[styles.receiptRow, styles.receiptLast]}
-          >
-            <Text style={[styles.receiptText, { color: theme.ink2 }]}>Signature</Text>
-            <View style={styles.signature}>
-              <Text style={[styles.mono, { color: theme.ink }]}>{ellipsify(signature)}</Text>
-              <Icon color={theme.ink} name="external" size={14} />
+        <View style={[styles.receipt, { backgroundColor: theme.surface2, borderColor: theme.line }]}>
+          {rows.map((row) => (
+            <View key={row.label} style={[styles.receiptRow, { borderBottomColor: theme.line }]}>
+              <Text style={[styles.receiptText, { color: theme.ink2 }]}>{row.label}</Text>
+              <Text style={[styles.receiptText, { color: theme.ink }]}>{row.value}</Text>
             </View>
-          </Pressable>
-        ) : (
-          <View style={[styles.receiptRow, styles.receiptLast]}>
-            <Text style={[styles.receiptText, { color: theme.waiting }]}>Mock build, nothing was sent</Text>
-          </View>
-        )}
-      </View>
+          ))}
+          {signature ? (
+            <Pressable
+              accessibilityHint="Opens Solana Explorer"
+              accessibilityRole="link"
+              onPress={() => void openExplorerTx(signature)}
+              style={[styles.receiptRow, styles.receiptLast]}
+            >
+              <Text style={[styles.receiptText, { color: theme.ink2 }]}>Signature</Text>
+              <View style={styles.signature}>
+                <Text style={[styles.mono, { color: theme.ink }]}>{ellipsify(signature)}</Text>
+                <Icon color={theme.ink} name="external" size={14} />
+              </View>
+            </Pressable>
+          ) : (
+            <View style={[styles.receiptRow, styles.receiptLast]}>
+              <Text style={[styles.receiptText, { color: theme.waiting }]}>Mock build, nothing was sent</Text>
+            </View>
+          )}
+        </View>
+      </BottomSheetBody>
 
-      <Button label="Done" onPress={onDone} />
+      <BottomSheetFooter>
+        <Button label="Done" onPress={onDone} />
+        <AttributionFooter />
+      </BottomSheetFooter>
     </>
   )
 }
 
 const styles = StyleSheet.create({
-  actions: {
-    gap: 10,
-  },
   amount: {
     fontFamily: fonts.display,
     fontSize: 52,
