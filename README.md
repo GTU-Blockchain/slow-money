@@ -31,7 +31,7 @@ Slow Money is a native Android savings-jar app for **Solana Seeker** paired with
 - **UI v4 screen implementation:** Applying v4 styling and live on-chain jar list + TRY progress rings across Home, Create Jar / Review, Jar Detail, and Wallet screens.
 - **Withdrawal countdown & "What if you hadn't touched it?" flow:** Wiring `request_withdraw`, the 36-tick countdown Lock Dial, CoinGecko historical counterfactual comparison, local Android `"Still want it?"` notification, and `withdraw` / `cancel_withdraw` actions in the app (all 3 on-chain Anchor instructions are already live on devnet).
 - **Wallet X-Ray screen (`app/app/xray.tsx`):** Read-only mainnet wallet breakdown (stable/gold vs core vs speculative) and PnL via CoinGecko Onchain Wallets, with a prompt to seed a new jar.
-- **Optional / stretch (cut order in `docs/TODO.md`):** PAXG selector in mobile UI (on-chain verified), mainnet atomic Jupiter Swap V2 `/build` + `deposit` (min-out, guarded by `EXPO_PUBLIC_MAX_LIVE_USDC`), shareable "DCA vs panic" OHLC card, TRY on-ramp sandbox / exchange guide, and weekly savings reminder.
+- **Optional / stretch (cut order in `docs/TODO.md`):** shareable "DCA vs panic" OHLC card, TRY on-ramp sandbox / exchange guide, and weekly savings reminder.
 
 ---
 
@@ -147,10 +147,10 @@ All CoinGecko requests go strictly through `proxy/` (never directly from `app/`)
 |---|---|---|---|---|
 | `GET /cg/prices` | `GET /simple/price?ids={ids}&vs_currencies={vs}&include_24hr_change=true&include_last_updated_at=true` | Home (`Main`), Create Jar (`CreateJar`), Jar Detail (`JarDetail`), Deposit (`Deposit`), Unlock (`StillWant`) — live TRY & USD jar valuations and 24h change | `15 s` (`CACHE_TTL_PRICES`) | Live on Vercel |
 | `GET /cg/fiat` | `GET /simple/price?ids=usd-coin&vs_currencies={vs}&include_last_updated_at=true` | Home (`Main`), Create Jar (`CreateJar`) — USD ↔ TRY/EUR conversion for local-currency savings goals | `300 s` (`CACHE_TTL_FIAT`) | Live on Vercel |
-| `GET /cg/market-chart` | `GET /coins/{id}/market_chart?vs_currency={vs}&days={days}` | Jar Detail (`JarDetail` 7D/30D sparkline), Withdraw Countdown (`Countdown` — *"What if you hadn't touched it?"* counterfactual, *in progress*) | `1800 s` (`CACHE_TTL_MARKET_CHART`) | Live on Vercel |
+| `GET /cg/market-chart` | `GET /coins/{id}/market_chart?vs_currency={vs}&days={days}` | Jar Detail (`JarDetail` 7D/30D sparkline), Withdraw Countdown (`Countdown` — *"What if you hadn't touched it?"* counterfactual) | `1800 s` (`CACHE_TTL_MARKET_CHART`) | Live on Vercel |
 | `GET /cg/ohlc` | `GET /coins/{id}/ohlc?vs_currency={vs}&days={days}` | Shareable *"DCA vs panic"* card (*in progress / optional*) | `1800 s` (`CACHE_TTL_OHLC`) | Live on Vercel |
-| `GET /cg/wallet` | `GET /onchain/wallets/{address}/balances?networks=solana` *(Analyst+)* | Wallet X-Ray (`XRay` — read-only mainnet holdings breakdown, *in progress*) | `60 s` (fixed, `private`) | Code in PR #13 (pending Vercel keys) |
-| `GET /cg/wallet-pnl` | `GET /onchain/wallets/{address}/pnl?networks=solana` *(Analyst+)* | Wallet X-Ray (`XRay` — mainnet realized/unrealized PnL context, *in progress*) | `300 s` (fixed, `private`) | Code in PR #13 (pending Vercel keys) |
+| `GET /cg/wallet` | `GET /onchain/wallets/{address}/balances?networks=solana` *(Analyst+)* | Wallet X-Ray (`XRay` — read-only mainnet holdings breakdown) | `60 s` (fixed, `private`) | Live on Vercel |
+| `GET /cg/wallet-pnl` | `GET /onchain/wallets/{address}/pnl?networks=solana` *(Analyst+)* | Not used by the app yet (proxy route only) | `300 s` (fixed, `private`) | Live on Vercel |
 | `GET /cg/usage` | `GET /key` *(paid plans; graceful fallback on demo keys)* | Operator / CI credit-budget monitoring (not user-facing) | `60 s` (fixed) | Live on Vercel |
 
 **Verified CoinGecko coin IDs:** `USDC` → `usd-coin`, `XAUt0` → `tether-gold-tokens` (lists Solana mint `AymATz4…`), `PAXG` → `pax-gold`.
@@ -211,7 +211,7 @@ This information is factual and provided for transparency only; it is not invest
 
 Slow Money already displays savings goals and progress in the user's local currency via CoinGecko. Next, funding itself should move onto local-currency rails and single-transaction swaps:
 
-- **Mainnet atomic swap + deposit:** Single v0 transaction combining Jupiter Swap V2 `/build` (ExactIn, min-out `otherAmountThreshold`) + Anchor `deposit`, so users can move any wallet token into a jar in one MWA signature *(deferred from devnet because Jupiter lacks devnet liquidity; proxy route in PR #13)*.
+- **Mainnet atomic swap + deposit:** Single v0 transaction combining Jupiter Swap V2 `/build` (ExactIn, min-out `otherAmountThreshold`) + Anchor `deposit`, so users can move any wallet token into a jar in one MWA signature *(planned after the hackathon: Jupiter has no devnet liquidity and the program is not on mainnet yet. A read-only size test on mainnet routes fits swap + `deposit` in one v0 transaction, largest 1069 of 1232 bytes; see `docs/TECHNICAL.md`)*.
 - **Turkey:** TRY on-ramp → **BiLira (`TRYB`)** → swap into the jar asset once Solana liquidity for `TRYB` is deep enough *(omitted from MVP because `TRYB` returned no Jupiter routes and low daily volume in Dec 2026)*; until then, TRY → USDC via on-ramp partners or local exchanges.
 - **Eurozone:** **EURC** as both funding source and jar asset.
 - **Brazil:** **BRZ** (majority of supply on Solana) + PIX-connected on-ramps.
