@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
+import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
 import { AttributionFooter } from '@/src/components/ui/AttributionFooter'
 import { BottomSheet, BottomSheetBody, BottomSheetFooter } from '@/src/components/ui/BottomSheet'
 import { Button } from '@/src/components/ui/Button'
@@ -174,7 +174,10 @@ function DepositForm({ deposit, jar, price }: Pick<DepositSheetProps, 'deposit' 
                     ? 'Deposit'
                     : `Deposit ${formatTokenAmount(formatRawAmount(raw, decimals))} ${assetLabel}`
             }
-            onPress={() => submit(formatRawAmount(raw, decimals))}
+            onPress={() => {
+              Keyboard.dismiss()
+              submit(formatRawAmount(raw, decimals))
+            }}
           />
         )}
         <Text style={[styles.caption, { color: theme.muted }]}>
