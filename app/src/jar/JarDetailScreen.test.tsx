@@ -6,7 +6,11 @@ import { JarDetailScreen } from '@/src/jar/JarDetailScreen'
 
 const ADDRESS = '2HZfNNH89pwjMVX1c1UZe3mJW8YSvQDQFeptk77Sy9pu'
 const mocks = vi.hoisted(() => ({
+  account: undefined as { address: string } | undefined,
+  confirmSignature: vi.fn(),
+  connect: vi.fn(),
   deposit: vi.fn(),
+  fetchJarActivity: vi.fn(),
   fetchJar: vi.fn(),
   fetchOwnerTokenBalance: vi.fn(),
   getPrices: vi.fn(),
@@ -19,7 +23,12 @@ vi.mock('expo-router', () => ({
   useRouter: () => ({ back: vi.fn(), canGoBack: () => true, push: mocks.push, replace: vi.fn() }),
 }))
 vi.mock('@/components/seeker-wallet-provider', () => ({
-  useSeekerWallet: () => ({ account: { address: ADDRESS }, chain: 'solana:devnet', client: { rpc: {} } }),
+  useSeekerWallet: () => ({
+    account: mocks.account,
+    chain: 'solana:devnet',
+    client: { rpc: {} },
+    connect: mocks.connect,
+  }),
 }))
 vi.mock('@/src/config', async (importOriginal) => {
   const original = await importOriginal<typeof import('@/src/config')>()
@@ -31,7 +40,9 @@ vi.mock('@/src/services/proxyClient', async () => {
 })
 vi.mock('@/src/solana/slowMoneyClient', () => ({
   createSlowMoneyClient: () => ({
+    confirmSignature: mocks.confirmSignature,
     deposit: mocks.deposit,
+    fetchJarActivity: mocks.fetchJarActivity,
     fetchJar: mocks.fetchJar,
     fetchOwnerTokenBalance: mocks.fetchOwnerTokenBalance,
   }),
@@ -44,6 +55,7 @@ function onChainJar(overrides = {}) {
     vaultBalanceRaw: 1_000_000_000n,
     decimals: 6,
     account: {
+      owner: ADDRESS,
       mint: ADDRESS,
       delaySeconds: 604_800n,
       createdAt: 1_796_000_000n,
@@ -73,6 +85,9 @@ async function openDeposit() {
 describe('JarDetailScreen', () => {
   beforeEach(async () => {
     vi.resetAllMocks()
+    mocks.account = { address: ADDRESS }
+    mocks.confirmSignature.mockResolvedValue('confirmed')
+    mocks.fetchJarActivity.mockResolvedValue([])
     mocks.params = { id: ADDRESS }
     Object.assign(appRuntimeConfig, {
       cluster: 'devnet',
@@ -193,5 +208,115 @@ describe('JarDetailScreen', () => {
     const screen = await renderScreen()
     expect(await screen.findByText('64%')).toBeTruthy()
     expect(screen.getByText('₺25.600')).toBeTruthy()
+  })
+
+  async function deposit25(screen: Awaited<ReturnType<typeof openDeposit>>) {
+    await fireEvent.press(screen.getByText('25'))
+    await fireEvent.press(screen.getByText('Deposit 25 USDC'))
+  }
+  const sent = { amount: 25_000_000n, decimals: 6, signature: 'abcd5678901234wxyz' }
+
+  it('does not say saved until the transaction is confirmed, then rereads the jar', async () => {
+    let confirm: (value: unknown) => void = () => {}
+    mocks.deposit.mockResolvedValue(sent)
+    mocks.confirmSignature.mockReturnValue(new Promise((resolve) => (confirm = resolve)))
+    const screen = await openDeposit()
+    await deposit25(screen)
+    expect(await screen.findByText('Confirming on Solana…')).toBeTruthy()
+    expect(screen.queryByText('25 USDC saved')).toBeNull()
+    const readsBefore = mocks.fetchJar.mock.calls.length
+
+    await act(async () => confirm('confirmed'))
+    expect(await screen.findByText('25 USDC saved')).toBeTruthy()
+    expect(mocks.fetchJar.mock.calls.length).toBeGreaterThan(readsBefore)
+  })
+
+  it('says sent but not confirmed when confirmation times out', async () => {
+    mocks.deposit.mockResolvedValue(sent)
+    mocks.confirmSignature.mockResolvedValue('unconfirmed')
+    const screen = await openDeposit()
+    await deposit25(screen)
+    expect(await screen.findByText('Sent, not confirmed yet')).toBeTruthy()
+    expect(screen.queryByText('25 USDC saved')).toBeNull()
+    expect(screen.getByText('abcd…wxyz')).toBeTruthy()
+  })
+
+  it('shows an error when the transaction fails on-chain', async () => {
+    mocks.deposit.mockResolvedValue(sent)
+    mocks.confirmSignature.mockRejectedValue(new Error('The transaction failed on-chain.'))
+    const screen = await openDeposit()
+    await deposit25(screen)
+    expect(await screen.findByText('The transaction failed on-chain.')).toBeTruthy()
+    expect(screen.queryByText('25 USDC saved')).toBeNull()
+  })
+
+  it('still blocks a second deposit after the screen is left and opened again', async () => {
+    mocks.deposit.mockReturnValue(new Promise(() => {}))
+    const queryClient = new QueryClient({ defaultOptions: { queries: { gcTime: 0, retry: false } } })
+    const tree = (visit: string) => (
+      <QueryClientProvider client={queryClient}>
+        <JarDetailScreen key={visit} />
+      </QueryClientProvider>
+    )
+    const screen = await render(tree('first'))
+    await fireEvent.press(await screen.findByText('Deposit'))
+    await screen.findByText('In wallet: 420 USDC')
+    await deposit25(screen)
+
+    await screen.rerender(tree('second'))
+    await fireEvent.press(await screen.findByText('Deposit'))
+    await fireEvent.press(await screen.findByText('Waiting for your wallet…'))
+    expect(mocks.deposit).toHaveBeenCalledOnce()
+  })
+
+  it('offers to connect a wallet when none is connected', async () => {
+    mocks.account = undefined
+    const screen = await renderScreen()
+    await fireEvent.press(await screen.findByText('Deposit'))
+    await fireEvent.press(await screen.findByText('Connect wallet'))
+    expect(mocks.connect).toHaveBeenCalledOnce()
+    expect(mocks.deposit).not.toHaveBeenCalled()
+  })
+
+  it("offers no actions on another wallet's jar", async () => {
+    mocks.fetchJar.mockResolvedValue(onChainJar({ owner: 'someone-else' }))
+    const screen = await renderScreen()
+    expect(await screen.findByText('Another wallet owns this jar')).toBeTruthy()
+    expect(screen.queryByText('Deposit')).toBeNull()
+    expect(screen.queryByText('Request withdrawal')).toBeNull()
+  })
+
+  it('keeps looking for a jar that was just created', async () => {
+    mocks.params = { id: ADDRESS, tx: 'sig' }
+    mocks.fetchJar.mockResolvedValueOnce(null)
+    const screen = await renderScreen()
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 300)))
+    expect(screen.queryByText("We couldn't find this jar on-chain.")).toBeNull()
+    expect(await screen.findByText('1.000 USDC', {}, { timeout: 4000 })).toBeTruthy()
+    expect(screen.getByText('Jar created')).toBeTruthy()
+  })
+
+  it('lists past deposits and withdrawals', async () => {
+    mocks.fetchJarActivity.mockResolvedValue([
+      { signature: 'a', kind: 'withdraw', amountRaw: 5_000_000n, at: 1_796_100_000 },
+      { signature: 'b', kind: 'deposit', amountRaw: 100_000_000n, at: 1_796_000_000 },
+    ])
+    const screen = await renderScreen()
+    expect(await screen.findByText('+100 USDC')).toBeTruthy()
+    expect(screen.getByText('−5 USDC')).toBeTruthy()
+  })
+
+  it('says so when past transactions cannot be loaded', async () => {
+    mocks.fetchJarActivity.mockRejectedValue(new Error('429'))
+    const screen = await renderScreen()
+    expect(await screen.findByText("Past transactions couldn't be loaded.")).toBeTruthy()
+  })
+
+  it('offers a retry when the wallet balance cannot be read', async () => {
+    mocks.fetchOwnerTokenBalance.mockRejectedValueOnce(new Error('429'))
+    const screen = await renderScreen()
+    await fireEvent.press(await screen.findByText('Deposit'))
+    await fireEvent.press(await screen.findByText("Couldn't read your wallet. Try again"))
+    expect(await screen.findByText('In wallet: 420 USDC')).toBeTruthy()
   })
 })

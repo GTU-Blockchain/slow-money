@@ -12,20 +12,11 @@ import { formatRawAmount, toRawAmount } from '@/src/solana/slowMoneyProgram'
 import { fonts, radius, useTheme } from '@/src/theme'
 import { ellipsify } from '@/src/utils/ellipsify'
 import { openExplorerTx } from '@/src/utils/explorer'
+import { sanitizeAmount } from '@/src/utils/amount'
 import { formatTokenAmount, formatTry, formatTryPrice, formatWait, getProgressPct } from '@/src/utils/format'
 
 const STABLE_PRESETS = ['25', '50', '100'] as const
 const GOLD_PRESETS = ['0.01', '0.05', '0.1'] as const
-
-/** Keeps digits and one decimal point; accepts the comma a Turkish keyboard types. */
-function sanitizeAmount(text: string, decimals: number): string {
-  const [whole, ...rest] = text
-    .replace(/,/g, '.')
-    .replace(/[^\d.]/g, '')
-    .split('.')
-  const digits = whole.replace(/^0+(?=\d)/, '').slice(0, 12)
-  return rest.length > 0 ? `${digits || '0'}.${rest.join('').slice(0, decimals)}` : digits
-}
 
 /** Raw amount of what was typed so far, e.g. `1.` counts as 1. */
 function parseAmount(amount: string, decimals: number): bigint {
@@ -55,14 +46,14 @@ export function DepositSheet({ deposit, jar, onClose, price, visible }: DepositS
 /** design/v4/screens/Deposit.dc.html */
 function DepositForm({ deposit, jar, price }: Pick<DepositSheetProps, 'deposit' | 'jar' | 'price'>) {
   const theme = useTheme()
-  const { error, isSubmitting, submit, walletRaw } = deposit
+  const { connect, error, isConfirming, isSubmitting, needsWallet, retryWallet, submit, walletRaw } = deposit
   const [amount, setAmount] = useState('')
   const { assetLabel, decimals } = jar
   const raw = parseAmount(amount, decimals)
   const toNumber = (value: bigint) => Number(formatRawAmount(value, decimals))
   const isTooMuch = walletRaw !== null && raw > walletRaw
   const presets = [
-    ...(jar.asset === 'USDC' ? STABLE_PRESETS : GOLD_PRESETS).map((value) => ({
+    ...(jar.asset === null ? [] : jar.asset === 'USDC' ? STABLE_PRESETS : GOLD_PRESETS).map((value) => ({
       label: value.replace('.', ','),
       value,
     })),
@@ -132,14 +123,20 @@ function DepositForm({ deposit, jar, price }: Pick<DepositSheetProps, 'deposit' 
           })}
         </View>
 
-        <Text style={[styles.wallet, { color: isTooMuch ? theme.waiting : theme.muted }]}>
-          {walletRaw === null
-            ? 'In wallet: –'
-            : `${isTooMuch ? 'More than your wallet holds: ' : 'In wallet: '}${formatTokenAmount(
-                formatRawAmount(walletRaw, decimals),
-                jar.asset === 'USDC' ? 2 : 4,
-              )} ${assetLabel}`}
-        </Text>
+        {retryWallet ? (
+          <Pressable accessibilityRole="button" onPress={retryWallet} style={styles.retry}>
+            <Text style={[styles.wallet, { color: theme.waiting }]}>Couldn&apos;t read your wallet. Try again</Text>
+          </Pressable>
+        ) : (
+          <Text style={[styles.wallet, { color: isTooMuch ? theme.waiting : theme.muted }]}>
+            {walletRaw === null
+              ? 'In wallet: –'
+              : `${isTooMuch ? 'More than your wallet holds: ' : 'In wallet: '}${formatTokenAmount(
+                  formatRawAmount(walletRaw, decimals),
+                  jar.asset === 'USDC' ? 2 : 4,
+                )} ${assetLabel}`}
+          </Text>
+        )}
 
         {goal ? (
           <View style={[styles.goal, { backgroundColor: theme.surface2 }]}>
@@ -163,17 +160,23 @@ function DepositForm({ deposit, jar, price }: Pick<DepositSheetProps, 'deposit' 
 
       {/* Outside the scroll view so the keyboard never hides the button */}
       <BottomSheetFooter>
-        <Button
-          disabled={raw === 0n || isTooMuch || isSubmitting}
-          label={
-            isSubmitting
-              ? 'Waiting for your wallet…'
-              : raw === 0n
-                ? 'Deposit'
-                : `Deposit ${formatTokenAmount(formatRawAmount(raw, decimals))} ${assetLabel}`
-          }
-          onPress={() => void submit(formatRawAmount(raw, decimals))}
-        />
+        {needsWallet ? (
+          <Button label="Connect wallet" onPress={() => void connect()} />
+        ) : (
+          <Button
+            disabled={raw === 0n || isTooMuch || isSubmitting}
+            label={
+              isConfirming
+                ? 'Confirming on Solana…'
+                : isSubmitting
+                  ? 'Waiting for your wallet…'
+                  : raw === 0n
+                    ? 'Deposit'
+                    : `Deposit ${formatTokenAmount(formatRawAmount(raw, decimals))} ${assetLabel}`
+            }
+            onPress={() => submit(formatRawAmount(raw, decimals))}
+          />
+        )}
         <Text style={[styles.caption, { color: theme.muted }]}>
           Network fee ≈ 0,00001 SOL{appRuntimeConfig.cluster === 'devnet' ? ' · devnet test token' : ''}
         </Text>
@@ -194,11 +197,11 @@ interface DepositDoneProps {
 function DepositDone({ jar, onDone, price, receipt }: DepositDoneProps) {
   const theme = useTheme()
   const { assetLabel, decimals } = jar
-  const { signature } = receipt
+  const { isConfirmed, signature } = receipt
   const lira = (raw: bigint) => Number(formatRawAmount(raw, decimals)) * (price ?? 0)
   const amountLabel = `${formatTokenAmount(formatRawAmount(receipt.amountRaw, decimals))} ${assetLabel}`
   const newValue = lira(receipt.newBalanceRaw)
-  const rows = [
+  const balanceRows = [
     {
       label: 'New balance',
       value: `${formatTokenAmount(formatRawAmount(receipt.newBalanceRaw, decimals), jar.asset === 'USDC' ? 2 : 4)} ${assetLabel}`,
@@ -208,17 +211,27 @@ function DepositDone({ jar, onDone, price, receipt }: DepositDoneProps) {
       ? []
       : [{ label: 'Goal', value: `${getProgressPct(newValue, jar.goalTry)}% of ${formatTry(jar.goalTry)}` }]),
   ]
+  // An unconfirmed deposit has no new balance to report yet.
+  const rows = isConfirmed ? balanceRows : []
 
   return (
     <>
       <BottomSheetBody>
         <View accessibilityLiveRegion="polite" style={styles.done}>
-          <View style={[styles.check, { borderColor: theme.progress }]}>
-            <Icon color={theme.progress} name="check" size={30} />
-          </View>
-          <Text style={[styles.doneTitle, { color: theme.ink }]}>{amountLabel} saved</Text>
+          {isConfirmed ? (
+            <View style={[styles.check, { borderColor: theme.progress }]}>
+              <Icon color={theme.progress} name="check" size={30} />
+            </View>
+          ) : null}
+          <Text style={[styles.doneTitle, { color: theme.ink }]}>
+            {isConfirmed ? `${amountLabel} saved` : 'Sent, not confirmed yet'}
+          </Text>
           <Text style={[styles.doneBody, { color: theme.ink2 }]}>
-            {price === null ? `Added to ${jar.name}` : `≈ ${formatTry(lira(receipt.amountRaw))} added to ${jar.name}`}
+            {!isConfirmed
+              ? `Check Solana Explorer before depositing ${amountLabel} again.`
+              : price === null
+                ? `Added to ${jar.name}`
+                : `≈ ${formatTry(lira(receipt.amountRaw))} added to ${jar.name}`}
           </Text>
         </View>
 
@@ -234,7 +247,7 @@ function DepositDone({ jar, onDone, price, receipt }: DepositDoneProps) {
               accessibilityHint="Opens Solana Explorer"
               accessibilityRole="link"
               onPress={() => void openExplorerTx(signature)}
-              style={[styles.receiptRow, styles.receiptLast]}
+              style={[styles.receiptRow, styles.receiptLast, styles.receiptLink]}
             >
               <Text style={[styles.receiptText, { color: theme.ink2 }]}>Signature</Text>
               <View style={styles.signature}>
@@ -262,6 +275,7 @@ const styles = StyleSheet.create({
   amount: {
     fontFamily: fonts.display,
     fontSize: 52,
+    flexShrink: 1,
     fontVariant: ['tabular-nums'],
     minWidth: 48,
     padding: 0,
@@ -373,6 +387,9 @@ const styles = StyleSheet.create({
   receiptLast: {
     borderBottomWidth: 0,
   },
+  receiptLink: {
+    minHeight: 44,
+  },
   receiptRow: {
     alignItems: 'center',
     borderBottomWidth: 1,
@@ -385,6 +402,10 @@ const styles = StyleSheet.create({
     fontFamily: fonts.ui,
     fontSize: 14,
     fontVariant: ['tabular-nums'],
+  },
+  retry: {
+    justifyContent: 'center',
+    minHeight: 44,
   },
   signature: {
     alignItems: 'center',

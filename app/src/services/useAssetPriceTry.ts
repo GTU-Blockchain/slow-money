@@ -9,6 +9,7 @@ export function useAssetPriceTry(asset: SupportedAssetSymbol | null): { isLoadin
     queryKey: ['asset-price-try', id],
     enabled: id !== null,
     queryFn: () => proxyClient.getPrices([id!], ['try']),
+    refetchInterval: 60_000,
     staleTime: 60_000,
   })
   const price = id ? data?.prices[id]?.prices.try : undefined

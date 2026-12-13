@@ -2,15 +2,17 @@ import { address, isAddress } from '@solana/kit'
 import { useQuery } from '@tanstack/react-query'
 import { useSeekerWallet } from '@/components/seeker-wallet-provider'
 import { appRuntimeConfig, ASSET_COINGECKO_IDS, type SupportedAssetSymbol } from '@/src/config'
+import { findAsset, useSlowMoneyClient } from '@/src/jar/useSlowMoneyClient'
 import { findMockJar, MOCK_JAR_CREATED_AT } from '@/src/mocks/jars'
 import { getMockPrices } from '@/src/mocks/proxyFixtures'
-import { createSlowMoneyClient } from '@/src/solana/slowMoneyClient'
 import { parseProgramError } from '@/src/solana/slowMoneyProgram'
 import { getJarMeta } from '@/src/storage/jarMeta'
 import { ellipsify } from '@/src/utils/ellipsify'
 
 export interface JarDetail {
   id: string
+  /** Wallet that may deposit and withdraw; `null` for a mock jar. */
+  owner: string | null
   name: string
   /** `null` for a mint this build does not know; such a jar has no lira value. */
   asset: SupportedAssetSymbol | null
@@ -31,6 +33,8 @@ export type JarDetailState =
   | { status: 'ready'; jar: JarDetail; refetch: () => void }
 
 const MOCK_DECIMALS = 6
+const CREATION_POLL_MS = 1_000
+const CREATION_ATTEMPTS = 30
 
 /** A mock jar's token balance, derived from its lira value so both agree on screen. */
 export function getMockJarDetail(id: string | undefined): JarDetail | null {
@@ -42,6 +46,7 @@ export function getMockJarDetail(id: string | undefined): JarDetail | null {
   const toRaw = (lira: number) => BigInt(Math.ceil((lira / price) * 10 ** MOCK_DECIMALS))
   return {
     id: jar.id,
+    owner: null,
     name: jar.name,
     asset: jar.asset,
     assetLabel: jar.asset,
@@ -56,36 +61,34 @@ export function getMockJarDetail(id: string | undefined): JarDetail | null {
   }
 }
 
-function findAsset(mint: string): SupportedAssetSymbol | null {
-  const entries = Object.entries(appRuntimeConfig.mints) as [SupportedAssetSymbol, string | null][]
-  return entries.find(([, configured]) => configured === mint)?.[0] ?? null
-}
-
 /** Loads one jar: the mock fixture, or the on-chain account plus the name and goal stored on this phone. */
-export function useJarDetail(id: string | undefined): JarDetailState {
-  const { account, chain, client, sendTransactions } = useSeekerWallet()
-  const { cluster, demoMode, programId, simulateOnly, useMocks } = appRuntimeConfig
+export function useJarDetail(
+  id: string | undefined,
+  { awaitCreation = false }: { awaitCreation?: boolean } = {},
+): JarDetailState {
+  const { chain } = useSeekerWallet()
+  const { programId, useMocks } = appRuntimeConfig
+  const createClient = useSlowMoneyClient()
   const isValidId = Boolean(id && isAddress(id))
 
   const query = useQuery({
     queryKey: ['jar-detail', chain, programId, id],
     enabled: !useMocks && isValidId && Boolean(programId),
     queryFn: async (): Promise<JarDetail | null> => {
-      const slowMoneyClient = createSlowMoneyClient({
-        rpc: client.rpc,
-        programId: address(programId!),
-        owner: account?.address,
-        sendTransactions,
-        cluster,
-        simulateOnly,
-        demoMode,
-      })
-      const [jar, meta] = await Promise.all([slowMoneyClient.fetchJar(address(id!)), getJarMeta(id!)])
+      const client = createClient()
+      let jar = await client.fetchJar(address(id!))
+      // Right after `create_jar` the account may not be visible yet.
+      for (let attempt = 1; !jar && awaitCreation && attempt < CREATION_ATTEMPTS; attempt++) {
+        await new Promise((resolve) => setTimeout(resolve, CREATION_POLL_MS))
+        jar = await client.fetchJar(address(id!))
+      }
       if (!jar) return null
+      const meta = await getJarMeta(id!)
       const asset = findAsset(jar.account.mint)
       const isPending = jar.account.pendingWithdrawAmount > 0n
       return {
         id: jar.address,
+        owner: jar.account.owner,
         name: meta?.name || 'Savings jar',
         asset,
         assetLabel: asset ?? ellipsify(jar.account.mint),
@@ -110,7 +113,7 @@ export function useJarDetail(id: string | undefined): JarDetailState {
   if (!programId) return { status: 'error', message: 'Program ID is not configured (EXPO_PUBLIC_PROGRAM_ID).' }
   // A failed refresh keeps showing the last known jar.
   if (query.data) return { status: 'ready', jar: query.data, refetch }
-  if (query.isLoading) return { status: 'loading' }
+  if (query.isFetching) return { status: 'loading' }
   if (query.error) {
     const message = parseProgramError(query.error) ?? (query.error.message || 'Please try again.')
     return { status: 'error', message, refetch }

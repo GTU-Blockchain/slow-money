@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router'
 import React, { useState } from 'react'
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { useSeekerWallet } from '@/components/seeker-wallet-provider'
 import { AttributionFooter } from '@/src/components/ui/AttributionFooter'
 import { Button } from '@/src/components/ui/Button'
 import { EnvironmentPill } from '@/src/components/ui/EnvironmentPill'
@@ -12,6 +13,7 @@ import { ScreenHeader } from '@/src/components/ui/ScreenHeader'
 import { DepositSheet } from '@/src/jar/DepositSheet'
 import { PriceCard } from '@/src/jar/PriceCard'
 import { useDeposit } from '@/src/jar/useDeposit'
+import { useJarActivity } from '@/src/jar/useJarActivity'
 import { type JarDetail, useJarDetail } from '@/src/jar/useJarDetail'
 import { useAssetPriceTry } from '@/src/services/useAssetPriceTry'
 import { formatRawAmount } from '@/src/solana/slowMoneyProgram'
@@ -24,7 +26,7 @@ export function JarDetailScreen() {
   const { id, tx } = useLocalSearchParams<{ id: string; tx?: string }>()
   const router = useRouter()
   const theme = useTheme()
-  const state = useJarDetail(id)
+  const state = useJarDetail(id, { awaitCreation: Boolean(tx) })
 
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: theme.bg }]}>
@@ -44,7 +46,7 @@ export function JarDetailScreen() {
             {state.refetch ? <Button label="Try again" onPress={state.refetch} variant="secondary" /> : null}
           </Notice>
         ) : null}
-        {state.status === 'ready' ? <JarBody createdTx={tx || null} jar={state.jar} refetch={state.refetch} /> : null}
+        {state.status === 'ready' ? <JarBody createdTx={tx || null} jar={state.jar} /> : null}
         <View style={styles.footer}>
           <AttributionFooter />
         </View>
@@ -53,13 +55,16 @@ export function JarDetailScreen() {
   )
 }
 
-function JarBody({ createdTx, jar, refetch }: { createdTx: string | null; jar: JarDetail; refetch: () => void }) {
+function JarBody({ createdTx, jar }: { createdTx: string | null; jar: JarDetail }) {
   const router = useRouter()
   const theme = useTheme()
   const { isLoading: isPriceLoading, price } = useAssetPriceTry(jar.asset)
   const [isSheetOpen, setIsSheetOpen] = useState(false)
   const [isResultSeen, setIsResultSeen] = useState(false)
-  const deposit = useDeposit(jar, { isOpen: isSheetOpen, onSettled: refetch })
+  const deposit = useDeposit(jar, { isOpen: isSheetOpen })
+  const { account } = useSeekerWallet()
+  const { activity, hasFailed: hasActivityFailed } = useJarActivity(jar.id)
+  const isOtherWallet = Boolean(account && jar.owner && jar.owner !== account.address)
 
   const decimalsShown = jar.asset === 'USDC' ? 2 : 4
   const showTokens = (raw: bigint) =>
@@ -111,14 +116,21 @@ function JarBody({ createdTx, jar, refetch }: { createdTx: string | null; jar: J
 
       {jar.asset ? <PriceCard asset={jar.asset} price={price} /> : null}
 
-      <View style={styles.actions}>
-        <Button icon="plus" label="Deposit" onPress={openSheet} />
-        <Button
-          label={isPending ? 'See your withdrawal' : 'Request withdrawal'}
-          onPress={() => router.push({ pathname: '/jars/[id]/withdraw', params: { id: jar.id } })}
-          variant="secondary"
+      {isOtherWallet ? (
+        <Notice
+          body="Connect the wallet that made this jar to deposit or withdraw."
+          title="Another wallet owns this jar"
         />
-      </View>
+      ) : (
+        <View style={styles.actions}>
+          <Button icon="plus" label="Deposit" onPress={openSheet} />
+          <Button
+            label={isPending ? 'See your withdrawal' : 'Request withdrawal'}
+            onPress={() => router.push({ pathname: '/jars/[id]/withdraw', params: { id: jar.id } })}
+            variant="secondary"
+          />
+        </View>
+      )}
 
       <View>
         <Text accessibilityRole="header" style={[styles.label, { color: theme.muted }]}>
@@ -131,6 +143,26 @@ function JarBody({ createdTx, jar, refetch }: { createdTx: string | null; jar: J
             </Text>
             <Text style={[styles.activityText, { color: theme.waiting }]}>{showTokens(jar.pendingRaw)}</Text>
           </View>
+        ) : null}
+        {activity.map((entry) => (
+          <Pressable
+            accessibilityHint="Opens Solana Explorer"
+            accessibilityRole="link"
+            key={entry.signature}
+            onPress={() => void openExplorerTx(entry.signature)}
+            style={[styles.activity, styles.activityLink, { borderBottomColor: theme.line }]}
+          >
+            <Text style={[styles.activityText, { color: theme.ink2 }]}>
+              {entry.kind === 'deposit' ? 'Deposit' : 'Withdrawal'} · {formatDay(entry.at)}
+            </Text>
+            <Text style={[styles.activityText, { color: theme.ink }]}>
+              {entry.kind === 'deposit' ? '+' : '−'}
+              {showTokens(entry.amountRaw)}
+            </Text>
+          </Pressable>
+        ))}
+        {hasActivityFailed ? (
+          <Text style={[styles.activityText, { color: theme.muted }]}>Past transactions couldn&apos;t be loaded.</Text>
         ) : null}
         <View style={styles.activity}>
           <Text style={[styles.activityText, { color: theme.ink2 }]}>Jar created · {formatDay(jar.createdAt)}</Text>
@@ -160,6 +192,10 @@ const styles = StyleSheet.create({
     gap: 12,
     justifyContent: 'space-between',
     paddingVertical: 9,
+  },
+  activityLink: {
+    borderBottomWidth: 1,
+    minHeight: 44,
   },
   activityText: {
     flexShrink: 1,

@@ -5,6 +5,7 @@ import {
   getBase64Encoder,
   type Instruction,
   type Rpc,
+  type Signature,
   type SolanaRpcApi,
 } from '@solana/kit'
 import { DEMO_DELAY_OPTIONS, PRODUCTION_DELAY_OPTIONS, type SolanaClusterName } from '@/src/config'
@@ -25,12 +26,22 @@ import {
 /** SPL Token / Token-2022 base Mint layout stores `decimals: u8` at byte offset 44. */
 const MINT_DECIMALS_OFFSET = 44
 const MIN_DELAY_SECONDS = 60
+const CONFIRM_INTERVAL_MS = 1_000
+const CONFIRM_ATTEMPTS = 30
 
 const base64Encoder = getBase64Encoder()
 const base58Decoder = getBase58Decoder()
 
 /** Minimal subset of `@solana/kit`'s `Rpc<SolanaRpcApi>` needed by Slow Money. */
-export type SlowMoneyRpc = Pick<Rpc<SolanaRpcApi>, 'getAccountInfo' | 'getProgramAccounts' | 'getTokenAccountBalance'>
+export type SlowMoneyRpc = Pick<
+  Rpc<SolanaRpcApi>,
+  | 'getAccountInfo'
+  | 'getProgramAccounts'
+  | 'getSignaturesForAddress'
+  | 'getSignatureStatuses'
+  | 'getTokenAccountBalance'
+  | 'getTransaction'
+>
 
 export interface SlowMoneyClientConfig {
   rpc: SlowMoneyRpc
@@ -45,6 +56,11 @@ export interface SlowMoneyClientConfig {
    * and demo options from config are accepted (never below 60s).
    */
   demoMode?: boolean
+  /** Largest mainnet deposit in US dollars. Mainnet deposits are refused without it and `fetchUsdPrice`. */
+  maxLiveUsdc?: number
+  fetchUsdPrice?: (mint: Address) => Promise<number>
+  confirmIntervalMs?: number
+  confirmAttempts?: number
 }
 
 export interface CreateJarParams {
@@ -84,7 +100,19 @@ export interface TokenBalance {
   decimals: number
 }
 
+export interface JarActivity {
+  signature: string
+  kind: 'deposit' | 'withdraw'
+  amountRaw: bigint
+  /** Unix seconds. */
+  at: number
+}
+
 export interface SlowMoneyClient {
+  /** `unconfirmed` when the cluster hasn't confirmed in time. Throws when the transaction failed. */
+  confirmSignature: (signature: string) => Promise<'confirmed' | 'unconfirmed'>
+  /** Recent changes of the vault balance, newest first. */
+  fetchJarActivity: (jar: Address, limit?: number) => Promise<JarActivity[]>
   createJar: (params: CreateJarParams) => Promise<CreateJarResult>
   deposit: (params: DepositParams) => Promise<DepositResult>
   fetchJar: (jarAddress: Address) => Promise<OnChainJar | null>
@@ -114,6 +142,20 @@ function getAllowedDelaySeconds(cluster: SolanaClusterName, demoMode: boolean | 
  */
 export function createSlowMoneyClient(config: SlowMoneyClientConfig): SlowMoneyClient {
   const { rpc, programId, owner, sendTransactions, cluster, simulateOnly, demoMode } = config
+  const { maxLiveUsdc, fetchUsdPrice } = config
+  const confirmIntervalMs = config.confirmIntervalMs ?? CONFIRM_INTERVAL_MS
+  const confirmAttempts = config.confirmAttempts ?? CONFIRM_ATTEMPTS
+
+  async function assertWithinLiveCap(mint: Address, amount: bigint, decimals: number): Promise<void> {
+    if (cluster !== 'mainnet-beta') return
+    const price = fetchUsdPrice ? await fetchUsdPrice(mint) : Number.NaN
+    if (maxLiveUsdc === undefined || !Number.isFinite(price) || price <= 0) {
+      throw new Error("Live deposits need a spending cap and a price, and one of them isn't available.")
+    }
+    if (Number(formatRawAmount(amount, decimals)) * price > maxLiveUsdc) {
+      throw new Error(`Live deposits are limited to about $${maxLiveUsdc} per transaction.`)
+    }
+  }
 
   function assertCanSendTransaction(): void {
     if (cluster === 'mainnet-beta' && simulateOnly) {
@@ -169,6 +211,55 @@ export function createSlowMoneyClient(config: SlowMoneyClientConfig): SlowMoneyC
   }
 
   return {
+    async confirmSignature(signature) {
+      for (let attempt = 0; attempt < confirmAttempts; attempt++) {
+        if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, confirmIntervalMs))
+        let status
+        try {
+          status = (await rpc.getSignatureStatuses([signature as Signature], { searchTransactionHistory: true }).send())
+            .value[0]
+        } catch {
+          continue // A rate-limited or dropped request says nothing about the transaction.
+        }
+        if (status?.err) throw new Error('The transaction failed on-chain. Nothing was moved.')
+        if (status?.confirmationStatus === 'confirmed' || status?.confirmationStatus === 'finalized') {
+          return 'confirmed'
+        }
+      }
+      return 'unconfirmed'
+    },
+
+    async fetchJarActivity(jar, limit = 10) {
+      const [vault] = await findVaultPda(programId, jar)
+      const signatures = await rpc.getSignaturesForAddress(jar, { limit }).send()
+      const activity: JarActivity[] = []
+      // One at a time: public RPC endpoints rate-limit bursts.
+      for (const { signature, err } of signatures) {
+        if (err) continue
+        const tx = await rpc
+          .getTransaction(signature, { commitment: 'confirmed', encoding: 'json', maxSupportedTransactionVersion: 0 })
+          .send()
+        if (!tx?.meta) continue
+        const keys = [
+          ...tx.transaction.message.accountKeys,
+          ...(tx.meta.loadedAddresses?.writable ?? []),
+          ...(tx.meta.loadedAddresses?.readonly ?? []),
+        ]
+        const vaultIndex = keys.indexOf(vault)
+        const amountIn = (balances: typeof tx.meta.preTokenBalances) =>
+          BigInt(balances?.find((balance) => balance.accountIndex === vaultIndex)?.uiTokenAmount.amount ?? '0')
+        const delta = amountIn(tx.meta.postTokenBalances) - amountIn(tx.meta.preTokenBalances)
+        if (delta === 0n) continue
+        activity.push({
+          signature,
+          kind: delta > 0n ? 'deposit' : 'withdraw',
+          amountRaw: delta > 0n ? delta : -delta,
+          at: Number(tx.blockTime ?? 0),
+        })
+      }
+      return activity
+    },
+
     async createJar({ mint, delaySeconds, jarId }) {
       assertCanSendTransaction()
       const walletOwner = requireOwner()
@@ -206,12 +297,16 @@ export function createSlowMoneyClient(config: SlowMoneyClientConfig): SlowMoneyC
         throw new Error(`Account ${jar} is not a Slow Money jar.`)
       }
       const jarAccount = decodeJarAccount(decodeBase64AccountData(jarResponse.value.data[0]))
+      if (jarAccount.owner !== walletOwner) {
+        throw new Error('This jar belongs to another wallet.')
+      }
 
       const { tokenProgram, decimals } = await fetchMintInfo(jarAccount.mint)
       const amount = toRawAmount(amountUi, decimals)
       if (amount <= 0n) {
         throw new Error('Amount must be greater than zero.')
       }
+      await assertWithinLiveCap(jarAccount.mint, amount, decimals)
 
       const ownerTokenAccount = await findAssociatedTokenAddress(walletOwner, jarAccount.mint, tokenProgram)
       const ataResponse = await rpc.getAccountInfo(ownerTokenAccount, { encoding: 'base64' }).send()

@@ -35,12 +35,13 @@ export function PriceCard({ asset, price }: { asset: SupportedAssetSymbol; price
                 accessibilityLabel={`Last ${range} days`}
                 accessibilityRole="button"
                 accessibilityState={{ selected }}
-                hitSlop={{ bottom: 6, top: 6 }}
                 key={range}
                 onPress={() => setDays(range)}
-                style={[styles.range, selected && { backgroundColor: theme.surface2 }]}
+                style={styles.rangeTarget}
               >
-                <Text style={[styles.rangeText, { color: selected ? theme.ink : theme.muted }]}>{range}D</Text>
+                <View style={[styles.range, selected && { backgroundColor: theme.surface2 }]}>
+                  <Text style={[styles.rangeText, { color: selected ? theme.ink : theme.muted }]}>{range}D</Text>
+                </View>
               </Pressable>
             )
           })}
@@ -94,6 +95,11 @@ const styles = StyleSheet.create({
     height: 32,
     justifyContent: 'center',
     paddingHorizontal: 12,
+  },
+  rangeTarget: {
+    justifyContent: 'center',
+    minHeight: 44,
+    minWidth: 44,
   },
   rangeText: {
     fontFamily: fonts.uiSemiBold,
