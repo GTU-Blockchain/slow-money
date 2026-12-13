@@ -76,3 +76,23 @@ export function formatDay(unixSeconds: number): string {
   const date = new Date(unixSeconds * 1000)
   return `${MONTHS[date.getMonth()]} ${date.getDate()}`
 }
+
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+const pad = (value: number) => String(value).padStart(2, '0')
+
+/** A running countdown: `2d 14h 38m` for long waits, `14h 38m 05s` or `1m 05s` when seconds matter. */
+export function formatCountdown(seconds: number): string {
+  const left = Math.max(0, Math.floor(seconds))
+  const days = Math.floor(left / DAY)
+  const hours = Math.floor((left % DAY) / HOUR)
+  const minutes = Math.floor((left % HOUR) / MINUTE)
+  if (days > 0) return `${days}d ${hours}h ${minutes}m`
+  const tail = `${minutes}m ${pad(left % MINUTE)}s`
+  return hours > 0 ? `${hours}h ${pad(minutes)}m ${pad(left % MINUTE)}s` : tail
+}
+
+/** Local weekday, day and time, e.g. `Mon, Dec 15 · 14:30`. */
+export function formatDateTime(unixSeconds: number): string {
+  const date = new Date(unixSeconds * 1000)
+  return `${WEEKDAYS[date.getDay()]}, ${formatDay(unixSeconds)} · ${pad(date.getHours())}:${pad(date.getMinutes())}`
+}

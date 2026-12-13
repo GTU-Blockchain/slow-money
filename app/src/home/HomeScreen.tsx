@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router'
-import React, { useEffect, useState } from 'react'
+import React from 'react'
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { AttributionFooter } from '@/src/components/ui/AttributionFooter'
@@ -11,19 +11,9 @@ import { JarCard } from '@/src/home/JarCard'
 import { type HomeJar, type HomeJarsState, useHomeJars } from '@/src/home/useHomeJars'
 import { fonts, radius, useTheme } from '@/src/theme'
 import { formatTry } from '@/src/utils/format'
+import { useNow } from '@/src/utils/useNow'
 
 const CLOCK_INTERVAL_MS = 5_000
-
-/** Current unix time in seconds, refreshed only while something on screen is counting down. */
-function useNow(active: boolean): number {
-  const [now, setNow] = useState(() => Math.floor(Date.now() / 1000))
-  useEffect(() => {
-    if (!active) return
-    const timer = setInterval(() => setNow(Math.floor(Date.now() / 1000)), CLOCK_INTERVAL_MS)
-    return () => clearInterval(timer)
-  }, [active])
-  return now
-}
 
 function getTotalCaption(state: Extract<HomeJarsState, { status: 'ready' }>): string {
   const count = state.jars.length
@@ -38,7 +28,10 @@ export function HomeScreen({ mockEmpty = false }: { mockEmpty?: boolean }) {
   const theme = useTheme()
   const state = useHomeJars({ mockEmpty })
   const jars = state.status === 'ready' ? state.jars : []
-  const now = useNow(jars.some((jar) => jar.unlocksAt !== null))
+  const now = useNow(
+    jars.some((jar) => jar.unlocksAt !== null),
+    CLOCK_INTERVAL_MS,
+  )
   const isEmpty = state.status === 'ready' && jars.length === 0
 
   function openJar(jar: HomeJar) {

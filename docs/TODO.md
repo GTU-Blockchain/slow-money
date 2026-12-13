@@ -50,8 +50,8 @@ Görevi alan `(@?)` yerine adını yazar, bitince kutuyu işaretler. Teslim: **1
 - [x] **ÖNCE BU (emülatör denemesi buna bağlı):** Devnet test mint'leri (USDC, XAUt0 ve PAXG yerine) oluştur ve verilen adrese token gönderen faucet betiği yaz `(@ar0da)` — `npm run mints:devnet` / `npm run faucet:devnet -- <adres>`; adresler `app/src/config.ts`'te
 - [ ] (olmalı) Mainnet: programı deploy et, Jupiter swap + `deposit` (min-out) tek işlemde, `EXPO_PUBLIC_MAX_LIVE_USDC` tavanıyla küçük tutarla dene `(Melik)`
 - [ ] README ve rapor: devnet/test mint notu; mainnet swap yapılamazsa yol haritası olarak yaz `(@ar0da)` — README taslağı `main`'de (PR #14); rapor metni bekliyor
-- [ ] Çekim talebi (`request_withdraw`), geri sayım ekranı ve CoinGecko geçmiş verisiyle **"bozmasaydın ne olurdu"** karşılaştırması `(Melik)`
-- [ ] Yerel bildirim planlama ("Hâlâ istiyor musun?"), çekim onay (`withdraw`) ve iptal (`cancel_withdraw`) akışları `(Melik: withdraw/cancel; Büşra: bildirim)`
+- [x] Çekim talebi (`request_withdraw`), geri sayım ekranı ve CoinGecko geçmiş verisiyle **"bozmasaydın ne olurdu"** karşılaştırması `(Melik)` — talep, geri sayım ve karşılaştırma ekranları; vitest + mock modda emülatör kontrolü + devnet simülasyonu (imzasız). Gerçek cüzdan imzasıyla uçtan uca deneme yapılmadı
+- [ ] Yerel bildirim planlama ("Hâlâ istiyor musun?"), çekim onay (`withdraw`) ve iptal (`cancel_withdraw`) akışları `(Melik: withdraw/cancel; Büşra: bildirim)` — `withdraw`/`cancel_withdraw` akışları ve "Still want it?" ekranı hazır; bildirim açık
 - [ ] PAXG ikinci altın seçeneği (Token-2022 risk testi sonrası) (olmalı) `(Melik)`
 - [ ] "TL ile yükle" onramp sandbox widget'ı veya borsa rehberi (olmalı) `(Büşra)`
 - [ ] Paylaşılabilir "DCA vs panik" kartı (CoinGecko OHLCV) (olmalı) `(Büşra)`

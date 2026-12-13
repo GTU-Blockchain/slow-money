@@ -114,6 +114,7 @@ Jupiter Swap V2 `/build` (ExactIn) kullanılır (`/order` özel talimat eklemeye
 
 1. **Çekim talebi:** Kullanıcı tutarı seçer → MWA ile `request_withdraw` imzalar → zincirde `withdraw_requested_at` kaydedilir.
 2. **Geri sayım ekranı:** Kalan süre `withdraw_requested_at + delay_seconds - now` üzerinden gösterilir. Aynı ekranda CoinGecko geçmiş verisiyle (`/coins/{id}/market_chart`) **"bozmasaydın ne olurdu"** karşılaştırması gösterilir (kilitli varlığın getirisi, çekilseydi ne olacağı ve meme coin / piyasa ortalamasıyla karşılaştırma).
+   - **Karar (13 Aralık), karşılaştırma:** Kasadaki miktar için "yatırdığından beri" (yatırma anındaki fiyatlarla maliyet, çekmelerde ortalama maliyet) bugünkü değerle karşılaştırılır. Kasadaki en eski para 1 günden yeniyse ya da zincirdeki geçmiş bakiyeyi açıklamıyorsa (yalnızca son 10 işlem okunur) "aynı miktar 30 gün önce" gösterilir. Meme coin / piyasa ortalaması karşılaştırması yapılmadı.
 3. **Yerel bildirim:** Backend gerektirmeden Android'in yerel zamanlayıcısıyla bekleme bitimine bildirim kurulur: *"Hâlâ istiyor musun?"*. Bildirim çekim ekranını açar: **Çek** (`withdraw`) ya da **İptal et** (`cancel_withdraw`). İptal edilirse zamanlanmış bildirim de temizlenir.
 4. **Paylaşılabilir kart (vakit kalırsa):** CoinGecko OHLCV verisiyle "DCA vs panik" kartı.
 

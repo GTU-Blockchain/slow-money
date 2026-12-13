@@ -10,8 +10,12 @@ import {
 } from '@solana/kit'
 import { DEMO_DELAY_OPTIONS, PRODUCTION_DELAY_OPTIONS, type SolanaClusterName } from '@/src/config'
 import {
+  buildCancelWithdrawInstruction,
   buildCreateJarInstruction,
+  buildCreateTokenAccountInstruction,
   buildDepositInstruction,
+  buildRequestWithdrawInstruction,
+  buildWithdrawInstruction,
   decodeJarAccount,
   findAssociatedTokenAddress,
   findJarPda,
@@ -117,6 +121,11 @@ export interface SlowMoneyClient {
   deposit: (params: DepositParams) => Promise<DepositResult>
   fetchJar: (jarAddress: Address) => Promise<OnChainJar | null>
   fetchOwnerJars: () => Promise<OnChainJar[]>
+  /** Starts the jar's fixed wait for `amountUi`. Only one request can be pending. */
+  requestWithdraw: (params: DepositParams) => Promise<{ signature: string; amount: bigint }>
+  cancelWithdraw: (params: { jar: Address }) => Promise<{ signature: string }>
+  /** Moves the pending amount to the wallet. The program refuses until the wait is over. */
+  withdraw: (params: { jar: Address }) => Promise<{ signature: string; amount: bigint }>
   /** What the connected wallet holds of `mint`, zero when it has no token account yet. */
   fetchOwnerTokenBalance: (mint: Address) => Promise<TokenBalance>
 }
@@ -210,7 +219,84 @@ export function createSlowMoneyClient(config: SlowMoneyClientConfig): SlowMoneyC
     }
   }
 
+  /** Reads a jar and refuses unless the connected wallet owns it. */
+  async function loadOwnedJar(jar: Address): Promise<{ walletOwner: Address; account: JarAccount }> {
+    const walletOwner = requireOwner()
+    const response = await rpc.getAccountInfo(jar, { encoding: 'base64' }).send()
+    if (!response.value) {
+      throw new Error(`Jar account not found: ${jar}.`)
+    }
+    if (response.value.owner !== programId) {
+      throw new Error(`Account ${jar} is not a Slow Money jar.`)
+    }
+    const account = decodeJarAccount(decodeBase64AccountData(response.value.data[0]))
+    if (account.owner !== walletOwner) {
+      throw new Error('This jar belongs to another wallet.')
+    }
+    return { walletOwner, account }
+  }
+
+  function assertPending(account: JarAccount): void {
+    if (account.pendingWithdrawAmount === 0n) {
+      throw new Error('This jar has no withdrawal request.')
+    }
+  }
+
   return {
+    async requestWithdraw({ jar, amountUi }) {
+      assertCanSendTransaction()
+      const { walletOwner, account } = await loadOwnedJar(jar)
+      if (account.pendingWithdrawAmount > 0n) {
+        throw new Error('A withdrawal is already requested for this jar.')
+      }
+      const [vault] = await findVaultPda(programId, jar)
+      const balance = await rpc.getTokenAccountBalance(vault).send()
+      const amount = toRawAmount(amountUi, balance.value.decimals)
+      if (amount <= 0n) {
+        throw new Error('Amount must be greater than zero.')
+      }
+      if (amount > BigInt(balance.value.amount)) {
+        throw new Error('The amount is more than this jar holds.')
+      }
+      const ix = buildRequestWithdrawInstruction({ programId, owner: walletOwner, jar, vault, amount })
+      return { signature: await sendTransactions([ix]), amount }
+    },
+
+    async cancelWithdraw({ jar }) {
+      assertCanSendTransaction()
+      const { walletOwner, account } = await loadOwnedJar(jar)
+      assertPending(account)
+      const ix = buildCancelWithdrawInstruction({ programId, owner: walletOwner, jar })
+      return { signature: await sendTransactions([ix]) }
+    },
+
+    async withdraw({ jar }) {
+      assertCanSendTransaction()
+      const { walletOwner, account } = await loadOwnedJar(jar)
+      assertPending(account)
+      const { mint } = account
+      const { tokenProgram } = await fetchMintInfo(mint)
+      const ownerTokenAccount = await findAssociatedTokenAddress(walletOwner, mint, tokenProgram)
+      const [vault] = await findVaultPda(programId, jar)
+      // The wallet may have closed its emptied token account since the deposit.
+      const createAccount = buildCreateTokenAccountInstruction({
+        owner: walletOwner,
+        mint,
+        tokenAccount: ownerTokenAccount,
+        tokenProgram,
+      })
+      const ix = buildWithdrawInstruction({
+        programId,
+        owner: walletOwner,
+        mint,
+        jar,
+        vault,
+        ownerTokenAccount,
+        tokenProgram,
+      })
+      return { signature: await sendTransactions([createAccount, ix]), amount: account.pendingWithdrawAmount }
+    },
+
     async confirmSignature(signature) {
       for (let attempt = 0; attempt < confirmAttempts; attempt++) {
         if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, confirmIntervalMs))
@@ -287,19 +373,7 @@ export function createSlowMoneyClient(config: SlowMoneyClientConfig): SlowMoneyC
 
     async deposit({ jar, amountUi }) {
       assertCanSendTransaction()
-      const walletOwner = requireOwner()
-
-      const jarResponse = await rpc.getAccountInfo(jar, { encoding: 'base64' }).send()
-      if (!jarResponse.value) {
-        throw new Error(`Jar account not found: ${jar}.`)
-      }
-      if (jarResponse.value.owner !== programId) {
-        throw new Error(`Account ${jar} is not a Slow Money jar.`)
-      }
-      const jarAccount = decodeJarAccount(decodeBase64AccountData(jarResponse.value.data[0]))
-      if (jarAccount.owner !== walletOwner) {
-        throw new Error('This jar belongs to another wallet.')
-      }
+      const { walletOwner, account: jarAccount } = await loadOwnedJar(jar)
 
       const { tokenProgram, decimals } = await fetchMintInfo(jarAccount.mint)
       const amount = toRawAmount(amountUi, decimals)
