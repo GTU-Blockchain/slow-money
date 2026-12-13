@@ -98,7 +98,22 @@ function parsePositiveNumber(raw: string | undefined, defaultValue: number): num
   return Number.isFinite(parsed) && parsed > 0 ? parsed : defaultValue
 }
 
-export function readAppConfig(env: Record<string, string | undefined> = process.env): AppRuntimeConfig {
+/**
+ * Expo inlines `EXPO_PUBLIC_*` values into release bundles only where the code reads them as literal
+ * `process.env.EXPO_PUBLIC_X` member accesses. Reading them through an `env` parameter leaves them
+ * undefined at runtime in a release APK, so each value is read literally here.
+ */
+const EXPO_PUBLIC_ENV: Record<string, string | undefined> = {
+  EXPO_PUBLIC_SOLANA_CLUSTER: process.env.EXPO_PUBLIC_SOLANA_CLUSTER,
+  EXPO_PUBLIC_PROGRAM_ID: process.env.EXPO_PUBLIC_PROGRAM_ID,
+  EXPO_PUBLIC_PROXY_URL: process.env.EXPO_PUBLIC_PROXY_URL,
+  EXPO_PUBLIC_DEMO_MODE: process.env.EXPO_PUBLIC_DEMO_MODE,
+  EXPO_PUBLIC_SIMULATE_ONLY: process.env.EXPO_PUBLIC_SIMULATE_ONLY,
+  EXPO_PUBLIC_MAX_LIVE_USDC: process.env.EXPO_PUBLIC_MAX_LIVE_USDC,
+  EXPO_PUBLIC_USE_MOCKS: process.env.EXPO_PUBLIC_USE_MOCKS,
+}
+
+export function readAppConfig(env: Record<string, string | undefined> = EXPO_PUBLIC_ENV): AppRuntimeConfig {
   const cluster = parseCluster(env.EXPO_PUBLIC_SOLANA_CLUSTER)
   const rawProgramId = env.EXPO_PUBLIC_PROGRAM_ID?.trim()
   const rawProxyUrl = env.EXPO_PUBLIC_PROXY_URL?.trim()
