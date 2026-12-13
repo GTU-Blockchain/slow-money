@@ -75,6 +75,8 @@ describe('Slow Money proxy', () => {
     const first = await app.request('/cg/prices?ids=usd-coin&vs=try,usd')
     expect(first.status).toBe(200)
     expect(first.headers.get('X-Cache')).toBe('MISS')
+    // Shared market data: the Vercel CDN may cache it as well (s-maxage).
+    expect(first.headers.get('Cache-Control')).toBe('public, max-age=15, s-maxage=15')
     const firstBody = (await first.json()) as CgPricesResponse
     expect(firstBody.cached).toBe(false)
     expect(firstBody.prices['usd-coin']?.prices).toEqual({ try: 35.5, usd: 1 })
@@ -82,6 +84,7 @@ describe('Slow Money proxy', () => {
     const second = await app.request('/cg/prices?ids=usd-coin&vs=usd,try')
     expect(second.status).toBe(200)
     expect(second.headers.get('X-Cache')).toBe('HIT')
+    expect(second.headers.get('Cache-Control')).toBe('public, max-age=15, s-maxage=15')
     const secondBody = (await second.json()) as CgPricesResponse
     expect(secondBody.cached).toBe(true)
     expect(fetchFn).toHaveBeenCalledTimes(1)
