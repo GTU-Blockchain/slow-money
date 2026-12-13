@@ -22,6 +22,14 @@ function getTotalCaption(state: Extract<HomeJarsState, { status: 'ready' }>): st
   return state.addedThisMonthTry ? `${jarsLabel} · ${formatTry(state.addedThisMonthTry)} added this month` : jarsLabel
 }
 
+/** Sum of the jars that have a lira value. Unknown rather than too small while a known asset has no price. */
+function getTotal(jars: readonly HomeJar[]): number | null {
+  const priced = jars.filter((jar) => jar.currentValueTry !== null)
+  const isMissingPrice = jars.some((jar) => jar.asset !== null && jar.currentValueTry === null)
+  if (isMissingPrice || (jars.length > 0 && priced.length === 0)) return null
+  return priced.reduce((sum, jar) => sum + jar.currentValueTry!, 0)
+}
+
 /** Home screen: design/v4/screens/Main.dc.html and HomeEmpty.dc.html. */
 export function HomeScreen({ mockEmpty = false }: { mockEmpty?: boolean }) {
   const router = useRouter()
@@ -33,6 +41,7 @@ export function HomeScreen({ mockEmpty = false }: { mockEmpty?: boolean }) {
     CLOCK_INTERVAL_MS,
   )
   const isEmpty = state.status === 'ready' && jars.length === 0
+  const total = getTotal(jars)
 
   function openJar(jar: HomeJar) {
     router.push({
@@ -79,7 +88,7 @@ export function HomeScreen({ mockEmpty = false }: { mockEmpty?: boolean }) {
           <View style={styles.total}>
             <Text style={[styles.totalLabel, { color: theme.muted }]}>Total saved</Text>
             <Text adjustsFontSizeToFit numberOfLines={1} style={[styles.totalValue, { color: theme.ink }]}>
-              {formatTry(jars.reduce((sum, jar) => sum + jar.currentValueTry, 0))}
+              {total === null ? '₺–' : formatTry(total)}
             </Text>
             <Text style={[styles.totalCaption, { color: theme.muted }]}>{getTotalCaption(state)}</Text>
           </View>
