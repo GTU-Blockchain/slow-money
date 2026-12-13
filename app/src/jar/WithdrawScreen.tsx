@@ -15,6 +15,8 @@ import { CounterfactualCard } from '@/src/jar/CounterfactualCard'
 import { useCounterfactual } from '@/src/jar/useCounterfactual'
 import { type JarDetail, useJarDetail } from '@/src/jar/useJarDetail'
 import { useWithdraw, type WithdrawController } from '@/src/jar/useWithdraw'
+import { useReminderPermission, useWithdrawReminder } from '@/src/notifications/useWithdrawReminder'
+import { askReminderPermission } from '@/src/notifications/withdrawReminder'
 import { formatRawAmount, toRawAmount } from '@/src/solana/slowMoneyProgram'
 import { fonts, radius, useTheme } from '@/src/theme'
 import { sanitizeAmount } from '@/src/utils/amount'
@@ -86,6 +88,7 @@ function WithdrawBody({ jar, onLeave }: { jar: JarDetail; onLeave: () => void })
   const theme = useTheme()
   const { account } = useSeekerWallet()
   const controller = useWithdraw(jar, { onCancelled: onLeave })
+  useWithdrawReminder(jar)
   const { error, isPretend, sent } = controller
   const unlockAt = jar.withdrawRequestedAt === null ? null : jar.withdrawRequestedAt + jar.delaySeconds
   const now = useNow(unlockAt !== null, 1_000)
@@ -160,6 +163,14 @@ function RequestState({ controller, jar, onLeave }: StateProps) {
   const isTooMuch = raw > jar.balanceRaw
   const asked = getLira(jar, raw, price)
   const value = getLira(jar, jar.balanceRaw, price)
+  const [permission, setPermission] = useReminderPermission()
+
+  async function start() {
+    // Asked here, where the reason is on screen, before the wallet opens.
+    const answer = await askReminderPermission().catch(() => null)
+    if (answer) setPermission(answer)
+    controller.request(formatRawAmount(raw, jar.decimals))
+  }
 
   return (
     <>
@@ -234,11 +245,17 @@ function RequestState({ controller, jar, onLeave }: StateProps) {
         </View>
       </View>
 
+      <Text style={[styles.small, { color: theme.ink2 }]}>
+        {permission === 'denied'
+          ? 'Notifications are off for Slow Money, so check back when the wait is over.'
+          : "We'll remind you when it's ready, even if the app is closed."}
+      </Text>
+
       <ActionButton
         controller={controller}
         disabled={raw === 0n || isTooMuch}
         label={`Start the ${formatWait(jar.delaySeconds)}`}
-        onPress={() => controller.request(formatRawAmount(raw, jar.decimals))}
+        onPress={() => void start()}
       />
       <Pressable accessibilityRole="button" onPress={onLeave} style={styles.ghost}>
         <Text style={[styles.strong, { color: theme.ink }]}>Keep saving instead</Text>

@@ -19,6 +19,28 @@ const mocks = vi.hoisted(() => ({
   push: vi.fn(),
 }))
 
+// The notification module is native; these stand in for it.
+const notify = vi.hoisted(() => ({
+  cancelScheduledNotificationAsync: vi.fn(),
+  getAllScheduledNotificationsAsync: vi.fn(),
+  getPermissionsAsync: vi.fn(),
+  requestPermissionsAsync: vi.fn(),
+  scheduleNotificationAsync: vi.fn(),
+  setNotificationChannelAsync: vi.fn(),
+}))
+
+vi.mock('expo-notifications', () => ({
+  AndroidImportance: { HIGH: 4 },
+  DEFAULT_ACTION_IDENTIFIER: 'expo.modules.notifications.actions.DEFAULT',
+  SchedulableTriggerInputTypes: { DATE: 'date' },
+  cancelScheduledNotificationAsync: notify.cancelScheduledNotificationAsync,
+  getAllScheduledNotificationsAsync: notify.getAllScheduledNotificationsAsync,
+  getPermissionsAsync: notify.getPermissionsAsync,
+  requestPermissionsAsync: notify.requestPermissionsAsync,
+  scheduleNotificationAsync: notify.scheduleNotificationAsync,
+  setNotificationChannelAsync: notify.setNotificationChannelAsync,
+  setNotificationHandler: vi.fn(),
+}))
 vi.mock('expo-router', () => ({
   useLocalSearchParams: () => mocks.params,
   useRouter: () => ({ back: vi.fn(), canGoBack: () => true, push: mocks.push, replace: vi.fn() }),
@@ -92,6 +114,9 @@ async function openDeposit() {
 describe('JarDetailScreen', () => {
   beforeEach(async () => {
     vi.resetAllMocks()
+    notify.getPermissionsAsync.mockResolvedValue({ status: 'granted' })
+    notify.requestPermissionsAsync.mockResolvedValue({ status: 'granted' })
+    notify.getAllScheduledNotificationsAsync.mockResolvedValue([])
     mocks.account = { address: ADDRESS }
     mocks.confirmSignature.mockResolvedValue('confirmed')
     mocks.fetchJarActivity.mockResolvedValue([])
