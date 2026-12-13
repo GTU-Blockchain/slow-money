@@ -1,17 +1,10 @@
 import React from 'react'
 import Svg, { Circle, Path, Rect } from 'react-native-svg'
 
-export type IconName =
-  'back' | 'bell' | 'check' | 'clock' | 'copy' | 'external' | 'info' | 'lock' | 'plus' | 'shield' | 'wallet'
+export type IconName = 'back' | 'check' | 'clock' | 'copy' | 'external' | 'info' | 'lock' | 'plus' | 'shield' | 'wallet'
 
 const SHAPES: Record<IconName, React.ReactNode> = {
   back: <Path d="M15 6l-6 6 6 6" />,
-  bell: (
-    <>
-      <Path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" />
-      <Path d="M10 20.5a2 2 0 0 0 4 0" />
-    </>
-  ),
   check: <Path d="M5 12.5l4.5 4.5L19 7.5" />,
   clock: (
     <>

@@ -245,14 +245,11 @@ function RequestState({ controller, jar, onLeave }: StateProps) {
         </View>
       </View>
 
-      <View style={styles.reminder}>
-        <Icon color={theme.ink2} name="bell" size={18} />
-        <Text style={[styles.small, styles.grow, { color: theme.ink2 }]}>
-          {permission === 'denied'
-            ? 'Notifications are off for Slow Money, so check back when the wait is over.'
-            : "We'll remind you when it's ready, even if the app is closed."}
-        </Text>
-      </View>
+      <Text style={[styles.small, { color: theme.ink2 }]}>
+        {permission === 'denied'
+          ? 'Notifications are off for Slow Money, so check back when the wait is over.'
+          : "We'll remind you when it's ready, even if the app is closed."}
+      </Text>
 
       <ActionButton
         controller={controller}
@@ -409,11 +406,6 @@ function Withdrawn({
 }
 
 const styles = StyleSheet.create({
-  reminder: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: 10,
-  },
   amount: {
     flexShrink: 1,
     fontFamily: fonts.display,
