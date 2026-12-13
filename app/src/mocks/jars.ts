@@ -14,6 +14,12 @@ export interface MockJar {
 /** Requested 10 hours ago, so the 3-day jar below always has 2d 14h left when the app starts. */
 const MOCK_WITHDRAW_REQUESTED_AT = Math.floor(Date.now() / 1000) - 10 * 3_600
 
+/** Every mock jar was created 40 days before the app starts. */
+export const MOCK_JAR_CREATED_AT = Math.floor(Date.now() / 1000) - 40 * 86_400
+
+/** What the pretend wallet holds of each asset. */
+export const MOCK_WALLET_BALANCE = { USDC: 420, XAUt0: 1, PAXG: 1 } as const
+
 export const MOCK_ADDED_THIS_MONTH_TRY = 4_210
 
 /**

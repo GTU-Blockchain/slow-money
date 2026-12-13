@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest'
 import {
   formatDuration,
   formatTimeLeft,
+  formatTokenAmount,
   formatTokenEstimate,
   formatTry,
+  formatTryPrice,
   formatWait,
   getProgressPct,
 } from '@/src/utils/format'
@@ -59,5 +61,24 @@ describe('formatDuration', () => {
 describe('formatTokenEstimate', () => {
   it('keeps more decimals for smaller amounts', () => {
     expect([1425.4, 12.5, 0.63779, 100].map(formatTokenEstimate)).toEqual(['1.425', '12,5', '0,6378', '100'])
+  })
+})
+
+describe('formatTryPrice', () => {
+  it('always shows kuruş', () => {
+    expect([42.1, 94_075].map(formatTryPrice)).toEqual(['₺42,10', '₺94.075,00'])
+  })
+})
+
+describe('formatTokenAmount', () => {
+  it('cuts extra decimals instead of rounding up', () => {
+    expect(formatTokenAmount('1234.5')).toBe('1.234,5')
+    expect(formatTokenAmount('987.659', 2)).toBe('987,65')
+    expect(formatTokenAmount('420', 2)).toBe('420')
+  })
+
+  it('does not hide a tiny balance', () => {
+    expect(formatTokenAmount('0.000001', 2)).toBe('0,000001')
+    expect(formatTokenAmount('0', 2)).toBe('0')
   })
 })

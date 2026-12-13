@@ -51,3 +51,28 @@ export function formatTokenEstimate(value: number): string {
   const trimmed = fraction.replace(/0+$/, '')
   return whole.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (trimmed ? `,${trimmed}` : '')
 }
+
+/** Price of one token with kuruş, e.g. `₺42,10`. */
+export function formatTryPrice(value: number): string {
+  const [whole, fraction] = value.toFixed(2).split('.')
+  return `₺${whole.replace(/\B(?=(\d{3})+(?!\d))/g, '.')},${fraction}`
+}
+
+/**
+ * Exact decimal string (from `formatRawAmount`) with Turkish separators, e.g. `1234.5` to `1.234,5`.
+ * Extra decimals are cut, never rounded up, so a balance is not shown larger than it is.
+ */
+export function formatTokenAmount(amount: string, maxDecimals = Infinity): string {
+  const [whole, fraction = ''] = amount.split('.')
+  const shown = fraction.slice(0, maxDecimals).replace(/0+$/, '')
+  const visible = whole === '0' && !shown && fraction ? fraction : shown
+  return whole.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (visible ? `,${visible}` : '')
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+/** Local calendar day of a unix timestamp in seconds, e.g. `Dec 11`. */
+export function formatDay(unixSeconds: number): string {
+  const date = new Date(unixSeconds * 1000)
+  return `${MONTHS[date.getMonth()]} ${date.getDate()}`
+}
