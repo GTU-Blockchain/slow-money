@@ -18,7 +18,8 @@ export function JarCard({ jar, now, onPress }: JarCardProps) {
   const theme = useTheme()
   const pending = jar.unlocksAt !== null
   const secondsLeft = jar.unlocksAt === null ? 0 : jar.unlocksAt - now
-  const pct = jar.goalTry === null ? null : getProgressPct(jar.currentValueTry, jar.goalTry)
+  const value = jar.currentValueTry
+  const pct = jar.goalTry === null || value === null ? null : getProgressPct(value, jar.goalTry)
   const waitLabel = !pending
     ? formatWait(jar.delaySeconds)
     : secondsLeft > 0
@@ -40,11 +41,15 @@ export function JarCard({ jar, now, onPress }: JarCardProps) {
           <Text numberOfLines={1} style={[styles.name, { color: theme.ink }]}>
             {jar.name}
           </Text>
-          <AssetPill asset={jar.asset} />
+          {jar.asset ? <AssetPill asset={jar.asset} /> : null}
         </View>
         <Text style={[styles.amount, { color: theme.ink2 }]}>
-          <Text style={{ color: theme.ink }}>{formatTry(jar.currentValueTry)}</Text>
-          {jar.goalTry === null ? ' saved' : ` of ${formatTry(jar.goalTry)}`}
+          <Text style={{ color: theme.ink }}>{value === null ? jar.balanceLabel : formatTry(value)}</Text>
+          {value === null && jar.asset
+            ? ' · price unavailable'
+            : value === null || jar.goalTry === null
+              ? ' saved'
+              : ` of ${formatTry(jar.goalTry)}`}
         </Text>
         <View style={styles.waitRow}>
           <Icon color={pending ? theme.waiting : theme.muted} name={pending ? 'clock' : 'lock'} size={14} />
