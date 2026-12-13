@@ -168,6 +168,15 @@ function buildCoinGeckoHeaders(config: ProxyConfig, apiKey: string): Record<stri
   }
 }
 
+/**
+ * Market data is the same for every user, so the Vercel CDN may cache it too (`s-maxage`).
+ * The in-memory cache alone is not enough on Vercel: requests are spread over many short-lived
+ * instances, and in a Dec 14 production check every request missed it.
+ */
+function sharedCacheControl(ttlSeconds: number): string {
+  return `public, max-age=${ttlSeconds}, s-maxage=${ttlSeconds}`
+}
+
 export function createCoinGeckoRoutes({ config, cache, fetchFn, now = () => Date.now() }: CoinGeckoRouteDeps): Hono {
   const app = new Hono()
 
@@ -184,7 +193,7 @@ export function createCoinGeckoRoutes({ config, cache, fetchFn, now = () => Date
     const cachedPayload = cache.get(cacheKey) as Omit<CgPricesResponse, 'cached'> | undefined
     if (cachedPayload) {
       c.header('X-Cache', 'HIT')
-      c.header('Cache-Control', `public, max-age=${config.cacheTtlPrices}`)
+      c.header('Cache-Control', sharedCacheControl(config.cacheTtlPrices))
       return c.json<CgPricesResponse>({ ...cachedPayload, cached: true }, 200)
     }
 
@@ -238,7 +247,7 @@ export function createCoinGeckoRoutes({ config, cache, fetchFn, now = () => Date
     cache.set(cacheKey, payload, config.cacheTtlPrices)
 
     c.header('X-Cache', 'MISS')
-    c.header('Cache-Control', `public, max-age=${config.cacheTtlPrices}`)
+    c.header('Cache-Control', sharedCacheControl(config.cacheTtlPrices))
     return c.json<CgPricesResponse>({ ...payload, cached: false }, 200)
   })
 
@@ -254,7 +263,7 @@ export function createCoinGeckoRoutes({ config, cache, fetchFn, now = () => Date
     const cachedPayload = cache.get(cacheKey) as Omit<CgFiatResponse, 'cached'> | undefined
     if (cachedPayload) {
       c.header('X-Cache', 'HIT')
-      c.header('Cache-Control', `public, max-age=${config.cacheTtlFiat}`)
+      c.header('Cache-Control', sharedCacheControl(config.cacheTtlFiat))
       return c.json<CgFiatResponse>({ ...cachedPayload, cached: true }, 200)
     }
 
@@ -295,7 +304,7 @@ export function createCoinGeckoRoutes({ config, cache, fetchFn, now = () => Date
     cache.set(cacheKey, payload, config.cacheTtlFiat)
 
     c.header('X-Cache', 'MISS')
-    c.header('Cache-Control', `public, max-age=${config.cacheTtlFiat}`)
+    c.header('Cache-Control', sharedCacheControl(config.cacheTtlFiat))
     return c.json<CgFiatResponse>({ ...payload, cached: false }, 200)
   })
 
@@ -313,7 +322,7 @@ export function createCoinGeckoRoutes({ config, cache, fetchFn, now = () => Date
     const cachedPayload = cache.get(cacheKey) as Omit<CgMarketChartResponse, 'cached'> | undefined
     if (cachedPayload) {
       c.header('X-Cache', 'HIT')
-      c.header('Cache-Control', `public, max-age=${config.cacheTtlMarketChart}`)
+      c.header('Cache-Control', sharedCacheControl(config.cacheTtlMarketChart))
       return c.json<CgMarketChartResponse>({ ...cachedPayload, cached: true }, 200)
     }
 
@@ -350,7 +359,7 @@ export function createCoinGeckoRoutes({ config, cache, fetchFn, now = () => Date
     cache.set(cacheKey, payload, config.cacheTtlMarketChart)
 
     c.header('X-Cache', 'MISS')
-    c.header('Cache-Control', `public, max-age=${config.cacheTtlMarketChart}`)
+    c.header('Cache-Control', sharedCacheControl(config.cacheTtlMarketChart))
     return c.json<CgMarketChartResponse>({ ...payload, cached: false }, 200)
   })
 
@@ -368,7 +377,7 @@ export function createCoinGeckoRoutes({ config, cache, fetchFn, now = () => Date
     const cachedPayload = cache.get(cacheKey) as Omit<CgOhlcResponse, 'cached'> | undefined
     if (cachedPayload) {
       c.header('X-Cache', 'HIT')
-      c.header('Cache-Control', `public, max-age=${config.cacheTtlOhlc}`)
+      c.header('Cache-Control', sharedCacheControl(config.cacheTtlOhlc))
       return c.json<CgOhlcResponse>({ ...cachedPayload, cached: true }, 200)
     }
 
@@ -404,7 +413,7 @@ export function createCoinGeckoRoutes({ config, cache, fetchFn, now = () => Date
     cache.set(cacheKey, payload, config.cacheTtlOhlc)
 
     c.header('X-Cache', 'MISS')
-    c.header('Cache-Control', `public, max-age=${config.cacheTtlOhlc}`)
+    c.header('Cache-Control', sharedCacheControl(config.cacheTtlOhlc))
     return c.json<CgOhlcResponse>({ ...payload, cached: false }, 200)
   })
 
