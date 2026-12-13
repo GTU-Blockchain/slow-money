@@ -7,7 +7,7 @@ import { fonts, useTheme } from '@/src/theme'
  * v4 footer: CoinGecko attribution and the "Not financial advice" notice (both required, see CLAUDE.md).
  * Replaces AppFooter screen by screen as each one moves to the v4 design.
  */
-export function AttributionFooter({ label = 'Data by CoinGecko' }: { label?: string }) {
+export function AttributionFooter({ label = 'Powered by CoinGecko API' }: { label?: string }) {
   const theme = useTheme()
 
   async function handlePress() {

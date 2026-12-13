@@ -155,7 +155,7 @@ All CoinGecko requests go strictly through `proxy/` (never directly from `app/`)
 
 **Verified CoinGecko coin IDs:** `USDC` → `usd-coin`, `XAUt0` → `tether-gold-tokens` (lists Solana mint `AymATz4…`), `PAXG` → `pax-gold`.
 
-**Attribution rule:** Every screen displaying prices, TRY conversions, charts, or wallet balances renders visible CoinGecko attribution in the persistent footer — `Data by CoinGecko` (or `Data by CoinGecko Onchain` on Wallet X-Ray) linking to `https://www.coingecko.com`, plus inline chart labels (`Last 30 days · CoinGecko`).
+**Attribution rule:** Every screen displaying prices, TRY conversions, charts, or wallet balances renders visible CoinGecko attribution in the persistent footer — `Powered by CoinGecko API` (also on Wallet X-Ray, which uses CoinGecko Onchain data) linking to `https://www.coingecko.com`, plus inline chart labels (`Last 30 days · CoinGecko`).
 
 ---
 

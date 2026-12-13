@@ -31,7 +31,7 @@ Run through every item before hitting record:
 - [ ] **Clean starting state:** Disconnect the wallet in-app (or start fresh with 0 jars so `Onboarding` → `HomeEmpty` is clean). Alternatively, if showing an existing jar on `Main`, keep only 1 clean jar and avoid clutter.
 - [ ] **Android notifications enabled:** Grant notification permission to Slow Money on the emulator / Seeker, turn off Do Not Disturb, and run a 1-minute dry run first to confirm the `"Still want it?"` local notification fires on time while the app is open or backgrounded.
 - [ ] **Visual hygiene:** Set phone/emulator to Dark theme (matches v4 primary board, or Light if preferred — keep consistent), hide debug toasts/overlays, enable "Show taps" if helpful, set clean status bar (full battery, quiet notifications).
-- [ ] **Mandatory disclosures visible:** Confirm `Devnet · Demo` pill, `Data by CoinGecko` attribution footer, and `Not financial advice` text are clearly legible in the recording frame.
+- [ ] **Mandatory disclosures visible:** Confirm `Devnet · Demo` pill, `Powered by CoinGecko API` attribution footer, and `Not financial advice` text are clearly legible in the recording frame.
 - [ ] **Timing & voiceover:** Record screen cleanly in one continuous flow (speeding up only wallet-approval spinner dead air by 1.5× if needed, never faking the on-chain unlock). Keep total video ≤ 3:00.
 
 ---
@@ -48,7 +48,7 @@ Screen names below match the **UI Design v4** boards in [`design/DESIGN.md`](../
 
 ### Shot 2 — Connect Wallet via MWA (`0:18 – 0:32`, 14 s)
 - **v4 Screen:** `Onboarding` → MWA wallet sheet → `HomeEmpty` (`HomeEmpty.dc.html`)
-- **What is on screen:** User taps `"Connect wallet"`. Seeker Connect / MWA opens Fake Wallet (or Phantom / Seed Vault) for session authorization; user approves. App lands on `HomeEmpty` showing `₺0`, `"No jars yet"`, the 18-tick `+` Lock Dial, neutral `USDC` / `XAUt0` / `PAXG` pills, `"You choose the asset. We only hold the wait."`, and the persistent `Data by CoinGecko · Not financial advice` footer.
+- **What is on screen:** User taps `"Connect wallet"`. Seeker Connect / MWA opens Fake Wallet (or Phantom / Seed Vault) for session authorization; user approves. App lands on `HomeEmpty` showing `₺0`, `"No jars yet"`, the 18-tick `+` Lock Dial, neutral `USDC` / `XAUt0` / `PAXG` pills, `"You choose the asset. We only hold the wait."`, and the persistent `Powered by CoinGecko API · Not financial advice` footer.
 - **Narrator:** *"Connect through Seeker Connect and Mobile Wallet Adapter — keys never leave your wallet. Goals are tracked in your local currency with CoinGecko data, while our Anchor vault enforces the wait on-chain."*
 - **Setup beforehand:** Single active MWA wallet funded via `cd program && npm run faucet:devnet -- <address> --sol 0.05`.
 
@@ -65,7 +65,7 @@ Screen names below match the **UI Design v4** boards in [`design/DESIGN.md`](../
 ### Shot 4 — Deposit into the Vault (`0:58 – 1:18`, 20 s)
 - **v4 Screens:** `JarDetail` (`JarDetail.dc.html`) → `Deposit` (`Deposit.dc.html` sheet) → `DepositDone` (`DepositDone.dc.html` sheet)
 - **What is on screen:**
-  1. App opens `JarDetail` showing the fixed-wait banner and the CoinGecko price card (`7D`/`30D` sparkline, `"Data by CoinGecko"`).
+  1. App opens `JarDetail` showing the fixed-wait banner and the CoinGecko price card (`7D`/`30D` sparkline, `"Powered by CoinGecko API"`).
   2. Tap `"+ Deposit"` → `Deposit` bottom sheet slides up. Tap a preset (e.g. `0.25 XAUt0` or `100 USDC`), showing the live TRY estimate and goal-projection bar.
   3. Tap `"Deposit …"` → approve `deposit` in MWA → `DepositDone` receipt confirms with sage checkmark, updated TRY progress, and on-chain Solana Explorer transaction signature. Tap `"Done"`.
 - **Narrator:** *"One tap to deposit directly into the jar's program-derived vault PDA. Our Anchor program uses `token_interface` and `transfer_checked`, supporting both SPL and Token-2022 assets. Live progress updates immediately in lira."*
@@ -91,7 +91,7 @@ Screen names below match the **UI Design v4** boards in [`design/DESIGN.md`](../
 
 ### Shot 7 *(Optional — fits inside the 1-min wait)* — Wallet X-Ray (`2:00 – 2:14`, 14 s)
 - **v4 Screens:** `Wallet` (`Wallet.dc.html`) → `XRay` (`XRay.dc.html`)
-- **What is on screen:** Navigate back briefly during the remaining countdown (or show as a short B-roll cut) to `Wallet` → tap `"Wallet X-Ray · mainnet, read-only"` → `XRay` screen with `"Mainnet · read-only"` pill, 3-segment stacked bar (stable/gold vs. core vs. speculative), PnL context, `"Start a jar with ₺…"` CTA, and `"Data by CoinGecko Onchain"` footer.
+- **What is on screen:** Navigate back briefly during the remaining countdown (or show as a short B-roll cut) to `Wallet` → tap `"Wallet X-Ray · mainnet, read-only"` → `XRay` screen with `"Mainnet · read-only"` pill, 3-segment stacked bar (stable/gold vs. core vs. speculative), PnL context, `"Start a jar with ₺…"` CTA, and `"Powered by CoinGecko API"` footer.
 - **Narrator:** *"Optional bonus while we wait: Wallet X-Ray calls CoinGecko Onchain Wallets to show a read-only mainnet breakdown of what your wallet actually holds — so you can spot how much is sitting in speculative tokens and move a slice into a jar."*
 - **Setup beforehand:** Proxy deployed with PR #13 routes (`/cg/wallet`, `/cg/wallet-pnl`) and CoinGecko Analyst+ key set in Vercel; connected wallet (or demo sample address) has mainnet holdings. **If cutting this shot**, stay on `Countdown` or trim 10–15 s of countdown dead air to finish at ~2:35.
 
@@ -108,7 +108,7 @@ Screen names below match the **UI Design v4** boards in [`design/DESIGN.md`](../
   2. Demonstrate the final on-chain action:
      - **Recommended path (proves on-chain unlock):** Tap `"Withdraw …"`, sign `withdraw` in MWA, show the tokens returned from the Vault PDA back to the wallet and updated `Main` balance (mentioning that tapping `"Keep saving"` instead calls `cancel_withdraw` and keeps funds locked).
      - *(Alternative path: tap `"Keep saving"` to call `cancel_withdraw` and show the jar back in locked savings mode — pick whichever best matches the live state, or call out both options clearly.)*
-  3. End on `Main` (or title card) with `Data by CoinGecko · Not financial advice` and the repo / devnet program ID overlay.
+  3. End on `Main` (or title card) with `Powered by CoinGecko API · Not financial advice` and the repo / devnet program ID overlay.
 - **Narrator:** *"Now the choice is calm and deliberate: tap 'Keep saving' to cancel the request and keep the jar locked, or tap 'Withdraw' to sign the on-chain release now that the delay has elapsed. Slow Money — your assets, your goals in your currency, and a wait you can't cheat. Not financial advice."*
 - **Setup beforehand:** Confirm `now >= withdraw_requested_at + 60` before tapping `"Withdraw …"` so the devnet transaction confirms cleanly on the first try.
 
