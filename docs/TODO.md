@@ -54,7 +54,7 @@ Görevi alan `(@?)` yerine adını yazar, bitince kutuyu işaretler. Teslim: **1
 - [ ] Yerel bildirim planlama ("Hâlâ istiyor musun?"), çekim onay (`withdraw`) ve iptal (`cancel_withdraw`) akışları `(Melik: withdraw/cancel; Büşra: bildirim)` — `withdraw`/`cancel_withdraw` akışları ve "Still want it?" ekranı hazır, 13 Aralık devnet denemesinde doğrulandı; bildirim açık
 - [x] PAXG ikinci altın seçeneği (Token-2022 risk testi sonrası) (olmalı) `(Melik)` — 13 Aralık, emülatör + fakewallet, devnet test mint'i (Token-2022): oluştur → 0,1 yatır → talep → 1 dk bekle → çek → ana ekran; hepsi geçti, cüzdan bakiyesi 1 PAXG'ye döndü. Mainnet PAXG ile cihazda denenmedi
 - [ ] "TL ile yükle" onramp sandbox widget'ı veya borsa rehberi (olmalı) `(Büşra)`
-- [ ] Paylaşılabilir "DCA vs panik" kartı (CoinGecko OHLCV) (olmalı) `(Büşra)`
+- [x] Paylaşılabilir "DCA vs panik" kartı (CoinGecko OHLCV) (olmalı) `(@ar0da)` — `JarDetailScreen` altında `DcaVsPanicCard` + 90 günlük `/cg/ohlc` (`dcaVsPanic.ts`, `useDcaVsPanic.ts`, `Share.share`); birim ve bileşen testleriyle doğrulandı (cihazda denenmedi)
 - [ ] Haftalık birikim hatırlatma bildirimi (olmalı) `(Büşra)`
 
 ## Cila, APK ve yayın

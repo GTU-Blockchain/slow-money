@@ -10,8 +10,10 @@ import { Icon } from '@/src/components/ui/Icon'
 import { Notice } from '@/src/components/ui/Notice'
 import { ProgressRing } from '@/src/components/ui/ProgressRing'
 import { ScreenHeader } from '@/src/components/ui/ScreenHeader'
+import { DcaVsPanicCard } from '@/src/jar/DcaVsPanicCard'
 import { DepositSheet } from '@/src/jar/DepositSheet'
 import { PriceCard } from '@/src/jar/PriceCard'
+import { DCA_LOOKBACK_DAYS, useDcaVsPanic } from '@/src/jar/useDcaVsPanic'
 import { useDeposit } from '@/src/jar/useDeposit'
 import { useJarActivity } from '@/src/jar/useJarActivity'
 import { type JarDetail, useJarDetail } from '@/src/jar/useJarDetail'
@@ -61,6 +63,7 @@ function JarBody({ createdTx, jar }: { createdTx: string | null; jar: JarDetail 
   const router = useRouter()
   const theme = useTheme()
   const { isLoading: isPriceLoading, price } = useAssetPriceTry(jar.asset)
+  const dca = useDcaVsPanic(jar.asset, jar.goalTry)
   const [isSheetOpen, setIsSheetOpen] = useState(false)
   const [isResultSeen, setIsResultSeen] = useState(false)
   const deposit = useDeposit(jar, { isOpen: isSheetOpen })
@@ -117,6 +120,8 @@ function JarBody({ createdTx, jar }: { createdTx: string | null; jar: JarDetail 
       </View>
 
       {jar.asset ? <PriceCard asset={jar.asset} price={price} /> : null}
+
+      {dca.result ? <DcaVsPanicCard assetLabel={jar.assetLabel} days={DCA_LOOKBACK_DAYS} result={dca.result} /> : null}
 
       {isOtherWallet ? (
         <Notice
