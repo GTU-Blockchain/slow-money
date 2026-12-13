@@ -99,18 +99,35 @@ export function getMockMarketChart(id: string, vs = 'try', days = '30'): CgMarke
   }
 }
 
+const MOCK_OHLC_MULTIPLIERS = [
+  0.94, 0.96, 0.98, 0.99, 0.95, 0.91, 0.87, 0.86, 0.89, 0.92, 0.94, 0.95, 0.93, 0.95, 0.97, 0.96, 0.98, 0.99, 1.01,
+  0.99, 1.0, 1.01, 1.0,
+] as const
+
 export function getMockOhlc(id: string, vs = 'usd', days: OhlcDays = '30'): CgOhlcResponse {
-  const base = PLACEHOLDER_PRICES_TRY[id]?.usd ?? 1
-  const startMs = 1_731_300_000_000
+  const entry = PLACEHOLDER_PRICES_TRY[id] ?? { usd: 1, try: 35.5 }
+  const base = vs === 'try' ? entry.try : entry.usd
+  const totalDays = Number(days)
+  const dayMs = 86_400_000
+  const endMs = 1_733_900_000_000
+  const count = MOCK_OHLC_MULTIPLIERS.length
+  const stepMs = Math.round((totalDays * dayMs) / (count - 1))
+  const startMs = endMs - stepMs * (count - 1)
+
+  const candles: CgOhlcResponse['candles'] = MOCK_OHLC_MULTIPLIERS.map((mult, index) => {
+    const prevMult = index === 0 ? mult * 0.995 : MOCK_OHLC_MULTIPLIERS[index - 1]
+    const open = Number((base * prevMult).toFixed(2))
+    const close = Number((base * mult).toFixed(2))
+    const high = Number((Math.max(open, close) * 1.01).toFixed(2))
+    const low = Number((Math.min(open, close) * 0.99).toFixed(2))
+    return [startMs + index * stepMs, open, high, low, close]
+  })
 
   return {
     id,
     vs,
     days,
-    candles: [
-      [startMs, base * 0.97, base * 0.99, base * 0.96, base * 0.98],
-      [startMs + 86_400_000, base * 0.98, base * 1.01, base * 0.97, base],
-    ],
+    candles,
     cached: true,
   }
 }

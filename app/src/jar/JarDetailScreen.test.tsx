@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
   fetchJarActivity: vi.fn(),
   fetchJar: vi.fn(),
   fetchOwnerTokenBalance: vi.fn(),
+  getOhlc: vi.fn(),
   getPrices: vi.fn(),
   params: { id: '' } as { id: string; tx?: string },
   push: vi.fn(),
@@ -36,7 +37,13 @@ vi.mock('@/src/config', async (importOriginal) => {
 })
 vi.mock('@/src/services/proxyClient', async () => {
   const { getMockMarketChart } = await import('@/src/mocks/proxyFixtures')
-  return { proxyClient: { getMarketChart: async (id: string) => getMockMarketChart(id), getPrices: mocks.getPrices } }
+  return {
+    proxyClient: {
+      getMarketChart: async (id: string) => getMockMarketChart(id),
+      getOhlc: mocks.getOhlc,
+      getPrices: mocks.getPrices,
+    },
+  }
 })
 vi.mock('@/src/solana/slowMoneyClient', () => ({
   createSlowMoneyClient: () => ({
@@ -95,7 +102,8 @@ describe('JarDetailScreen', () => {
       programId: ADDRESS,
       useMocks: false,
     })
-    const { getMockPrices } = await import('@/src/mocks/proxyFixtures')
+    const { getMockOhlc, getMockPrices } = await import('@/src/mocks/proxyFixtures')
+    mocks.getOhlc.mockImplementation(async (id: string, vs?: string, days?: '90') => getMockOhlc(id, vs, days))
     mocks.getPrices.mockImplementation(async (ids: string[], vs: string[]) => getMockPrices(ids, vs))
     mocks.fetchJar.mockResolvedValue(onChainJar())
     mocks.fetchOwnerTokenBalance.mockResolvedValue({ raw: 420_000_000n, decimals: 6 })
@@ -108,8 +116,10 @@ describe('JarDetailScreen', () => {
     expect(screen.getByText('71%')).toBeTruthy()
     expect(screen.getByText('Goal ₺50.000 · ₺14.500 to go')).toBeTruthy()
     expect(screen.getByText('7-day wait, fixed when you made this jar')).toBeTruthy()
-    expect(screen.getByText('Data by CoinGecko')).toBeTruthy()
-    expect(screen.getByText('Not financial advice')).toBeTruthy()
+    expect(await screen.findByText('Steady vs panic, last 90 days')).toBeTruthy()
+    expect(screen.getByText('₺50.000 over 90 days · USDC')).toBeTruthy()
+    expect(screen.getAllByText('Data by CoinGecko').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Not financial advice').length).toBeGreaterThan(0)
   })
 
   it('keeps showing the token balance when the price is unavailable', async () => {
@@ -326,6 +336,13 @@ describe('JarDetailScreen', () => {
     mocks.fetchJarActivity.mockRejectedValue(new Error('429'))
     const screen = await renderScreen()
     expect(await screen.findByText("Past transactions couldn't be loaded.")).toBeTruthy()
+  })
+
+  it('hides the steady vs panic card when OHLC history fails to load', async () => {
+    mocks.getOhlc.mockRejectedValue(new Error('429'))
+    const screen = await renderScreen()
+    expect(await screen.findByText('₺35.500')).toBeTruthy()
+    expect(screen.queryByText(/Steady vs panic/)).toBeNull()
   })
 
   it('offers a retry when the wallet balance cannot be read', async () => {

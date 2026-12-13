@@ -16,6 +16,12 @@ describe('proxyClient', () => {
     const chart = await client.getMarketChart('tether-gold', 'try', '30')
     expect(chart.prices.length).toBeGreaterThan(0)
 
+    const ohlc = await client.getOhlc('tether-gold-tokens', 'try', '90')
+    expect(ohlc.vs).toBe('try')
+    expect(ohlc.days).toBe('90')
+    expect(ohlc.candles.length).toBeGreaterThan(2)
+    expect(ohlc.candles[ohlc.candles.length - 1][4]).toBeGreaterThan(1_000)
+
     expect(fetchFn).not.toHaveBeenCalled()
   })
 
