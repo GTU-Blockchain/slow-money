@@ -142,6 +142,6 @@ export function formatDcaShareMessage({
     `Steady saving: ${formatTry(steady)}`,
     `Panic sell: ${formatTry(panic)}`,
     `${diffText}. Past prices, not a prediction.`,
-    'Data provided by CoinGecko. Not financial advice.',
+    'Data by CoinGecko. Not financial advice.',
   ].join('\n')
 }

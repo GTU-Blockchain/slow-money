@@ -69,7 +69,7 @@ export function XRayScreen() {
         <Lookup onRead={setOther} />
 
         <View style={styles.footer}>
-          <AttributionFooter />
+          <AttributionFooter label="Data by CoinGecko Onchain" />
         </View>
       </ScrollView>
     </SafeAreaView>
