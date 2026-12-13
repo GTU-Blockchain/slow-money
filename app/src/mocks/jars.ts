@@ -20,6 +20,8 @@ export const MOCK_JAR_CREATED_AT = Math.floor(Date.now() / 1000) - 40 * 86_400
 /** What the pretend wallet holds of each asset. */
 export const MOCK_WALLET_BALANCE = { USDC: 420, XAUt0: 1, PAXG: 1 } as const
 
+export const MOCK_WALLET_LAMPORTS = 1_420_000_000n
+
 export const MOCK_ADDED_THIS_MONTH_TRY = 4_210
 
 /**
