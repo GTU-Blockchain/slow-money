@@ -10,6 +10,7 @@ import { StatusBar } from 'expo-status-bar'
 import { useEffect } from 'react'
 import 'react-native-reanimated'
 import { AppProviders } from '@/components/app-providers'
+import { NotificationRouter } from '@/src/notifications/NotificationRouter'
 import { useTheme } from '@/src/theme'
 
 SplashScreen.preventAutoHideAsync().catch(() => {
@@ -51,6 +52,7 @@ export default function RootLayout() {
         <Stack.Screen name="wallet" options={{ headerShown: false }} />
         <Stack.Screen name="xray" options={{ headerShown: false }} />
       </Stack>
+      <NotificationRouter />
       <StatusBar style="auto" />
     </AppProviders>
   )

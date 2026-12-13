@@ -20,6 +20,7 @@ import { formatRawAmount } from '@/src/solana/slowMoneyProgram'
 import { fonts, radius, useTheme } from '@/src/theme'
 import { openExplorerTx } from '@/src/utils/explorer'
 import { formatDay, formatTokenAmount, formatTry, formatWait, getProgressPct } from '@/src/utils/format'
+import { useWithdrawReminder } from '@/src/notifications/useWithdrawReminder'
 
 /** Jar detail and deposit: design/v4/screens/JarDetail.dc.html, Deposit.dc.html and DepositDone.dc.html. */
 export function JarDetailScreen() {
@@ -64,6 +65,8 @@ function JarBody({ createdTx, jar }: { createdTx: string | null; jar: JarDetail 
   const [isSheetOpen, setIsSheetOpen] = useState(false)
   const [isResultSeen, setIsResultSeen] = useState(false)
   const deposit = useDeposit(jar, { isOpen: isSheetOpen })
+  // Also here, so a reminder follows a request or cancel made from another device.
+  useWithdrawReminder(jar)
   const { account } = useSeekerWallet()
   const { activity, hasFailed: hasActivityFailed } = useJarActivity(jar.id)
   const isOtherWallet = Boolean(account && jar.owner && jar.owner !== account.address)

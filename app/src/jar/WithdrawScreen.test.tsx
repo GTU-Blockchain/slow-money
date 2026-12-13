@@ -21,6 +21,28 @@ const mocks = vi.hoisted(() => ({
   withdraw: vi.fn(),
 }))
 
+// The notification module is native; these stand in for it.
+const notify = vi.hoisted(() => ({
+  cancelScheduledNotificationAsync: vi.fn(),
+  getAllScheduledNotificationsAsync: vi.fn(),
+  getPermissionsAsync: vi.fn(),
+  requestPermissionsAsync: vi.fn(),
+  scheduleNotificationAsync: vi.fn(),
+  setNotificationChannelAsync: vi.fn(),
+}))
+
+vi.mock('expo-notifications', () => ({
+  AndroidImportance: { HIGH: 4 },
+  DEFAULT_ACTION_IDENTIFIER: 'expo.modules.notifications.actions.DEFAULT',
+  SchedulableTriggerInputTypes: { DATE: 'date' },
+  cancelScheduledNotificationAsync: notify.cancelScheduledNotificationAsync,
+  getAllScheduledNotificationsAsync: notify.getAllScheduledNotificationsAsync,
+  getPermissionsAsync: notify.getPermissionsAsync,
+  requestPermissionsAsync: notify.requestPermissionsAsync,
+  scheduleNotificationAsync: notify.scheduleNotificationAsync,
+  setNotificationChannelAsync: notify.setNotificationChannelAsync,
+  setNotificationHandler: vi.fn(),
+}))
 vi.mock('expo-router', () => ({
   useLocalSearchParams: () => mocks.params,
   useRouter: () => ({ back: mocks.back, canGoBack: () => true, push: vi.fn(), replace: vi.fn() }),
@@ -86,6 +108,9 @@ async function renderScreen() {
 describe('WithdrawScreen', () => {
   beforeEach(async () => {
     vi.resetAllMocks()
+    notify.getPermissionsAsync.mockResolvedValue({ status: 'granted' })
+    notify.requestPermissionsAsync.mockResolvedValue({ status: 'granted' })
+    notify.getAllScheduledNotificationsAsync.mockResolvedValue([])
     mocks.account = { address: ADDRESS }
     mocks.params = { id: ADDRESS }
     Object.assign(appRuntimeConfig, {
@@ -213,6 +238,65 @@ describe('WithdrawScreen', () => {
     await fireEvent.press(await screen.findByText('Cancel and keep saving'))
     expect(screen.getByText('Mock build, nothing was sent')).toBeTruthy()
     expect(mocks.cancelWithdraw).not.toHaveBeenCalled()
+  })
+
+  it('sets a reminder for when the wait is over', async () => {
+    const requestedAt = now() - 3_600
+    mocks.fetchJar.mockResolvedValue(
+      jar({ pendingWithdrawAmount: 250_000_000n, withdrawRequestedAt: BigInt(requestedAt) }),
+    )
+    const screen = await renderScreen()
+    await screen.findByText('Unlocks in')
+    await vi.waitFor(() => expect(notify.scheduleNotificationAsync).toHaveBeenCalledTimes(1))
+    const [request] = notify.scheduleNotificationAsync.mock.calls[0]
+    expect(request.identifier).toBe(`withdraw-ready-${ADDRESS}`)
+    expect(request.content.title).toBe('Still want it?')
+    expect(request.content.body).toBe('Your 3-day wait for Rent is over. You can withdraw now or keep saving.')
+    expect(request.content.data.url).toBe(`/jars/${ADDRESS}/withdraw`)
+    expect(request.trigger.date).toEqual(new Date((requestedAt + WAIT) * 1000))
+  })
+
+  it('removes the reminder when nothing is pending', async () => {
+    const screen = await renderScreen()
+    await screen.findByText('How much?')
+    await vi.waitFor(() =>
+      expect(notify.cancelScheduledNotificationAsync).toHaveBeenCalledWith(`withdraw-ready-${ADDRESS}`),
+    )
+    expect(notify.scheduleNotificationAsync).not.toHaveBeenCalled()
+  })
+
+  it('asks for notifications before the wallet opens', async () => {
+    notify.getPermissionsAsync.mockResolvedValue({ status: 'undetermined' })
+    const screen = await renderScreen()
+    expect(await screen.findByText("We'll remind you when it's ready, even if the app is closed.")).toBeTruthy()
+    await fireEvent.press(await screen.findByText('25%'))
+    await fireEvent.press(screen.getByText('Start the 3-day wait'))
+    await vi.waitFor(() => expect(mocks.requestWithdraw).toHaveBeenCalled())
+    expect(notify.requestPermissionsAsync).toHaveBeenCalledTimes(1)
+    expect(notify.requestPermissionsAsync.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.requestWithdraw.mock.invocationCallOrder[0],
+    )
+  })
+
+  it('says so when notifications are off, and still lets you start the wait', async () => {
+    notify.getPermissionsAsync.mockResolvedValue({ status: 'denied' })
+    const screen = await renderScreen()
+    expect(
+      await screen.findByText('Notifications are off for Slow Money, so check back when the wait is over.'),
+    ).toBeTruthy()
+    await fireEvent.press(await screen.findByText('25%'))
+    await fireEvent.press(screen.getByText('Start the 3-day wait'))
+    await vi.waitFor(() => expect(mocks.requestWithdraw).toHaveBeenCalled())
+    expect(notify.requestPermissionsAsync).not.toHaveBeenCalled()
+  })
+
+  it('never sets reminders for mock jars', async () => {
+    appRuntimeConfig.useMocks = true
+    mocks.params = { id: 'jar-2' }
+    const screen = await renderScreen()
+    await screen.findByText('Cancel and keep saving')
+    expect(notify.scheduleNotificationAsync).not.toHaveBeenCalled()
+    expect(notify.cancelScheduledNotificationAsync).not.toHaveBeenCalled()
   })
 
   it('shows the required notices', async () => {
