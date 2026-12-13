@@ -7,7 +7,7 @@ import { fonts, useTheme } from '@/src/theme'
  * v4 footer: CoinGecko attribution and the "Not financial advice" notice (both required, see CLAUDE.md).
  * Replaces AppFooter screen by screen as each one moves to the v4 design.
  */
-export function AttributionFooter() {
+export function AttributionFooter({ label = 'Data by CoinGecko' }: { label?: string }) {
   const theme = useTheme()
 
   async function handlePress() {
@@ -28,7 +28,7 @@ export function AttributionFooter() {
         style={styles.link}
       >
         <View style={[styles.dot, { backgroundColor: theme.coingecko }]} />
-        <Text style={[styles.text, { color: theme.muted }]}>Data by CoinGecko</Text>
+        <Text style={[styles.text, { color: theme.muted }]}>{label}</Text>
       </Pressable>
       <Text style={[styles.text, { color: theme.muted }]}>Not financial advice</Text>
     </View>

@@ -5,7 +5,7 @@ import { useSeekerWallet } from '@/components/seeker-wallet-provider'
 import { appRuntimeConfig } from '@/src/config'
 import type { JarDetail } from '@/src/jar/useJarDetail'
 import { useSlowMoneyClient } from '@/src/jar/useSlowMoneyClient'
-import { parseProgramError } from '@/src/solana/slowMoneyProgram'
+import { describeWalletError } from '@/src/utils/errors'
 
 type Action = { type: 'request'; amountUi: string } | { type: 'cancel' } | { type: 'withdraw' }
 
@@ -57,7 +57,7 @@ export function useWithdraw(jar: JarDetail, { onCancelled }: { onCancelled: () =
       setSent(transaction)
       if (transaction.type === 'cancel' && transaction.isConfirmed && isMounted.current) onCancelled()
     },
-    onError: (cause) => setError(parseProgramError(cause) ?? (cause.message || 'Please try again.')),
+    onError: (cause) => setError(describeWalletError(cause)),
     // Also after a failure: a dropped wallet connection can hide a transaction that went through.
     onSettled: () => {
       setIsConfirming(false)
@@ -80,7 +80,7 @@ export function useWithdraw(jar: JarDetail, { onCancelled }: { onCancelled: () =
     try {
       await connect()
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Please try again.')
+      setError(describeWalletError(cause))
     }
   }
 

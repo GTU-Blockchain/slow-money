@@ -49,6 +49,7 @@ export default function RootLayout() {
         <Stack.Screen name="jars/[id]/index" options={{ headerShown: false }} />
         <Stack.Screen name="jars/[id]/withdraw" options={{ headerShown: false }} />
         <Stack.Screen name="wallet" options={{ headerShown: false }} />
+        <Stack.Screen name="xray" options={{ headerShown: false }} />
       </Stack>
       <StatusBar style="auto" />
     </AppProviders>

@@ -209,5 +209,6 @@ Devnet'te USDC, XAUt0 ve PAXG yerine Slow Money'nin kendi test mint'leri kullan�
 
 - Kaynak: CoinGecko Onchain Wallets, `GET /onchain/wallets/{address}/balances?networks=solana` ve `/onchain/wallets/{address}/pnl`. **Analyst+ planı gerekir** (hackathon'un ücretsiz Analyst key'i). Yalnızca mainnet verisi döner.
 - Program devnet'te olduğu için ekran, aynı public key'in **mainnet** bakiyelerini salt okunur gösterir; kavanoza yatırma devnet test mint'leriyle yapılır. README'de açıkça belirtilir.
-- Sınıflama (basit, uygulama tarafında): bilinen stabil/RWA mint'leri → "sağlam", SOL ve büyük tokenlar → "çekirdek", geri kalan → "spekülatif". Liste sabit kodlanır, CoinGecko'dan gelen `price_usd`/`value_usd` null olabilir.
+- Sınıflama (uygulama tarafında, `app/src/wallet/xray.ts`): sembole göre **değil**, CoinGecko kimliği ya da doğrulanmış mainnet mint'ine göre. Stabil ve altın listesi ile SOL ve büyükler listesi sabit kodlanır; native SOL "büyükler"dir; kimliği olmayan her token "spekülatif" sayılır. Fiyatı olmayan token'lar toplama katılmaz ve ekranda sayısı belirtilir.
+- Uygulama ilk 100 varlığı (değere göre büyükten küçüğe) çeker; toplam için `totalValueUsd` kullanılır, aradaki fark "spekülatif"e eklenir. TL karşılığı `/cg/fiat` kuruyla hesaplanır.
 - `[Açık]` Uçların kredi maliyeti ve önbellek süresi; PnL yanıt biçimi.

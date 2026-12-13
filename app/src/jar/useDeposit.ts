@@ -6,7 +6,8 @@ import { appRuntimeConfig } from '@/src/config'
 import type { JarDetail } from '@/src/jar/useJarDetail'
 import { useSlowMoneyClient } from '@/src/jar/useSlowMoneyClient'
 import { MOCK_WALLET_BALANCE } from '@/src/mocks/jars'
-import { parseProgramError, toRawAmount } from '@/src/solana/slowMoneyProgram'
+import { toRawAmount } from '@/src/solana/slowMoneyProgram'
+import { describeWalletError } from '@/src/utils/errors'
 
 export interface DepositReceipt {
   amountRaw: bigint
@@ -64,7 +65,7 @@ export function useDeposit(jar: JarDetail, { isOpen }: { isOpen: boolean }) {
       return { amountRaw: amount, newBalanceRaw: balanceBefore + amount, signature, isConfirmed }
     },
     onSuccess: setReceipt,
-    onError: (cause) => setError(parseProgramError(cause) ?? (cause.message || 'Please try again.')),
+    onError: (cause) => setError(describeWalletError(cause)),
     // Also after a failure: a dropped wallet connection can hide a deposit that went through.
     onSettled: () => {
       setIsConfirming(false)
@@ -90,7 +91,7 @@ export function useDeposit(jar: JarDetail, { isOpen }: { isOpen: boolean }) {
     try {
       await connect()
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Please try again.')
+      setError(describeWalletError(cause))
     }
   }
 
