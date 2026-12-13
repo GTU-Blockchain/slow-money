@@ -66,6 +66,7 @@ export const fonts = {
   uiSemiBold: 'PlusJakartaSans_600SemiBold',
   /** On-chain ids and raw token balances. */
   mono: 'JetBrainsMono_400Regular',
+  monoMedium: 'JetBrainsMono_500Medium',
 } as const
 
 export const radius = { field: 14, card: 18, sheet: 24, pill: 999 } as const

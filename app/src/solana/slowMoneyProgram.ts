@@ -277,6 +277,29 @@ export function buildWithdrawInstruction(params: WithdrawInstructionParams): Ins
   }
 }
 
+export interface CreateTokenAccountInstructionParams {
+  owner: Address
+  mint: Address
+  tokenAccount: Address
+  tokenProgram: Address
+}
+
+/** Creates the owner's associated token account; does nothing when it already exists. */
+export function buildCreateTokenAccountInstruction(params: CreateTokenAccountInstructionParams): Instruction {
+  return {
+    programAddress: ASSOCIATED_TOKEN_PROGRAM_ADDRESS,
+    accounts: [
+      { address: params.owner, role: AccountRole.WRITABLE_SIGNER },
+      { address: params.tokenAccount, role: AccountRole.WRITABLE },
+      { address: params.owner, role: AccountRole.READONLY },
+      { address: params.mint, role: AccountRole.READONLY },
+      { address: SYSTEM_PROGRAM_ADDRESS, role: AccountRole.READONLY },
+      { address: params.tokenProgram, role: AccountRole.READONLY },
+    ],
+    data: new Uint8Array([1]),
+  }
+}
+
 export interface JarAccount {
   owner: Address
   mint: Address

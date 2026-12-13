@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
+  formatCountdown,
+  formatDateTime,
   formatDuration,
   formatTimeLeft,
   formatTokenAmount,
@@ -80,5 +82,24 @@ describe('formatTokenAmount', () => {
   it('does not hide a tiny balance', () => {
     expect(formatTokenAmount('0.000001', 2)).toBe('0,000001')
     expect(formatTokenAmount('0', 2)).toBe('0')
+  })
+})
+
+describe('formatCountdown', () => {
+  it.each([
+    [2 * 86_400 + 14 * 3_600 + 38 * 60 + 9, '2d 14h 38m'],
+    [14 * 3_600 + 38 * 60 + 5, '14h 38m 05s'],
+    [65, '1m 05s'],
+    [9, '0m 09s'],
+    [-3, '0m 00s'],
+  ])('shows %i seconds as %s', (seconds, text) => {
+    expect(formatCountdown(seconds)).toBe(text)
+  })
+})
+
+describe('formatDateTime', () => {
+  it('shows the local weekday, day and time', () => {
+    const date = new Date(2026, 11, 15, 14, 5)
+    expect(formatDateTime(date.getTime() / 1000)).toBe('Tue, Dec 15 · 14:05')
   })
 })
