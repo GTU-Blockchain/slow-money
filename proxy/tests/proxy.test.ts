@@ -633,7 +633,8 @@ describe('Slow Money proxy', () => {
     expect(devnetRes.status).toBe(200)
     expect(devnetRes.headers.get('Cache-Control')).toBe('no-store')
     expect(devnetRes.headers.get('Access-Control-Allow-Origin')).toBe('https://app.slowmoney.test')
-    expect(devnetRes.headers.get('X-RateLimit-Remaining')).toBe('59')
+    expect(devnetRes.headers.get('X-RateLimit-Limit')).toBe('300')
+    expect(devnetRes.headers.get('X-RateLimit-Remaining')).toBe('299')
     const devnetText = await devnetRes.text()
     expect(devnetText).not.toContain(devnetUrl)
     expect(devnetText).not.toContain('placeholder-devnet')
@@ -668,7 +669,24 @@ describe('Slow Money proxy', () => {
       id: 3,
       result: { value: 999 },
     })
-    expect(fetchFn).toHaveBeenCalledTimes(3)
+    // Jar activity read-only methods (getSignaturesForAddress + getTransaction) are allowlisted
+    for (const [id, method] of [
+      [4, 'getSignaturesForAddress'],
+      [5, 'getTransaction'],
+    ] as const) {
+      const res = await app.request('/rpc?cluster=devnet', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ jsonrpc: '2.0', id, method, params: [VALID_SOLANA_WALLET] }),
+      })
+      expect(res.status).toBe(200)
+      expect((await res.json()) as JsonRpcResponse).toEqual({
+        jsonrpc: '2.0',
+        id,
+        result: { value: 42 },
+      })
+    }
+    expect(fetchFn).toHaveBeenCalledTimes(5)
   })
 
   it('rejects disallowed POST /rpc methods, batches, oversized payloads, unconfigured clusters, and redacts RPC URLs in errors', async () => {
@@ -812,7 +830,8 @@ describe('Slow Money proxy', () => {
     expect(first.status).toBe(200)
     expect(first.headers.get('Cache-Control')).toBe('no-store')
     expect(first.headers.get('Access-Control-Allow-Origin')).toBe('https://app.slowmoney.test')
-    expect(first.headers.get('X-RateLimit-Remaining')).toBe('59')
+    expect(first.headers.get('X-RateLimit-Limit')).toBe('300')
+    expect(first.headers.get('X-RateLimit-Remaining')).toBe('299')
     const rawText = await first.text()
     expect(rawText).not.toContain(jupKey)
     expect(JSON.parse(rawText) as JupBuildResponse).toEqual(mockBuildPayload)

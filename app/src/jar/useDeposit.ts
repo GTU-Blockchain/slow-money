@@ -8,6 +8,7 @@ import { useSlowMoneyClient } from '@/src/jar/useSlowMoneyClient'
 import { MOCK_WALLET_BALANCE } from '@/src/mocks/jars'
 import { toRawAmount } from '@/src/solana/slowMoneyProgram'
 import { describeWalletError } from '@/src/utils/errors'
+import { DEFAULT_REQUEST_TIMEOUT_MS, withTimeout } from '@/src/utils/timeout'
 
 export interface DepositReceipt {
   amountRaw: bigint
@@ -45,7 +46,7 @@ export function useDeposit(jar: JarDetail, { isOpen }: { isOpen: boolean }) {
   const walletQuery = useQuery({
     queryKey: ['wallet-token-balance', cluster, account?.address, jar.mint],
     enabled: isOpen && !useMocks && Boolean(account && jar.mint && programId),
-    queryFn: () => createClient().fetchOwnerTokenBalance(address(jar.mint!)),
+    queryFn: () => withTimeout(createClient().fetchOwnerTokenBalance(address(jar.mint!)), DEFAULT_REQUEST_TIMEOUT_MS),
   })
   const walletRaw = useMocks
     ? toRawAmount(String(jar.asset ? MOCK_WALLET_BALANCE[jar.asset] : 0), jar.decimals)

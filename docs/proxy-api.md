@@ -10,7 +10,7 @@ Every request/response type below MUST stay in sync with [`proxy/src/contract.ts
 - **Privacy:** Wallet addresses passed to `/cg/wallet`, `/cg/wallet-pnl`, or `/jup/build` are never logged by the proxy and never echoed in validation errors.
 - **Missing keys:** The server still starts when an upstream key is unset; only routes depending on that service return `503 UPSTREAM_NOT_CONFIGURED`.
 - **Timeouts:** Upstream requests time out after `UPSTREAM_TIMEOUT_MS` (default `8000` ms) and return `504 UPSTREAM_TIMEOUT`.
-- **Rate limiting:** `/cg/*`, `/rpc`, and `/jup/*` are rate-limited per IP (`RATE_LIMIT_PER_MIN`, default `60`). Responses include `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `X-RateLimit-Reset`; excess calls return `429 RATE_LIMITED` with `Retry-After`. `/health` is exempt.
+- **Rate limiting:** `/cg/*`, `/rpc`, and `/jup/*` are rate-limited per IP (`RATE_LIMIT_PER_MIN`, default `300`, sized for mobile RPC bursts on home and jar detail screens). Responses include `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `X-RateLimit-Reset`; excess calls return `429 RATE_LIMITED` with `Retry-After`. `/health` is exempt.
 - **Caching:** CoinGecko endpoints use an in-memory TTL cache configured via env (`CACHE_TTL_PRICES`, `CACHE_TTL_FIAT`, `CACHE_TTL_MARKET_CHART`, `CACHE_TTL_OHLC`, plus fixed TTLs of `60` s for `/cg/usage` and `/cg/wallet`, and `300` s for `/cg/wallet-pnl`) and set `X-Cache: HIT | MISS`. `/cg/prices`, `/cg/fiat`, `/cg/market-chart` and `/cg/ohlc` also send `Cache-Control: public, max-age=<ttl>, s-maxage=<ttl>`, so the Vercel CDN caches them for all users; on Vercel the in-memory cache alone almost never hits (requests land on different short-lived instances). Wallet routes stay `private` and are never CDN-cached. `/jup/build` and `/rpc` are never cached (`Cache-Control: no-store`).
 
 ---
@@ -361,6 +361,8 @@ Allowlisted `method` values (any other method returns `400 BAD_REQUEST`):
 - `getProgramAccounts`
 - `getLatestBlockhash`
 - `getSignatureStatuses`
+- `getSignaturesForAddress`
+- `getTransaction`
 - `getMinimumBalanceForRentExemption`
 - `getFeeForMessage`
 - `simulateTransaction`

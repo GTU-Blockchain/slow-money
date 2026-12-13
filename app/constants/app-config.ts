@@ -5,11 +5,12 @@ import {
   createSolanaTestnet,
   SolanaCluster,
 } from '@wallet-ui/react-native-kit'
+import { appRuntimeConfig, buildDevnetRpcUrl } from '@/src/config'
 
 export class AppConfig {
   static identity: DappIdentity = { name: 'Slow Money', uri: 'https://slowmoney.app' }
   static networks: SolanaCluster[] = [
-    createSolanaDevnet({ url: 'https://api.devnet.solana.com' }),
+    createSolanaDevnet({ url: buildDevnetRpcUrl(appRuntimeConfig.proxyUrl) }),
     createSolanaLocalnet({ url: 'http://localhost:8899' }),
     createSolanaTestnet({ url: 'https://api.testnet.solana.com' }),
   ]

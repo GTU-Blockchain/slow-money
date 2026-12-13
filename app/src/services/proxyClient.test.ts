@@ -57,4 +57,32 @@ describe('proxyClient', () => {
     expect(mock.holdings.length).toBeGreaterThan(0)
     expect(fetchFn).toHaveBeenCalledOnce()
   })
+
+  it('rejects with a network timeout error and aborts when fetch hangs', async () => {
+    vi.useFakeTimers()
+    try {
+      let capturedSignal: AbortSignal | null | undefined
+      const fetchFn = vi.fn((_url: string | URL | Request, init?: RequestInit) => {
+        capturedSignal = init?.signal
+        return new Promise<Response>(() => {})
+      }) as unknown as typeof fetch
+
+      const client = createProxyClient({
+        baseUrl: 'https://proxy.test',
+        useMocks: false,
+        fetchFn,
+        timeoutMs: 12_000,
+      })
+
+      const handled = client.getPrices(['usd-coin'], ['try']).catch((error: unknown) => error)
+      await vi.advanceTimersByTimeAsync(12_000)
+
+      const error = await handled
+      expect(error).toBeInstanceOf(Error)
+      expect((error as Error).message).toContain('timed out')
+      expect(capturedSignal?.aborted).toBe(true)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
 })

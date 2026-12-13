@@ -67,6 +67,12 @@ export const DEMO_DELAY_OPTIONS: readonly DelayOption[] = [
 ] as const
 
 export const DEFAULT_PROXY_URL = 'http://10.0.2.2:8787'
+export const FALLBACK_DEVNET_RPC_URL = 'https://api.devnet.solana.com'
+
+export function buildDevnetRpcUrl(proxyUrl: string | null | undefined): string {
+  const trimmed = proxyUrl?.trim().replace(/\/+$/, '')
+  return trimmed ? `${trimmed}/rpc?cluster=devnet` : FALLBACK_DEVNET_RPC_URL
+}
 
 export interface AppRuntimeConfig {
   cluster: SolanaClusterName
