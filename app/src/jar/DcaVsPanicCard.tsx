@@ -1,6 +1,5 @@
 import React from 'react'
 import { Pressable, Share, StyleSheet, Text, View } from 'react-native'
-import { AttributionFooter } from '@/src/components/ui/AttributionFooter'
 import { Icon } from '@/src/components/ui/Icon'
 import { type DcaVsPanicResult, formatDcaShareMessage } from '@/src/jar/dcaVsPanic'
 import { fonts, radius, useTheme } from '@/src/theme'
@@ -12,7 +11,10 @@ interface DcaVsPanicCardProps {
   result: DcaVsPanicResult
 }
 
-/** Shareable historical comparison card rendered below PriceCard on JarDetailScreen. */
+/**
+ * Shareable historical comparison card rendered below PriceCard on JarDetailScreen.
+ * The screen's own footer carries the CoinGecko attribution and "Not financial advice".
+ */
 export function DcaVsPanicCard({ assetLabel, days, result }: DcaVsPanicCardProps) {
   const theme = useTheme()
   const steady = Math.round(result.steadyEndTry)
@@ -76,8 +78,6 @@ export function DcaVsPanicCard({ assetLabel, days, result }: DcaVsPanicCardProps
           {formatTry(diff)} difference
         </Text>
       </View>
-
-      <AttributionFooter />
     </View>
   )
 }

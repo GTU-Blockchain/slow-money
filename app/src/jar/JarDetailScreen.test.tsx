@@ -118,8 +118,8 @@ describe('JarDetailScreen', () => {
     expect(screen.getByText('7-day wait, fixed when you made this jar')).toBeTruthy()
     expect(await screen.findByText('Steady vs panic, last 90 days')).toBeTruthy()
     expect(screen.getByText('₺50.000 over 90 days · USDC')).toBeTruthy()
-    expect(screen.getAllByText('Data by CoinGecko').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('Not financial advice').length).toBeGreaterThan(0)
+    expect(screen.getByText('Data by CoinGecko')).toBeTruthy()
+    expect(screen.getByText('Not financial advice')).toBeTruthy()
   })
 
   it('keeps showing the token balance when the price is unavailable', async () => {

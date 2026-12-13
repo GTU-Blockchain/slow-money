@@ -72,8 +72,6 @@ describe('DcaVsPanicCard', () => {
     expect(screen.getByText('₺6.000')).toBeTruthy()
     expect(screen.getByText('+₺7.000 difference')).toBeTruthy()
     expect(screen.getByText('Past prices, not a prediction.')).toBeTruthy()
-    expect(screen.getByText('Data by CoinGecko')).toBeTruthy()
-    expect(screen.getByText('Not financial advice')).toBeTruthy()
 
     await fireEvent.press(screen.getByText('Share'))
     expect(shareSpy).toHaveBeenCalledOnce()
