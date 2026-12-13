@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { proxyClient } from '@/src/services/proxyClient'
 import { getXRay, type XRay } from '@/src/wallet/xray'
+import { describeLoadError } from '@/src/utils/errors'
 
 export type XRayState =
   | { status: 'loading' }
@@ -32,7 +33,10 @@ export function useXRay(address: string | null): XRayState | null {
   if (holdings.isFetching || fiat.isFetching) return { status: 'loading' }
   return {
     status: 'error',
-    message: (holdings.error ?? fiat.error)?.message || "The lira rate isn't available right now.",
+    message:
+      holdings.error || fiat.error
+        ? describeLoadError(holdings.error ?? fiat.error)
+        : "The lira rate isn't available right now.",
     retry: () => {
       void holdings.refetch()
       void fiat.refetch()
