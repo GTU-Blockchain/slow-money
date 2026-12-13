@@ -124,6 +124,6 @@ describe('formatDcaShareMessage', () => {
     expect(message).toContain('₺6.000')
     expect(message).toContain('+₺7.000')
     expect(message).toContain('Past prices, not a prediction.')
-    expect(message).toContain('Data by CoinGecko. Not financial advice.')
+    expect(message).toContain('Data provided by CoinGecko. Not financial advice.')
   })
 })

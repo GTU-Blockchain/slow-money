@@ -321,7 +321,7 @@ describe('WithdrawScreen', () => {
   it('shows the required notices', async () => {
     const screen = await renderScreen()
     await screen.findByText('How much?')
-    expect(screen.getByText('Data by CoinGecko')).toBeTruthy()
+    expect(screen.getByText('Data provided by CoinGecko')).toBeTruthy()
     expect(screen.getByText('Not financial advice')).toBeTruthy()
   })
 })

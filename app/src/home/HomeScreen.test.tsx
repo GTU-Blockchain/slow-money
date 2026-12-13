@@ -89,7 +89,7 @@ describe('HomeScreen', () => {
   ])('always shows attribution and the disclaimer ($status)', async (state) => {
     setState(state)
     const screen = await render(<HomeScreen />)
-    expect(screen.getByText('Data by CoinGecko')).toBeTruthy()
+    expect(screen.getByText('Data provided by CoinGecko')).toBeTruthy()
     expect(screen.getByText('Not financial advice')).toBeTruthy()
   })
 })

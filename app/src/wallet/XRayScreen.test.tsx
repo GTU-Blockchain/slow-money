@@ -66,7 +66,7 @@ describe('XRayScreen', () => {
     for (const text of ['10%', '30%', '60%', '₺4.000', '₺12.000', '₺24.000'])
       expect(screen.getByText(text)).toBeTruthy()
     expect(screen.getByText('Read from 2HZf…y9pu on mainnet. Nothing is moved.')).toBeTruthy()
-    expect(screen.getByText('Data by CoinGecko Onchain')).toBeTruthy()
+    expect(screen.getByText('Data provided by CoinGecko')).toBeTruthy()
     expect(screen.getByText('Not financial advice')).toBeTruthy()
   })
 

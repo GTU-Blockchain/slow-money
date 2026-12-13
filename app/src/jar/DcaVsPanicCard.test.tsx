@@ -81,7 +81,7 @@ describe('DcaVsPanicCard', () => {
     expect(payload.message).toContain('last 90 days')
     expect(payload.message).toContain('₺13.000')
     expect(payload.message).toContain('₺6.000')
-    expect(payload.message).toContain('Data by CoinGecko. Not financial advice.')
+    expect(payload.message).toContain('Data provided by CoinGecko. Not financial advice.')
   })
 
   it('fetches 90-day TRY OHLC data and uses the jar goal when set', async () => {

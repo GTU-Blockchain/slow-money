@@ -143,7 +143,7 @@ describe('JarDetailScreen', () => {
     expect(screen.getByText('7-day wait, fixed when you made this jar')).toBeTruthy()
     expect(await screen.findByText('Steady vs panic, last 90 days')).toBeTruthy()
     expect(screen.getByText('₺50.000 over 90 days · USDC')).toBeTruthy()
-    expect(screen.getByText('Data by CoinGecko')).toBeTruthy()
+    expect(screen.getByText('Data provided by CoinGecko')).toBeTruthy()
     expect(screen.getByText('Not financial advice')).toBeTruthy()
   })
 
