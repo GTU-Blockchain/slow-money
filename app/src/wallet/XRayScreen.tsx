@@ -109,8 +109,9 @@ function Breakdown({ lirasPerUsd, xray }: { lirasPerUsd: number; xray: XRay }) {
         ))}
         {xray.unpricedCount > 0 ? (
           <Text style={[styles.hint, { color: theme.muted }]}>
-            {xray.unpricedCount} {xray.unpricedCount === 1 ? 'token has' : 'tokens have'} no price and isn&apos;t
-            counted.
+            {xray.unpricedCount === 1
+              ? '1 token has no price and isn’t counted.'
+              : `${xray.unpricedCount} tokens have no price and aren’t counted.`}
           </Text>
         ) : null}
       </View>
@@ -124,7 +125,7 @@ function Breakdown({ lirasPerUsd, xray }: { lirasPerUsd: number; xray: XRay }) {
             </Text>
           </View>
           <Button
-            label={`Start a jar with ${formatTry(tenth)}`}
+            label={`Start a jar with a ${formatTry(tenth)} goal`}
             onPress={() => router.push({ pathname: '/jars/create', params: { goal: String(tenth) } })}
           />
         </>

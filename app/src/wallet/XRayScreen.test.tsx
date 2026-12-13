@@ -72,7 +72,7 @@ describe('XRayScreen', () => {
 
   it('offers a jar with a tenth of the speculative part', async () => {
     const screen = await renderScreen()
-    await fireEvent.press(await screen.findByText('Start a jar with ₺2.400'))
+    await fireEvent.press(await screen.findByText('Start a jar with a ₺2.400 goal'))
     expect(mocks.push).toHaveBeenCalledWith({ pathname: '/jars/create', params: { goal: '2400' } })
   })
 
