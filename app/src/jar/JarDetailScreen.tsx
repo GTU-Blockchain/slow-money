@@ -30,7 +30,9 @@ export function JarDetailScreen() {
 
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: theme.bg }]}>
-      <ScrollView contentContainerStyle={styles.content}>
+      {/* The deposit sheet renders inside this scroll view, so without "handled" the first tap
+          on any sheet button only closes the keyboard. */}
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <ScreenHeader
           onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))}
           right={<EnvironmentPill />}
