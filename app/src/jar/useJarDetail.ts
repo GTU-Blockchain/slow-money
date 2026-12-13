@@ -8,6 +8,7 @@ import { getMockPrices } from '@/src/mocks/proxyFixtures'
 import { parseProgramError } from '@/src/solana/slowMoneyProgram'
 import { getJarMeta } from '@/src/storage/jarMeta'
 import { ellipsify } from '@/src/utils/ellipsify'
+import { DEFAULT_REQUEST_TIMEOUT_MS, withTimeout } from '@/src/utils/timeout'
 
 export interface JarDetail {
   id: string
@@ -76,11 +77,11 @@ export function useJarDetail(
     enabled: !useMocks && isValidId && Boolean(programId),
     queryFn: async (): Promise<JarDetail | null> => {
       const client = createClient()
-      let jar = await client.fetchJar(address(id!))
+      let jar = await withTimeout(client.fetchJar(address(id!)), DEFAULT_REQUEST_TIMEOUT_MS)
       // Right after `create_jar` the account may not be visible yet.
       for (let attempt = 1; !jar && awaitCreation && attempt < CREATION_ATTEMPTS; attempt++) {
         await new Promise((resolve) => setTimeout(resolve, CREATION_POLL_MS))
-        jar = await client.fetchJar(address(id!))
+        jar = await withTimeout(client.fetchJar(address(id!)), DEFAULT_REQUEST_TIMEOUT_MS)
       }
       if (!jar) return null
       const meta = await getJarMeta(id!)

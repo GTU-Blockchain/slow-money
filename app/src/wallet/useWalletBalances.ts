@@ -5,6 +5,7 @@ import { appRuntimeConfig, type SupportedAssetSymbol } from '@/src/config'
 import { MOCK_WALLET_BALANCE, MOCK_WALLET_LAMPORTS } from '@/src/mocks/jars'
 import { createSlowMoneyClient } from '@/src/solana/slowMoneyClient'
 import { formatRawAmount } from '@/src/solana/slowMoneyProgram'
+import { DEFAULT_REQUEST_TIMEOUT_MS, withTimeout } from '@/src/utils/timeout'
 
 const ASSETS: readonly SupportedAssetSymbol[] = ['USDC', 'XAUt0', 'PAXG']
 const SOL_DECIMALS = 9
@@ -29,7 +30,8 @@ export function useWalletBalances(): WalletBalances {
   const solQuery = useQuery({
     queryKey: ['wallet-sol-balance', cluster, owner],
     enabled: isLive,
-    queryFn: async () => (await client.rpc.getBalance(owner!).send()).value as bigint,
+    queryFn: async () =>
+      (await withTimeout(client.rpc.getBalance(owner!).send(), DEFAULT_REQUEST_TIMEOUT_MS)).value as bigint,
   })
   const tokenQueries = useQueries({
     queries: assets.map((asset) => ({
@@ -37,15 +39,18 @@ export function useWalletBalances(): WalletBalances {
       queryKey: ['wallet-token-balance', cluster, owner, mints[asset]],
       enabled: isLive && Boolean(programId),
       queryFn: () =>
-        createSlowMoneyClient({
-          rpc: client.rpc,
-          programId: address(programId!),
-          owner,
-          sendTransactions,
-          cluster,
-          simulateOnly,
-          demoMode,
-        }).fetchOwnerTokenBalance(address(mints[asset]!)),
+        withTimeout(
+          createSlowMoneyClient({
+            rpc: client.rpc,
+            programId: address(programId!),
+            owner,
+            sendTransactions,
+            cluster,
+            simulateOnly,
+            demoMode,
+          }).fetchOwnerTokenBalance(address(mints[asset]!)),
+          DEFAULT_REQUEST_TIMEOUT_MS,
+        ),
     })),
   })
 

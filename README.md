@@ -73,7 +73,7 @@ cp app/.env.example app/.env
 
 | Variable | Purpose |
 |---|---|
-| `PORT` / `ALLOWED_ORIGINS` / `RATE_LIMIT_PER_MIN` | Server port (`8787`), CORS origins, per-IP rate limit (default `60`/min) |
+| `PORT` / `ALLOWED_ORIGINS` / `RATE_LIMIT_PER_MIN` | Server port (`8787`), CORS origins, per-IP rate limit (default `300`/min) |
 | `COINGECKO_API_BASE` / `COINGECKO_KEY_TYPE` / `COINGECKO_API_KEY` | CoinGecko `demo` (`api.coingecko.com`) or `pro` (`pro-api.coingecko.com`, required for Analyst+ wallet endpoints) |
 | `JUPITER_API_BASE` / `JUPITER_API_KEY` | Jupiter Swap V2 `/build` upstream (`https://api.jup.ag`, used for mainnet swap + deposit) |
 | `SOLANA_RPC_URL` / `SOLANA_RPC_URL_MAINNET` | Devnet (and optional mainnet) RPC URLs forwarded via `/rpc` |

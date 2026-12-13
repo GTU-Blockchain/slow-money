@@ -281,7 +281,7 @@ async function readNetwork(pkg) {
   const cluster = /(create(Solana\w+)\(\{[^}]*\}\))/.exec(source)
   const identity = /static identity:\s*\w+\s*=\s*(\{[^}]*\})/.exec(source)
 
-  if (!cluster || !identity) {
+  if (!cluster || !identity || !/\{\s*url:\s*(['"`])[^'"`]*\1\s*\}/.test(cluster[1])) {
     console.log('ℹ️  constants/app-config.ts was not in its original shape, writing a devnet config.')
     return fallback
   }

@@ -1,9 +1,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, render } from '@testing-library/react-native'
 import React from 'react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { appRuntimeConfig } from '@/src/config'
 import { HomeScreen } from '@/src/home/HomeScreen'
+import { DEFAULT_REQUEST_TIMEOUT_MS } from '@/src/utils/timeout'
 
 // The home screen against the chain: the real hook, with the RPC client, storage and proxy replaced.
 
@@ -58,8 +59,10 @@ function prices(values: Record<string, number>) {
   return { prices: Object.fromEntries(Object.entries(values).map(([id, value]) => [id, { prices: { try: value } }])) }
 }
 
-async function renderHome() {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { gcTime: 0, retry: false } } })
+async function renderHome(retryDelay: number | undefined = 0) {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { gcTime: 0, retry: false, ...(retryDelay !== undefined ? { retryDelay } : {}) } },
+  })
   return render(
     <QueryClientProvider client={queryClient}>
       <HomeScreen />
@@ -68,6 +71,10 @@ async function renderHome() {
 }
 
 describe('HomeScreen on-chain', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
   beforeEach(() => {
     vi.resetAllMocks()
     Object.assign(appRuntimeConfig, {
@@ -142,5 +149,40 @@ describe('HomeScreen on-chain', () => {
     mocks.fetchOwnerJars.mockResolvedValue([jar('rent')])
     await act(async () => mocks.focus())
     expect(await screen.findByText('Rent')).toBeTruthy()
+  })
+
+  it('shows an error with retry within 30 s when the jars fetch hangs', async () => {
+    vi.useFakeTimers()
+    mocks.fetchOwnerJars.mockReturnValue(new Promise(() => {}))
+
+    const screen = await renderHome(undefined)
+    expect(screen.getByLabelText('Loading your jars')).toBeTruthy()
+
+    // Attempt 1 times out at 12 s, React Query waits 1 s to retry once, attempt 2 times out at 12 s (< 30 s total).
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(DEFAULT_REQUEST_TIMEOUT_MS + 1_000 + DEFAULT_REQUEST_TIMEOUT_MS + 500)
+    })
+
+    expect(mocks.fetchOwnerJars).toHaveBeenCalledTimes(2)
+    expect(screen.queryByLabelText('Loading your jars')).toBeNull()
+    expect(screen.getByText(/timed out/i)).toBeTruthy()
+    expect(screen.getByText('Try again')).toBeTruthy()
+  })
+
+  it('still shows jars with ₺– when the prices fetch hangs', async () => {
+    vi.useFakeTimers()
+    mocks.fetchOwnerJars.mockResolvedValue([jar('rent')])
+    mocks.getPrices.mockReturnValue(new Promise(() => {}))
+
+    const screen = await renderHome(undefined)
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(DEFAULT_REQUEST_TIMEOUT_MS + 1_000 + DEFAULT_REQUEST_TIMEOUT_MS + 500)
+    })
+
+    expect(screen.queryByLabelText('Loading your jars')).toBeNull()
+    expect(screen.getByText('1.000 USDC')).toBeTruthy()
+    expect(screen.getByText('₺–')).toBeTruthy()
+    expect(screen.queryByText('₺0')).toBeNull()
   })
 })

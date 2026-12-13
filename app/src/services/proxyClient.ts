@@ -18,6 +18,7 @@ import type {
   HealthResponse,
   OhlcDays,
 } from '@/src/services/contract'
+import { DEFAULT_REQUEST_TIMEOUT_MS, RequestTimeoutError, withTimeout } from '@/src/utils/timeout'
 
 export interface ProxyClientOptions {
   /** Proxy base URL without trailing slash. Defaults to EXPO_PUBLIC_PROXY_URL. */
@@ -26,6 +27,8 @@ export interface ProxyClientOptions {
   useMocks?: boolean
   /** Injectable fetch implementation for tests. */
   fetchFn?: typeof fetch
+  /** Request timeout in milliseconds. Defaults to 12 s. */
+  timeoutMs?: number
 }
 
 export class ProxyApiError extends Error {
@@ -66,15 +69,24 @@ export function createProxyClient(options: ProxyClientOptions = {}): ProxyClient
   const baseUrl = (options.baseUrl ?? appRuntimeConfig.proxyUrl).replace(/\/+$/, '')
   const useMocks = options.useMocks ?? appRuntimeConfig.useMocks
   const fetchFn = options.fetchFn ?? fetch
+  const timeoutMs = options.timeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS
 
   async function requestJson<T>(path: string): Promise<T> {
     const url = `${baseUrl}${path}`
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : undefined
     let response: Response
     try {
-      response = await fetchFn(url, {
-        headers: { Accept: 'application/json' },
-      })
+      response = await withTimeout(
+        fetchFn(url, {
+          headers: { Accept: 'application/json' },
+          ...(controller ? { signal: controller.signal } : {}),
+        }),
+        timeoutMs,
+      )
     } catch (error) {
+      if (error instanceof RequestTimeoutError) {
+        controller?.abort()
+      }
       const message = error instanceof Error ? error.message : 'Network request failed'
       throw new ProxyApiError(0, 'NETWORK_ERROR', message)
     }

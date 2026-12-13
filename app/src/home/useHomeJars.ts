@@ -11,6 +11,7 @@ import { formatRawAmount, parseProgramError } from '@/src/solana/slowMoneyProgra
 import { getJarMetas, type JarMeta } from '@/src/storage/jarMeta'
 import { ellipsify } from '@/src/utils/ellipsify'
 import { formatTokenAmount } from '@/src/utils/format'
+import { DEFAULT_REQUEST_TIMEOUT_MS, withTimeout } from '@/src/utils/timeout'
 
 /** Everything the home screen needs to draw one jar. */
 export interface HomeJar {
@@ -81,8 +82,9 @@ export function useHomeJars({ mockEmpty = false }: { mockEmpty?: boolean } = {})
   const jarsQuery = useQuery({
     queryKey: ['home-jars', chain, programId, account?.address],
     enabled,
+    retry: 1,
     queryFn: async () => {
-      const jars = await createClient().fetchOwnerJars()
+      const jars = await withTimeout(createClient().fetchOwnerJars(), DEFAULT_REQUEST_TIMEOUT_MS)
       const metas = await getJarMetas(jars.map((jar) => jar.address))
       const oldestFirst = [...jars].sort((a, b) => Number(a.account.createdAt - b.account.createdAt))
       return { jars: oldestFirst, metas }
@@ -95,7 +97,8 @@ export function useHomeJars({ mockEmpty = false }: { mockEmpty?: boolean } = {})
   const pricesQuery = useQuery({
     queryKey: ['home-prices', ids],
     enabled: enabled && ids.length > 0,
-    queryFn: () => proxyClient.getPrices(ids, ['try']),
+    retry: 1,
+    queryFn: () => withTimeout(proxyClient.getPrices(ids, ['try']), DEFAULT_REQUEST_TIMEOUT_MS),
     refetchInterval: 60_000,
     staleTime: 60_000,
   })

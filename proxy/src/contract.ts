@@ -263,6 +263,8 @@ export const ALLOWED_RPC_METHODS = [
   'getProgramAccounts',
   'getLatestBlockhash',
   'getSignatureStatuses',
+  'getSignaturesForAddress',
+  'getTransaction',
   'getMinimumBalanceForRentExemption',
   'getFeeForMessage',
   'simulateTransaction',

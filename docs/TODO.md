@@ -58,6 +58,7 @@ Görevi alan `(@?)` yerine adını yazar, bitince kutuyu işaretler. Teslim: **1
 - [ ] Haftalık birikim hatırlatma bildirimi (olmalı) `(Büşra)`
 
 ## Cila, APK ve yayın
+- [x] Canlı modda ana ekranın yüklenmede takılı kalması: devnet RPC artık proxy (`/rpc?cluster=devnet`) üzerinden gidiyor, zincir ve proxy çağrılarına zaman aşımı eklendi `(@ar0da)`
 - [ ] Boş / yükleniyor / hata durumları, uygulama ikonu, yönlendirici olmayan copy kontrolü ("altın al" / "SPY al" yok) `(Büşra)`
 - [x] Para yatırma sayfasında klavye açıkken "Deposit" butonuna ilk dokunuş yalnızca klavyeyi kapatıyor, ikinci dokunuş işlemi başlatıyor (13 Aralık denemesi); kaydırma alanında `keyboardShouldPersistTaps="handled"` eksik olabilir `(Büşra)` — kavanoz detayı sayfasının `ScrollView`'ına `keyboardShouldPersistTaps="handled"` eklendi (sayfa kaydırma alanı dokunuşu yutuyordu); Samsung A35'te doğrulandı
 - [ ] Tüm CoinGecko ekranlarında atıf (attribution) ve "Not financial advice" notu doğrulaması `(Büşra)`
