@@ -288,12 +288,28 @@ describe('JarDetailScreen', () => {
 
   it('keeps looking for a jar that was just created', async () => {
     mocks.params = { id: ADDRESS, tx: 'sig' }
+    mocks.fetchJar.mockResolvedValue({ ...onChainJar(), vaultBalanceRaw: 0n })
     mocks.fetchJar.mockResolvedValueOnce(null)
     const screen = await renderScreen()
     await act(async () => new Promise((resolve) => setTimeout(resolve, 300)))
     expect(screen.queryByText("We couldn't find this jar on-chain.")).toBeNull()
-    expect(await screen.findByText('1.000 USDC', {}, { timeout: 4000 })).toBeTruthy()
+    expect(await screen.findByText('0 USDC', {}, { timeout: 4000 })).toBeTruthy()
     expect(screen.getByText('Jar created')).toBeTruthy()
+  })
+
+  it('drops the new-jar notice once the jar has been used', async () => {
+    mocks.params = { id: ADDRESS, tx: 'sig' }
+    const funded = await renderScreen()
+    expect(await funded.findByText('1.000 USDC')).toBeTruthy()
+    expect(funded.queryByText('Jar created')).toBeNull()
+    await funded.unmount()
+
+    // Emptied again: the balance is zero, but the history is not.
+    mocks.fetchJar.mockResolvedValue({ ...onChainJar(), vaultBalanceRaw: 0n })
+    mocks.fetchJarActivity.mockResolvedValue([{ signature: 'a', kind: 'withdraw', amountRaw: 5n, at: 1_796_100_000 }])
+    const emptied = await renderScreen()
+    expect(await emptied.findByText(/Withdrawal ·/)).toBeTruthy()
+    expect(emptied.queryByText('Jar created')).toBeNull()
   })
 
   it('lists past deposits and withdrawals', async () => {

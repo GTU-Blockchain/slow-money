@@ -110,6 +110,23 @@ Jupiter Swap V2 `/build` (ExactIn) kullanılır (`/order` özel talimat eklemeye
 - **Slippage ve `deposit` miktarı:** ExactIn swap çıktısı değişebildiği için 5. adımda `deposit`'e `otherAmountThreshold` (minimum garanti çıktı) mı verileceği yoksa swap sonrası bakiye farkının mı yatırılacağı `[Açık]`.
 - **İmza ve gönderim:** İmza öncesi ön simülasyon (`sigVerify: false`), ardından tek MWA `signTransactions` çağrısı. `EXPO_PUBLIC_SIMULATE_ONLY=true` iken yalnızca imzalı simülasyon yapılır, işlem yayınlanmaz.
 
+### Sığma testi (13 Aralık, mainnet, salt okunur)
+
+Proxy `/jup/build` çıktısına `SetComputeUnitLimit` ve `deposit` (tutar = `otherAmountThreshold`) eklenip v0 işlemi Lookup Table'larla derlendi. Hiçbir şey imzalanmadı ya da gönderilmedi. Sınır 1232 bayt.
+
+| Rota (`maxAccounts` verilmeden) | İşlem boyutu (bayt) | Swap CU (simülasyon) |
+| --- | --- | --- |
+| USDC → XAUt0 | 627 | 62.738 |
+| USDC → PAXG | 735 | 164.086 |
+| SOL → USDC | 1069 | 185.813 |
+| SOL → XAUt0 | 697 | 64.819 |
+| SOL → PAXG | 871 | 257.049 |
+
+- `deposit` devnet'te 9.656 CU harcıyor. En pahalı rotayla toplam yaklaşık 267.000 CU.
+- Jupiter CU limiti talimatı göndermiyor; uygulama `SetComputeUnitLimit`'i kendisi eklemeli.
+- `maxAccounts` merdiveni bu rotalarda gerekmedi. `maxAccounts=20` işlemi küçültüyor ama bazı çiftlerde rota bulamıyor (SOL → PAXG).
+- Sınır: program mainnet'te olmadığı için `deposit` dahil işlem simüle edilemedi (boyut hesapta yer tutucu adreslerle, CU yalnızca swap için). Rotalar anlıktır, başka bir anda farklı olabilir.
+
 ## Çekim, geri sayım ve "Bozmasaydın ne olurdu" akışı
 
 1. **Çekim talebi:** Kullanıcı tutarı seçer → MWA ile `request_withdraw` imzalar → zincirde `withdraw_requested_at` kaydedilir.
@@ -160,7 +177,7 @@ Tap & Swap Pay ile aynı CoinGecko key'inin paylaşılma ihtimali olduğu için 
 
 Bu varsayımlar erken aşamada test edilecek ve ölçüm sonuçları bu bölüme eklenecektir:
 
-1. **Jupiter swap + Anchor `deposit` tek işlem boyutu:** Swap talimatları + LUT'lar + `deposit` çağrısı 1232 bayt ve CU limitinin altında tek v0 işlemine sığıyor mu; `maxAccounts` merdiveni gerekiyor mu?
+1. ~~**Jupiter swap + Anchor `deposit` tek işlem boyutu**~~ Yanıtlandı (13 Aralık): sığıyor, bkz. “Sığma testi”.
 2. **Token-2022 `transfer_checked` uyumluluğu:** Anchor programının `token_interface` + `transfer_checked` yolu XAUt0 ve PAXG mint'leriyle (uzantılar dahil) sorunsuz yatırma ve çekme yapıyor mu?
    - **Test sonucu (11 Aralık, çevrimdışı LiteSVM — geçti):** Gerçek mainnet USDC (`EPjFWdd…`), XAUt0 (`AymATz4…`) ve PAXG (`5GgRAEm…`) mint hesapları mainnet'ten salt okunur çekilerek (`program/scripts/dump-mainnet-mints.ts` → `program/tests/fixtures/mainnet-mints/*.json`) `program/tests/real-mints.ts` içinde LiteSVM'e yüklendi. Üç varlık için de `create_jar` (60 sn) → `deposit` → `request_withdraw` → erken çekim reddi (`DelayNotElapsed`) → saat ileri sarma → `withdraw` tam akışı geçti.
    - **PAXG uzantı bulguları:** Anchor `create_jar` kasa PDA'sını gerekli `TransferFeeAmount` ve `TransferHookAccount` uzantılarıyla otomatik başlatıyor. Mevcut transfer ücreti 0 bps ve transfer hook program ID'si boş (`1111…1111`, ek hesap gerekmiyor). Bellekte 100 bps (%1) ücret simüle edildiğinde `deposit` kasaya `amount - fee` geçiriyor, `request_withdraw` kasanın gerçek ücret sonrası bakiyesini doğruluyor (`InsufficientVaultBalance`), `withdraw` kasayı sıfırlayıp kullanıcıya net tutarı aktarıyor. İhraççı `PermanentDelegate` / `FreezeAuthority` / `TransferHook` yetkileri `README.md`'de risk notu olarak belgelendi.

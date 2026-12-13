@@ -7,6 +7,7 @@ import { CreateJarScreen } from '@/src/create/CreateJarScreen'
 const PROGRAM_ID = '2HZfNNH89pwjMVX1c1UZe3mJW8YSvQDQFeptk77Sy9pu'
 const mocks = vi.hoisted(() => ({
   back: vi.fn(),
+  confirmSignature: vi.fn(),
   createJar: vi.fn(),
   params: {} as { goal?: string },
   replace: vi.fn(),
@@ -29,7 +30,9 @@ vi.mock('@/src/services/proxyClient', async () => {
   const { getMockPrices } = await import('@/src/mocks/proxyFixtures')
   return { proxyClient: { getPrices: async (ids: string[], vs: string[]) => getMockPrices(ids, vs) } }
 })
-vi.mock('@/src/solana/slowMoneyClient', () => ({ createSlowMoneyClient: () => ({ createJar: mocks.createJar }) }))
+vi.mock('@/src/solana/slowMoneyClient', () => ({
+  createSlowMoneyClient: () => ({ confirmSignature: mocks.confirmSignature, createJar: mocks.createJar }),
+}))
 vi.mock('@/src/storage/jarMeta', () => ({ saveJarMeta: mocks.saveJarMeta }))
 
 function renderScreen() {
@@ -72,6 +75,7 @@ describe('CreateJarScreen', () => {
       useMocks: false,
     })
     mocks.createJar.mockResolvedValue({ jar: 'JarAddress', signature: 'Signature' })
+    mocks.confirmSignature.mockResolvedValue('confirmed')
   })
 
   it('formats the goal in lira and converts it at the CoinGecko price', async () => {
@@ -120,6 +124,25 @@ describe('CreateJarScreen', () => {
 
   it('opens the created jar even when its name could not be stored', async () => {
     mocks.saveJarMeta.mockRejectedValue(new Error('disk full'))
+    const screen = await renderReview()
+    await fireEvent.press(screen.getByRole('checkbox'))
+    await fireEvent.press(screen.getByText('Sign and create jar'))
+    expect(mocks.replace).toHaveBeenCalledOnce()
+  })
+
+  it('does not open a jar whose transaction failed on-chain', async () => {
+    mocks.confirmSignature.mockRejectedValue(new Error('The transaction failed on-chain. Nothing was moved.'))
+    const screen = await renderReview()
+    await fireEvent.press(screen.getByRole('checkbox'))
+    await fireEvent.press(screen.getByText('Sign and create jar'))
+
+    expect(await screen.findByText('The transaction failed on-chain. Nothing was moved.')).toBeTruthy()
+    expect(mocks.confirmSignature).toHaveBeenCalledWith('Signature')
+    expect(mocks.replace).not.toHaveBeenCalled()
+  })
+
+  it('opens the jar when confirmation only timed out', async () => {
+    mocks.confirmSignature.mockResolvedValue('unconfirmed')
     const screen = await renderReview()
     await fireEvent.press(screen.getByRole('checkbox'))
     await fireEvent.press(screen.getByText('Sign and create jar'))

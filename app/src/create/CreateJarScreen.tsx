@@ -87,8 +87,10 @@ export function CreateJarScreen() {
       try {
         await saveJarMeta(jar, { name: draft.name.trim(), goalTry: draft.goalTry })
       } catch {
-        // The jar already exists on-chain. Reporting a failure here would invite creating it twice.
+        // The transaction is already sent. Reporting a failure here would invite creating a second jar.
       }
+      // Throws if it failed on-chain. A timeout is not a failure: the jar screen keeps looking for the account.
+      await slowMoneyClient.confirmSignature(signature)
       router.replace({ pathname: '/jars/[id]', params: { id: jar, tx: signature } })
     } catch (error) {
       fail(describeWalletError(error))

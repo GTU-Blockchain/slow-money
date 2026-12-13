@@ -100,7 +100,7 @@ function JarBody({ createdTx, jar }: { createdTx: string | null; jar: JarDetail 
         </View>
       </View>
 
-      {createdTx ? (
+      {createdTx && jar.balanceRaw === 0n && activity.length === 0 ? (
         <Notice body="Your jar is on-chain and ready for its first deposit." title="Jar created">
           <Pressable accessibilityRole="link" onPress={() => void openExplorerTx(createdTx)} style={styles.link}>
             <Text style={[styles.linkText, { color: theme.ink }]}>View on Solana Explorer</Text>

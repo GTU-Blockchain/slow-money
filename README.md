@@ -88,7 +88,7 @@ cp app/.env.example app/.env
 | `EXPO_PUBLIC_PROGRAM_ID` | `2HZfNNH89pwjMVX1c1UZe3mJW8YSvQDQFeptk77Sy9pu` | Deployed Anchor program ID |
 | `EXPO_PUBLIC_DEMO_MODE` | `true` | Enables 1 / 3 / 5 min delay presets on non-mainnet clusters (strictly disabled on `mainnet-beta`) |
 | `EXPO_PUBLIC_USE_MOCKS` | `true` | When `true`, proxy client returns local mock fixtures for offline UI work; set `false` for live proxy & CoinGecko data |
-| `EXPO_PUBLIC_SIMULATE_ONLY` | `true` | Safe default: simulates transactions instead of broadcasting; set `false` on devnet to send real devnet transactions |
+| `EXPO_PUBLIC_SIMULATE_ONLY` | `true` | Safe default: the app refuses to send mainnet transactions. No effect on devnet |
 | `EXPO_PUBLIC_MAX_LIVE_USDC` | `1.00` | Per-transaction cap in USDC equivalent during guarded mainnet tests |
 
 ### 3. Run the proxy locally
