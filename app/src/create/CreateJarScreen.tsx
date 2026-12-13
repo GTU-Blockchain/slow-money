@@ -1,5 +1,5 @@
 import { address } from '@solana/kit'
-import { useFocusEffect, useRouter } from 'expo-router'
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router'
 import React, { useCallback, useState } from 'react'
 import { BackHandler, ScrollView, StyleSheet } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -9,11 +9,16 @@ import { appRuntimeConfig } from '@/src/config'
 import { type JarDraft, JarForm } from '@/src/create/JarForm'
 import { JarReview } from '@/src/create/JarReview'
 import { createSlowMoneyClient } from '@/src/solana/slowMoneyClient'
-import { parseProgramError } from '@/src/solana/slowMoneyProgram'
 import { saveJarMeta } from '@/src/storage/jarMeta'
 import { useTheme } from '@/src/theme'
+import { describeWalletError } from '@/src/utils/errors'
 
 const INITIAL_DRAFT: JarDraft = { name: '', goalTry: null, asset: 'USDC', delaySeconds: 259_200 }
+
+/** A goal handed over by the X-Ray screen, in whole lira, at most as long as the form accepts. */
+function parseGoalParam(goal: string | undefined): number | null {
+  return goal && /^[1-9]\d{0,11}$/.test(goal) ? Number(goal) : null
+}
 
 /**
  * Create a jar in two steps: fill in the form, then review and sign.
@@ -23,7 +28,8 @@ export function CreateJarScreen() {
   const router = useRouter()
   const theme = useTheme()
   const { account, client, sendTransactions } = useSeekerWallet()
-  const [draft, setDraft] = useState(INITIAL_DRAFT)
+  const { goal } = useLocalSearchParams<{ goal?: string }>()
+  const [draft, setDraft] = useState(() => ({ ...INITIAL_DRAFT, goalTry: parseGoalParam(goal) }))
   const [step, setStep] = useState<'form' | 'review'>('form')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [notice, setNotice] = useState<{ title: string; body: string } | null>(null)
@@ -85,7 +91,7 @@ export function CreateJarScreen() {
       }
       router.replace({ pathname: '/jars/[id]', params: { id: jar, tx: signature } })
     } catch (error) {
-      fail(parseProgramError(error) ?? (error instanceof Error ? error.message : 'Please try again.'))
+      fail(describeWalletError(error))
     } finally {
       setIsSubmitting(false)
     }

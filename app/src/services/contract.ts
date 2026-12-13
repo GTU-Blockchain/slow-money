@@ -71,3 +71,35 @@ export interface CgOhlcResponse {
   candles: OhlcCandle[]
   cached: boolean
 }
+
+/* GET /cg/wallet?address=<solana-address> */
+export interface CgWalletHolding {
+  /** Token mint address on Solana (or CoinGecko native placeholder address). */
+  tokenAddress: string
+  symbol: string
+  name: string
+  /** Token type reported by CoinGecko (e.g. "native", "spl"). */
+  tokenType: string
+  decimals: number | null
+  /** CoinGecko coin ID when matched (useful for stable / gold / major classification). */
+  coingeckoCoinId: string | null
+  /** Human-readable token amount (falls back to balance_raw / 10^decimals when balance is null). */
+  amount: number | null
+  priceUsd: number | null
+  valueUsd: number | null
+  change24hPct: number | null
+  /** Total liquidity reserve in USD across pools (helps classify liquid vs speculative holdings). */
+  totalReserveUsd: number | null
+}
+
+export interface CgWalletResponse {
+  address: string
+  network: 'solana'
+  totalValueUsd: number
+  totalHoldings: number
+  lastUpdatedAt: string | null
+  page: number
+  perPage: number
+  holdings: CgWalletHolding[]
+  cached: boolean
+}

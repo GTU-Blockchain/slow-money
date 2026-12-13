@@ -9,11 +9,14 @@ const mocks = vi.hoisted(() => ({
   back: vi.fn(),
   fetchOwnerTokenBalance: vi.fn(),
   getBalance: vi.fn(),
+  push: vi.fn(),
   setString: vi.fn(),
   wallet: {} as Record<string, unknown>,
 }))
 
-vi.mock('expo-router', () => ({ useRouter: () => ({ back: mocks.back, canGoBack: () => true, replace: vi.fn() }) }))
+vi.mock('expo-router', () => ({
+  useRouter: () => ({ back: mocks.back, canGoBack: () => true, push: mocks.push, replace: vi.fn() }),
+}))
 vi.mock('@react-native-clipboard/clipboard', () => ({ default: { setString: mocks.setString } }))
 vi.mock('@/components/seeker-wallet-provider', () => ({ useSeekerWallet: () => mocks.wallet }))
 vi.mock('@/src/config', async (importOriginal) => {
@@ -61,6 +64,22 @@ describe('WalletScreen', () => {
     expect(screen.getByText('Solana devnet')).toBeTruthy()
     expect(screen.queryByText('PAXG')).toBeNull()
     expect(screen.getByText('Not financial advice')).toBeTruthy()
+  })
+
+  it('opens the X-Ray', async () => {
+    const screen = await renderScreen()
+    await fireEvent.press(screen.getByText('Wallet X-Ray'))
+    expect(mocks.push).toHaveBeenCalledWith('/xray')
+  })
+
+  it('explains a failed connection in plain words', async () => {
+    mocks.wallet.account = undefined
+    mocks.wallet.connect = vi.fn(async () => {
+      throw Object.assign(new Error('raw wallet text'), { code: 'authorization-declined' })
+    })
+    const screen = await renderScreen()
+    await fireEvent.press(screen.getByText('Connect wallet'))
+    expect(await screen.findByText('You declined the request in your wallet. Nothing was sent.')).toBeTruthy()
   })
 
   it('copies the full address', async () => {

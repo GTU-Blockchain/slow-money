@@ -15,6 +15,7 @@ import { fonts, radius, useTheme } from '@/src/theme'
 import { ellipsify } from '@/src/utils/ellipsify'
 import { formatTokenAmount } from '@/src/utils/format'
 import { useWalletBalances } from '@/src/wallet/useWalletBalances'
+import { describeWalletError } from '@/src/utils/errors'
 
 const NETWORK_LABELS = {
   devnet: 'Solana devnet',
@@ -23,7 +24,7 @@ const NETWORK_LABELS = {
 } as const
 const COPIED_MS = 2_000
 
-/** Wallet screen: design/v4/screens/Wallet.dc.html. The X-Ray link is left out until that screen exists. */
+/** Wallet screen: design/v4/screens/Wallet.dc.html. */
 export function WalletScreen() {
   const router = useRouter()
   const theme = useTheme()
@@ -44,7 +45,7 @@ export function WalletScreen() {
       await action()
       return true
     } catch (cause) {
-      setError({ title, body: cause instanceof Error && cause.message ? cause.message : 'Please try again.' })
+      setError({ title, body: describeWalletError(cause) })
       return false
     } finally {
       setIsBusy(false)
@@ -78,6 +79,15 @@ export function WalletScreen() {
         </Card>
 
         {account ? <BalancesCard /> : null}
+
+        <Pressable accessibilityRole="link" onPress={() => router.push('/xray')}>
+          <Card>
+            <View style={styles.row}>
+              <Text style={[styles.rowText, { color: theme.ink }]}>Wallet X-Ray</Text>
+              <Text style={[styles.rowText, { color: theme.muted }]}>mainnet, read-only</Text>
+            </View>
+          </Card>
+        </Pressable>
 
         <View style={styles.bottom}>
           {error ? <Notice body={error.body} title={error.title} /> : null}

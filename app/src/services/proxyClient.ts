@@ -4,6 +4,7 @@ import {
   getMockMarketChart,
   getMockOhlc,
   getMockPrices,
+  getMockWallet,
   MOCK_HEALTH,
 } from '@/src/mocks/proxyFixtures'
 import type {
@@ -13,6 +14,7 @@ import type {
   CgMarketChartResponse,
   CgOhlcResponse,
   CgPricesResponse,
+  CgWalletResponse,
   HealthResponse,
   OhlcDays,
 } from '@/src/services/contract'
@@ -46,6 +48,7 @@ export interface ProxyClient {
   getFiatRates: (vs?: string[]) => Promise<CgFiatResponse>
   getMarketChart: (id: string, vs?: string, days?: string) => Promise<CgMarketChartResponse>
   getOhlc: (id: string, vs?: string, days?: OhlcDays) => Promise<CgOhlcResponse>
+  getWallet(address: string, options?: { perPage?: number }): Promise<CgWalletResponse>
 }
 
 function isApiErrorResponse(value: unknown): value is ApiErrorResponse {
@@ -134,6 +137,14 @@ export function createProxyClient(options: ProxyClientOptions = {}): ProxyClient
       }
       const query = new URLSearchParams({ id, vs, days }).toString()
       return requestJson<CgOhlcResponse>(`/cg/ohlc?${query}`)
+    },
+
+    async getWallet(address, { perPage = 50 } = {}) {
+      if (useMocks) {
+        return getMockWallet(address)
+      }
+      const query = new URLSearchParams({ address, per_page: String(perPage) }).toString()
+      return requestJson<CgWalletResponse>(`/cg/wallet?${query}`)
     },
   }
 }

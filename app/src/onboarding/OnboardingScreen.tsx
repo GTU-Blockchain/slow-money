@@ -8,6 +8,7 @@ import { Icon, type IconName } from '@/src/components/ui/Icon'
 import { LockDial } from '@/src/components/ui/LockDial'
 import { appRuntimeConfig } from '@/src/config'
 import { fonts, radius, useTheme } from '@/src/theme'
+import { describeWalletError } from '@/src/utils/errors'
 
 export type MockPreview = 'jars' | 'empty'
 
@@ -42,7 +43,7 @@ export function OnboardingScreen({ onPreview }: { onPreview: (preview: MockPrevi
     try {
       await connect()
     } catch (error) {
-      setErrorMessage(error instanceof Error && error.message ? error.message : 'Please try again.')
+      setErrorMessage(describeWalletError(error))
     } finally {
       setIsConnecting(false)
     }

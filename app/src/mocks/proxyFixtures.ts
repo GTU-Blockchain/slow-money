@@ -3,6 +3,7 @@ import type {
   CgMarketChartResponse,
   CgOhlcResponse,
   CgPricesResponse,
+  CgWalletResponse,
   HealthResponse,
   OhlcDays,
 } from '@/src/services/contract'
@@ -110,6 +111,35 @@ export function getMockOhlc(id: string, vs = 'usd', days: OhlcDays = '30'): CgOh
       [startMs, base * 0.97, base * 0.99, base * 0.96, base * 0.98],
       [startMs + 86_400_000, base * 0.98, base * 1.01, base * 0.97, base],
     ],
+    cached: true,
+  }
+}
+
+/** A made-up wallet for mock builds: about an eighth stable, two fifths SOL, the rest speculative. */
+export function getMockWallet(address: string): CgWalletResponse {
+  const entry = (symbol: string, coingeckoCoinId: string | null, valueUsd: number, tokenType = 'spl') => ({
+    tokenAddress: `mock-${symbol}`,
+    symbol,
+    name: symbol,
+    tokenType,
+    decimals: 6,
+    coingeckoCoinId,
+    amount: null,
+    priceUsd: null,
+    valueUsd,
+    change24hPct: null,
+    totalReserveUsd: null,
+  })
+  const holdings = [entry('BONK', null, 1037), entry('SOL', 'solana', 904, 'native'), entry('USDC', 'usd-coin', 265)]
+  return {
+    address,
+    network: 'solana',
+    totalValueUsd: 2206,
+    totalHoldings: holdings.length,
+    lastUpdatedAt: null,
+    page: 1,
+    perPage: 100,
+    holdings,
     cached: true,
   }
 }

@@ -8,12 +8,14 @@ const PROGRAM_ID = '2HZfNNH89pwjMVX1c1UZe3mJW8YSvQDQFeptk77Sy9pu'
 const mocks = vi.hoisted(() => ({
   back: vi.fn(),
   createJar: vi.fn(),
+  params: {} as { goal?: string },
   replace: vi.fn(),
   saveJarMeta: vi.fn(),
 }))
 
 vi.mock('expo-router', () => ({
   useFocusEffect: () => {},
+  useLocalSearchParams: () => mocks.params,
   useRouter: () => ({ back: mocks.back, replace: mocks.replace }),
 }))
 vi.mock('@/components/seeker-wallet-provider', () => ({
@@ -48,6 +50,18 @@ async function renderReview() {
 }
 
 describe('CreateJarScreen', () => {
+  it.each([
+    ['3680', '₺3.680'],
+    ['1160524638', '₺1.160.524.638'],
+    ['-5', ''],
+    ['abc', ''],
+  ])('starts with the goal it was opened with (%s)', async (goal, shown) => {
+    mocks.params = { goal }
+    const screen = await renderScreen()
+    expect(screen.getByLabelText('Goal in lira').props.value).toBe(shown)
+    mocks.params = {}
+  })
+
   beforeEach(() => {
     vi.resetAllMocks()
     Object.assign(appRuntimeConfig, {

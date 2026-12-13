@@ -40,4 +40,15 @@ describe('proxyClient', () => {
     expect(health.uptimeSeconds).toBe(5)
     expect(fetchFn).toHaveBeenCalledWith('http://10.0.2.2:8787/health', expect.any(Object))
   })
+
+  it('reads wallet holdings from /cg/wallet, or from the fixture in mock mode', async () => {
+    const fetchFn = vi.fn(async () => new Response(JSON.stringify({ holdings: [] }), { status: 200 }))
+    const client = createProxyClient({ baseUrl: 'https://proxy.test', useMocks: false, fetchFn })
+    await client.getWallet('abc', { perPage: 100 })
+    expect(fetchFn).toHaveBeenCalledWith('https://proxy.test/cg/wallet?address=abc&per_page=100', expect.anything())
+
+    const mock = await createProxyClient({ useMocks: true, fetchFn }).getWallet('abc')
+    expect(mock.holdings.length).toBeGreaterThan(0)
+    expect(fetchFn).toHaveBeenCalledOnce()
+  })
 })
