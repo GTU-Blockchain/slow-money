@@ -79,12 +79,19 @@ describe('withdraw reminders', () => {
     expect(notify.cancelScheduledNotificationAsync).toHaveBeenCalledWith('withdraw-ready-jar-1')
   })
 
+  it('asks when Android has never asked, even though it reports "denied"', async () => {
+    notify.getPermissionsAsync.mockResolvedValue({ canAskAgain: true, status: 'denied' })
+    notify.requestPermissionsAsync.mockResolvedValue({ status: 'granted' })
+    expect(await askReminderPermission()).toBe('granted')
+    expect(notify.requestPermissionsAsync).toHaveBeenCalledTimes(1)
+  })
+
   it('asks for permission only once', async () => {
-    notify.getPermissionsAsync.mockResolvedValue({ status: 'undetermined' })
+    notify.getPermissionsAsync.mockResolvedValue({ canAskAgain: true, status: 'undetermined' })
     notify.requestPermissionsAsync.mockResolvedValue({ status: 'denied' })
     expect(await askReminderPermission()).toBe('denied')
 
-    notify.getPermissionsAsync.mockResolvedValue({ status: 'denied' })
+    notify.getPermissionsAsync.mockResolvedValue({ canAskAgain: false, status: 'denied' })
     expect(await askReminderPermission()).toBe('denied')
     expect(notify.requestPermissionsAsync).toHaveBeenCalledTimes(1)
   })

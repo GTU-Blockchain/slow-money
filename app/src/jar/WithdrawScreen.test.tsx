@@ -266,7 +266,7 @@ describe('WithdrawScreen', () => {
   })
 
   it('asks for notifications before the wallet opens', async () => {
-    notify.getPermissionsAsync.mockResolvedValue({ status: 'undetermined' })
+    notify.getPermissionsAsync.mockResolvedValue({ canAskAgain: true, status: 'denied' })
     const screen = await renderScreen()
     expect(await screen.findByText("We'll remind you when it's ready, even if the app is closed.")).toBeTruthy()
     await fireEvent.press(await screen.findByText('25%'))
@@ -279,7 +279,7 @@ describe('WithdrawScreen', () => {
   })
 
   it('says so when notifications are off, and still lets you start the wait', async () => {
-    notify.getPermissionsAsync.mockResolvedValue({ status: 'denied' })
+    notify.getPermissionsAsync.mockResolvedValue({ canAskAgain: false, status: 'denied' })
     const screen = await renderScreen()
     expect(
       await screen.findByText('Notifications are off for Slow Money, so check back when the wait is over.'),
@@ -288,6 +288,25 @@ describe('WithdrawScreen', () => {
     await fireEvent.press(screen.getByText('Start the 3-day wait'))
     await vi.waitFor(() => expect(mocks.requestWithdraw).toHaveBeenCalled())
     expect(notify.requestPermissionsAsync).not.toHaveBeenCalled()
+  })
+
+  it("never sets or removes reminders for another wallet's jar", async () => {
+    mocks.account = { address: 'So11111111111111111111111111111111111111112' }
+    mocks.fetchJar.mockResolvedValue(waiting())
+    const screen = await renderScreen()
+    await screen.findByText('Another wallet owns this jar')
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(notify.scheduleNotificationAsync).not.toHaveBeenCalled()
+    expect(notify.cancelScheduledNotificationAsync).not.toHaveBeenCalled()
+  })
+
+  it('sets no reminder before a wallet is connected', async () => {
+    mocks.account = undefined
+    mocks.fetchJar.mockResolvedValue(waiting())
+    const screen = await renderScreen()
+    await screen.findByText('Connect wallet')
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(notify.scheduleNotificationAsync).not.toHaveBeenCalled()
   })
 
   it('never sets reminders for mock jars', async () => {

@@ -48,8 +48,10 @@ export function getReminderContent(jar: Pick<ReminderJar, 'name' | 'waitLabel'>)
 }
 
 export async function getReminderPermission(): Promise<ReminderPermission> {
-  const { status } = await Notifications.getPermissionsAsync()
-  return status === 'granted' ? 'granted' : status === 'denied' ? 'denied' : 'undetermined'
+  const { canAskAgain, status } = await Notifications.getPermissionsAsync()
+  if (status === 'granted') return 'granted'
+  // Android reports a permission it has never asked for as "denied" that can still be asked.
+  return canAskAgain === false ? 'denied' : 'undetermined'
 }
 
 /** Asks once; Android won't show the prompt again after the user says no. */
