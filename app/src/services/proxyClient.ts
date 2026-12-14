@@ -15,6 +15,7 @@ import type {
   CgOhlcResponse,
   CgPricesResponse,
   CgWalletResponse,
+  FaucetResponse,
   HealthResponse,
   OhlcDays,
 } from '@/src/services/contract'
@@ -52,6 +53,7 @@ export interface ProxyClient {
   getMarketChart: (id: string, vs?: string, days?: string) => Promise<CgMarketChartResponse>
   getOhlc: (id: string, vs?: string, days?: OhlcDays) => Promise<CgOhlcResponse>
   getWallet(address: string, options?: { perPage?: number }): Promise<CgWalletResponse>
+  requestFaucet: (address: string) => Promise<FaucetResponse>
 }
 
 function isApiErrorResponse(value: unknown): value is ApiErrorResponse {
@@ -65,27 +67,43 @@ function isApiErrorResponse(value: unknown): value is ApiErrorResponse {
   )
 }
 
+const FAUCET_REQUEST_TIMEOUT_MS = 30_000
+
 export function createProxyClient(options: ProxyClientOptions = {}): ProxyClient {
   const baseUrl = (options.baseUrl ?? appRuntimeConfig.proxyUrl).replace(/\/+$/, '')
   const useMocks = options.useMocks ?? appRuntimeConfig.useMocks
   const fetchFn = options.fetchFn ?? fetch
   const timeoutMs = options.timeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS
 
-  async function requestJson<T>(path: string): Promise<T> {
+  async function requestJson<T>(
+    path: string,
+    requestOptions?: { method?: 'GET' | 'POST'; body?: unknown; timeoutMs?: number },
+  ): Promise<T> {
     const url = `${baseUrl}${path}`
     const controller = typeof AbortController !== 'undefined' ? new AbortController() : undefined
+    const method = requestOptions?.method ?? 'GET'
+    const headers: Record<string, string> = { Accept: 'application/json' }
+    let serializedBody: string | undefined
+    if (requestOptions?.body !== undefined) {
+      headers['Content-Type'] = 'application/json'
+      serializedBody = JSON.stringify(requestOptions.body)
+    }
+
     let response: Response
     try {
       response = await withTimeout(
         fetchFn(url, {
-          headers: { Accept: 'application/json' },
+          method,
+          headers,
+          ...(serializedBody !== undefined ? { body: serializedBody } : {}),
           ...(controller ? { signal: controller.signal } : {}),
         }),
-        timeoutMs,
+        requestOptions?.timeoutMs ?? timeoutMs,
       )
     } catch (error) {
       if (error instanceof RequestTimeoutError) {
         controller?.abort()
+        throw error
       }
       const message = error instanceof Error ? error.message : 'Network request failed'
       throw new ProxyApiError(0, 'NETWORK_ERROR', message)
@@ -157,6 +175,17 @@ export function createProxyClient(options: ProxyClientOptions = {}): ProxyClient
       }
       const query = new URLSearchParams({ address, per_page: String(perPage) }).toString()
       return requestJson<CgWalletResponse>(`/cg/wallet?${query}`)
+    },
+
+    async requestFaucet(address) {
+      if (useMocks) {
+        throw new ProxyApiError(503, 'FAUCET_DISABLED', 'Devnet faucet is disabled in mock mode.')
+      }
+      return requestJson<FaucetResponse>('/faucet', {
+        method: 'POST',
+        body: { address },
+        timeoutMs: options.timeoutMs ?? FAUCET_REQUEST_TIMEOUT_MS,
+      })
     },
   }
 }

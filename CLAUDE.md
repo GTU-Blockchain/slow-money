@@ -50,6 +50,7 @@ docs/     idea.md, TECHNICAL.md, TODO.md, proxy-api.md
 
 - Uygulama dış API çağrıları için yalnızca proxy ile konuşur (cüzdan imzası MWA ile).
 - Proxy yalnızca izinli uçları iletir, işlem imzalamaz, fonlara erişmez.
+- Tek istisna: `POST /faucet` yalnızca devnet test token'ları için ayrılmış bir musluk cüzdanından transfer imzalar; kullanıcı fonlarına asla dokunmaz ve devnet dışındaki hiçbir kümede çalışmayı reddeder.
 - Uygulama ↔ proxy veri sözleşmesi `docs/proxy-api.md` ve `proxy/src/contract.ts`'te birlikte tutulur. Birini değiştirirsen ikisini aynı PR'da güncelle.
 - Önbellek zorunludur (özellikle CoinGecko key paylaşılıyorsa): fiyat saniyeler, TL kuru birkaç dakika, geçmiş grafik / OHLCV uzun, Jupiter teklifi ve bakiyeler önbelleksiz.
 

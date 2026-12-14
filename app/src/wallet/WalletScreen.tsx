@@ -1,4 +1,5 @@
 import Clipboard from '@react-native-clipboard/clipboard'
+import { useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'expo-router'
 import React, { type ReactNode, useEffect, useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
@@ -11,11 +12,13 @@ import { Icon } from '@/src/components/ui/Icon'
 import { Notice } from '@/src/components/ui/Notice'
 import { ScreenHeader } from '@/src/components/ui/ScreenHeader'
 import { appRuntimeConfig, type SupportedAssetSymbol } from '@/src/config'
+import type { FaucetSentAmounts } from '@/src/services/contract'
+import { ProxyApiError, proxyClient } from '@/src/services/proxyClient'
 import { fonts, radius, useTheme } from '@/src/theme'
 import { ellipsify } from '@/src/utils/ellipsify'
+import { describeLoadError, describeWalletError } from '@/src/utils/errors'
 import { formatTokenAmount } from '@/src/utils/format'
 import { useWalletBalances } from '@/src/wallet/useWalletBalances'
-import { describeWalletError } from '@/src/utils/errors'
 
 const NETWORK_LABELS = {
   devnet: 'Solana devnet',
@@ -78,7 +81,7 @@ export function WalletScreen() {
           <Row divided label="Program" mono value={programId ? ellipsify(programId) : 'Not configured'} />
         </Card>
 
-        {account ? <BalancesCard /> : null}
+        {account ? <BalancesCard address={String(account.address)} /> : null}
 
         <Pressable accessibilityRole="link" onPress={() => router.push('/xray')}>
           <Card>
@@ -155,10 +158,52 @@ function ConnectedCard({ address }: { address: string }) {
   )
 }
 
-function BalancesCard() {
+function formatFaucetSuccess(sent: FaucetSentAmounts): string {
+  if (sent.sol && sent.sol !== '0') {
+    return `Sent ${sent.usdc} USDC, ${sent.xaut0} XAUt0, ${sent.paxg} PAXG and ${sent.sol} SOL to this wallet.`
+  }
+  return `Sent ${sent.usdc} USDC, ${sent.xaut0} XAUt0 and ${sent.paxg} PAXG to this wallet.`
+}
+
+function isAlreadyFundedError(error: unknown): boolean {
+  if (error instanceof ProxyApiError) {
+    return error.status === 409 || error.code === 'ALREADY_FUNDED'
+  }
+  const { code, status } = (error ?? {}) as { code?: unknown; status?: unknown }
+  return status === 409 || code === 'ALREADY_FUNDED'
+}
+
+function BalancesCard({ address }: { address: string }) {
   const theme = useTheme()
+  const queryClient = useQueryClient()
   const { hasError, isLoading, refetch, sol, tokens } = useWalletBalances()
+  const [isFaucetBusy, setIsFaucetBusy] = useState(false)
+  const [faucetMessage, setFaucetMessage] = useState<{
+    address: string
+    kind: 'success' | 'error'
+    text: string
+  } | null>(null)
   const unknown = isLoading ? '…' : '–'
+  const showFaucet = appRuntimeConfig.cluster === 'devnet' && appRuntimeConfig.demoMode && !appRuntimeConfig.useMocks
+  const visibleFaucetMessage = faucetMessage?.address === address ? faucetMessage : null
+
+  async function handleGetTestTokens() {
+    setFaucetMessage(null)
+    setIsFaucetBusy(true)
+    try {
+      const result = await proxyClient.requestFaucet(address)
+      setFaucetMessage({ address, kind: 'success', text: formatFaucetSuccess(result.sent) })
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['wallet-sol-balance', appRuntimeConfig.cluster, address] }),
+        queryClient.invalidateQueries({ queryKey: ['wallet-token-balance', appRuntimeConfig.cluster, address] }),
+      ])
+    } catch (cause) {
+      const text = isAlreadyFundedError(cause) ? 'This wallet already has test tokens.' : describeLoadError(cause)
+      setFaucetMessage({ address, kind: 'error', text })
+    } finally {
+      setIsFaucetBusy(false)
+    }
+  }
 
   return (
     <Card>
@@ -179,6 +224,24 @@ function BalancesCard() {
         <View style={styles.retry}>
           <Text style={[styles.body, { color: theme.ink2 }]}>{"Some balances couldn't be loaded."}</Text>
           <Button label="Try again" onPress={refetch} variant="secondary" />
+        </View>
+      ) : null}
+      {showFaucet ? (
+        <View style={styles.faucet}>
+          <Button
+            disabled={isFaucetBusy}
+            label={isFaucetBusy ? 'Sending test tokens…' : 'Get devnet test tokens'}
+            onPress={() => void handleGetTestTokens()}
+            variant="secondary"
+          />
+          {visibleFaucetMessage ? (
+            <Text
+              accessibilityLiveRegion="polite"
+              style={[styles.body, { color: visibleFaucetMessage.kind === 'success' ? theme.progress : theme.ink2 }]}
+            >
+              {visibleFaucetMessage.text}
+            </Text>
+          ) : null}
         </View>
       ) : null}
     </Card>
@@ -276,6 +339,10 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     height: 7,
     width: 7,
+  },
+  faucet: {
+    gap: 8,
+    paddingTop: 8,
   },
   mono: {
     fontFamily: fonts.mono,

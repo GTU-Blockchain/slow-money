@@ -58,6 +58,30 @@ describe('proxyClient', () => {
     expect(fetchFn).toHaveBeenCalledOnce()
   })
 
+  it('requests devnet test tokens from POST /faucet and refuses in mock mode', async () => {
+    const payload = {
+      signature: '5mockSig',
+      sent: { usdc: '100', xaut0: '0.05', paxg: '0.05', sol: '0.03' },
+    }
+    const fetchFn = vi.fn(async () => new Response(JSON.stringify(payload), { status: 200 })) as unknown as typeof fetch
+
+    const client = createProxyClient({ baseUrl: 'https://proxy.test', useMocks: false, fetchFn })
+    const res = await client.requestFaucet('2HZfNNH89pwjMVX1c1UZe3mJW8YSvQDQFeptk77Sy9pu')
+    expect(res).toEqual(payload)
+    expect(fetchFn).toHaveBeenCalledWith(
+      'https://proxy.test/faucet',
+      expect.objectContaining({
+        method: 'POST',
+        headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ address: '2HZfNNH89pwjMVX1c1UZe3mJW8YSvQDQFeptk77Sy9pu' }),
+      }),
+    )
+
+    await expect(
+      createProxyClient({ useMocks: true, fetchFn }).requestFaucet('2HZfNNH89pwjMVX1c1UZe3mJW8YSvQDQFeptk77Sy9pu'),
+    ).rejects.toMatchObject({ status: 503, code: 'FAUCET_DISABLED' })
+  })
+
   it('rejects with a network timeout error and aborts when fetch hangs', async () => {
     vi.useFakeTimers()
     try {

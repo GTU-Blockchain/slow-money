@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
   fetchOwnerTokenBalance: vi.fn(),
   getBalance: vi.fn(),
   push: vi.fn(),
+  requestFaucet: vi.fn(),
   setString: vi.fn(),
   wallet: {} as Record<string, unknown>,
 }))
@@ -26,6 +27,16 @@ vi.mock('@/src/config', async (importOriginal) => {
 vi.mock('@/src/solana/slowMoneyClient', () => ({
   createSlowMoneyClient: () => ({ fetchOwnerTokenBalance: mocks.fetchOwnerTokenBalance }),
 }))
+vi.mock('@/src/services/proxyClient', async (importOriginal) => {
+  const original = await importOriginal<typeof import('@/src/services/proxyClient')>()
+  return {
+    ...original,
+    proxyClient: {
+      ...original.proxyClient,
+      requestFaucet: mocks.requestFaucet,
+    },
+  }
+})
 
 function renderScreen() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { gcTime: 0, retry: false } } })
@@ -121,5 +132,77 @@ describe('WalletScreen', () => {
     await fireEvent.press(screen.getByText('Connect wallet'))
     expect(mocks.wallet.connect).toHaveBeenCalledOnce()
     expect(mocks.getBalance).not.toHaveBeenCalled()
+    expect(screen.queryByText('Get devnet test tokens')).toBeNull()
+  })
+
+  it('hides the faucet button on mocks, non-demo mode, or non-devnet cluster', async () => {
+    appRuntimeConfig.useMocks = true
+    const mockScreen = await renderScreen()
+    expect(mockScreen.queryByText('Get devnet test tokens')).toBeNull()
+
+    appRuntimeConfig.useMocks = false
+    appRuntimeConfig.demoMode = false
+    const nonDemoScreen = await renderScreen()
+    expect(nonDemoScreen.queryByText('Get devnet test tokens')).toBeNull()
+
+    appRuntimeConfig.demoMode = true
+    appRuntimeConfig.cluster = 'mainnet-beta'
+    const mainnetScreen = await renderScreen()
+    expect(mainnetScreen.queryByText('Get devnet test tokens')).toBeNull()
+  })
+
+  it('requests devnet test tokens, shows success with SOL, and refetches balances', async () => {
+    mocks.requestFaucet.mockResolvedValue({
+      signature: 'sig-1',
+      sent: { usdc: '100', xaut0: '0.05', paxg: '0.05', sol: '0.03' },
+    })
+
+    const screen = await renderScreen()
+    expect(await screen.findByText('1,42')).toBeTruthy()
+    const initialSolCalls = mocks.getBalance.mock.calls.length
+    const initialTokenCalls = mocks.fetchOwnerTokenBalance.mock.calls.length
+
+    mocks.getBalance.mockReturnValue({ send: async () => ({ value: 1_450_000_000n }) })
+    mocks.fetchOwnerTokenBalance.mockResolvedValue({ raw: 520_500_000n, decimals: 6 })
+
+    await fireEvent.press(screen.getByText('Get devnet test tokens'))
+
+    expect(mocks.requestFaucet).toHaveBeenCalledWith(ADDRESS)
+    expect(await screen.findByText('Sent 100 USDC, 0.05 XAUt0, 0.05 PAXG and 0.03 SOL to this wallet.')).toBeTruthy()
+    expect(await screen.findAllByText('520,5')).toHaveLength(2)
+    expect(await screen.findByText('1,45')).toBeTruthy()
+    expect(mocks.getBalance.mock.calls.length).toBeGreaterThan(initialSolCalls)
+    expect(mocks.fetchOwnerTokenBalance.mock.calls.length).toBeGreaterThan(initialTokenCalls)
+  })
+
+  it('omits SOL from the success message when no SOL was sent', async () => {
+    mocks.requestFaucet.mockResolvedValue({
+      signature: 'sig-2',
+      sent: { usdc: '100', xaut0: '0.05', paxg: '0.05', sol: '0' },
+    })
+
+    const screen = await renderScreen()
+    await fireEvent.press(screen.getByText('Get devnet test tokens'))
+    expect(await screen.findByText('Sent 100 USDC, 0.05 XAUt0 and 0.05 PAXG to this wallet.')).toBeTruthy()
+  })
+
+  it('shows the already-funded message on 409', async () => {
+    const { ProxyApiError } = await import('@/src/services/proxyClient')
+    mocks.requestFaucet.mockRejectedValue(
+      new ProxyApiError(409, 'ALREADY_FUNDED', 'This wallet already has devnet test tokens.'),
+    )
+
+    const screen = await renderScreen()
+    await fireEvent.press(screen.getByText('Get devnet test tokens'))
+    expect(await screen.findByText('This wallet already has test tokens.')).toBeTruthy()
+  })
+
+  it('explains faucet errors using the app error helper', async () => {
+    const { ProxyApiError } = await import('@/src/services/proxyClient')
+    mocks.requestFaucet.mockRejectedValue(new ProxyApiError(0, 'NETWORK_ERROR', 'fetch failed: UnknownHost'))
+
+    const screen = await renderScreen()
+    await fireEvent.press(screen.getByText('Get devnet test tokens'))
+    expect(await screen.findByText('You seem to be offline. Check your connection and try again.')).toBeTruthy()
   })
 })

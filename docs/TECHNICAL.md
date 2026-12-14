@@ -24,7 +24,7 @@ Android uygulaması (Seeker) ──MWA──> Cüzdan (Phantom / Fake Wallet / S
 | Jupiter | Tek işlemde takas + yatırma için ham swap talimatları | Swap V2 `/build`, ExactIn (proxy üzerinden) |
 | Solana RPC | Kavanoz hesapları, bakiye okuma, simülasyon ve işlem gönderimi | Helius / QuickNode (önce devnet) |
 
-Uygulama hiçbir API key taşımaz ve özel anahtar görmez. Proxy işlem imzalamaz, fonlara erişmez. Uygulama ↔ proxy veri biçimi `docs/proxy-api.md` ve `proxy/src/contract.ts`'te birlikte tanımlanır; biri değiştiğinde diğeri aynı PR'da güncellenir.
+Uygulama hiçbir API key taşımaz ve özel anahtar görmez. Proxy normalde işlem imzalamaz ve fonlara erişmez — tek bilinçli istisna aşağıda belgelenen devnet test-token musluğudur (`POST /faucet`). Uygulama ↔ proxy veri biçimi `docs/proxy-api.md` ve `proxy/src/contract.ts`'te birlikte tanımlanır; biri değiştiğinde diğeri aynı PR'da güncellenir.
 
 ## Anchor programı (`program/`)
 
@@ -222,7 +222,12 @@ Devnet'te USDC, XAUt0 ve PAXG yerine Slow Money'nin kendi test mint'leri kullan�
 
 - **Tek seferlik mint kurulumu (idempotent):** `cd program && npm run mints:devnet` — eksik mint'leri yerel CLI cüzdanını mint authority yaparak oluşturur ve yalnızca açık adresleri `program/scripts/devnet-mints.json` dosyasına yazar.
 - Oluşturulan mint'ler (11 Aralık): USDC `HnquGoqBTyX4icuxmy5F6EbmdDoe3GEeBBPi5aY6BQpu`, XAUt0 `2GNiEqPkZeHsLP7Zh898ZWXF6HsqmJ1Am7ZTGbZQD9E6`, PAXG (Token-2022) `CQNYx2mkRyNFMZ8cioR7126beF4aWXgRC6G8KRAbbYAz`. Mint yetkisi deploy cüzdanında (`89y28j…`); faucet'i yalnızca o cüzdanın sahibi çalıştırabilir. Adresler `app/src/config.ts` içinde de var.
-- **Test token musluğu (faucet):** `cd program && npm run faucet:devnet -- <cüzdan-adresi> [--sol 0.05]` — hedef cüzdana 1000 USDC, 1 XAUt0, 1 PAXG (ve isteğe bağlı en fazla 0,5 SOL) gönderir.
+- **CLI test token musluğu (geliştiriciler için):** `cd program && npm run faucet:devnet -- <cüzdan-adresi> [--sol 0.05]` — hedef cüzdana 1000 USDC, 1 XAUt0, 1 PAXG (ve isteğe bağlı en fazla 0,5 SOL) gönderir.
+- **Karar (14 Aralık) — Uygulama içi devnet test-token musluğu (`POST /faucet`):** Proxy normalde hiçbir işlemi imzalamaz; ancak jüri/değerlendiriciler APK'yı Fake Wallet ile kurduğunda sıfırdan boş bir devnet adresi alır ve test mint'lerimiz olmadan kavanoza para yatıramaz. Bu yüzden yalnızca değersiz devnet test token'ları için tek ve bilinçli bir istisna tanımlandı:
+  - Ayrılmış musluk cüzdanı (`2AxuZc4GKkhS3Ao8WCZBMQMaCukq1HWqG5bchMJtNJf6`; özel anahtarı yalnızca sunucu ortam değişkeni `FAUCET_SECRET_KEY`'de durur, asla log'lanmaz veya yanıta yazılmaz).
+  - Kullanıcı fonlarına dokunmaz; `SOLANA_RPC_URL` üzerinden `getGenesisHash` değerini önbellekleyerek devnet (`EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG`) dışındaki her kümede `503` ile çalışmayı reddeder.
+  - Kötüye kullanım koruması (Vercel örneğinden bağımsız + bellek içi): alıcının cüzdanında zaten ≥ 50 test USDC varsa `409 ALREADY_FUNDED` döner; ek olarak `/faucet` için IP başına saatte 3 istek sınırı uygulanır.
+  - Tek işlemde (ücret ödeyici = musluk cüzdanı) alıcı ATA'larını idempotent oluşturup 100 USDC, 0,05 XAUt0, 0,05 PAXG (Token-2022) ve alıcıda < 0,02 SOL varsa 0,03 SOL gönderip onaylar. Uygulamada yalnızca devnet + demo modu + canlı modda (mock kapalı) ve cüzdan bağlıyken Wallet ekranında görünür.
 
 ## Cüzdan röntgeni (olmalı)
 

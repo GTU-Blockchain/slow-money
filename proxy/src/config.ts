@@ -43,6 +43,7 @@ const envSchema = z.object({
   JUPITER_API_KEY: optionalTrimmedString,
   SOLANA_RPC_URL: optionalHttpUrl,
   SOLANA_RPC_URL_MAINNET: optionalHttpUrl,
+  FAUCET_SECRET_KEY: optionalTrimmedString,
   CACHE_TTL_PRICES: positiveInt(15),
   CACHE_TTL_FIAT: positiveInt(300),
   CACHE_TTL_MARKET_CHART: positiveInt(1800),
@@ -65,6 +66,8 @@ export interface ProxyConfig {
   jupiterApiKey: string | undefined
   solanaRpcUrl: string | undefined
   solanaRpcUrlMainnet: string | undefined
+  /** Parsed 64-byte Ed25519 keypair for the devnet-only test-token faucet, or undefined if unset/invalid. */
+  faucetSecretKey: Uint8Array | undefined
   cacheTtlPrices: number
   cacheTtlFiat: number
   cacheTtlMarketChart: number
@@ -81,6 +84,28 @@ function parseOrigins(raw: string): string[] {
     .split(',')
     .map((origin) => origin.trim())
     .filter((origin) => origin.length > 0)
+}
+
+/**
+ * Parses a solana-keygen 64-byte JSON array without ever throwing or echoing secret bytes.
+ * Returns undefined when unset or malformed so the server still starts and POST /faucet returns 503.
+ */
+function parseFaucetSecretKey(raw: string | undefined): Uint8Array | undefined {
+  if (!raw) return undefined
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(raw) as unknown
+  } catch {
+    return undefined
+  }
+  if (
+    !Array.isArray(parsed) ||
+    parsed.length !== 64 ||
+    !parsed.every((n) => typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= 255)
+  ) {
+    return undefined
+  }
+  return Uint8Array.from(parsed)
 }
 
 export function loadConfig(env: Record<string, string | undefined> = process.env): ProxyConfig {
@@ -109,6 +134,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     jupiterApiKey: data.JUPITER_API_KEY,
     solanaRpcUrl: data.SOLANA_RPC_URL,
     solanaRpcUrlMainnet: data.SOLANA_RPC_URL_MAINNET,
+    faucetSecretKey: parseFaucetSecretKey(data.FAUCET_SECRET_KEY),
     cacheTtlPrices: data.CACHE_TTL_PRICES,
     cacheTtlFiat: data.CACHE_TTL_FIAT,
     cacheTtlMarketChart: data.CACHE_TTL_MARKET_CHART,

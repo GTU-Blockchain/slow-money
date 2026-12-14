@@ -6,7 +6,11 @@
 export type ApiErrorCode =
   | 'BAD_REQUEST'
   | 'NOT_FOUND'
+  | 'ALREADY_FUNDED'
+  | 'PAYLOAD_TOO_LARGE'
   | 'RATE_LIMITED'
+  | 'FAUCET_DISABLED'
+  | 'FAUCET_EMPTY'
   | 'UPSTREAM_NOT_CONFIGURED'
   | 'UPSTREAM_BAD_REQUEST'
   | 'UPSTREAM_RATE_LIMITED'
@@ -102,4 +106,21 @@ export interface CgWalletResponse {
   perPage: number
   holdings: CgWalletHolding[]
   cached: boolean
+}
+
+/* POST /faucet */
+export interface FaucetRequestBody {
+  address: string
+}
+
+export interface FaucetSentAmounts {
+  usdc: string
+  xaut0: string
+  paxg: string
+  sol: '0.03' | '0'
+}
+
+export interface FaucetResponse {
+  signature: string
+  sent: FaucetSentAmounts
 }
