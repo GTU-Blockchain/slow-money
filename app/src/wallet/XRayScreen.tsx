@@ -43,7 +43,7 @@ export function XRayScreen() {
         />
         <View style={styles.intro}>
           <Text accessibilityRole="header" style={[styles.headline, { color: theme.ink }]}>
-            What your wallet holds
+            {other ? 'What this wallet holds' : 'What your wallet holds'}
           </Text>
           <Text style={[styles.body, { color: theme.muted }]}>
             {address === null || useMocks

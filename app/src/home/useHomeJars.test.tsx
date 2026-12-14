@@ -165,7 +165,7 @@ describe('HomeScreen on-chain', () => {
 
     expect(mocks.fetchOwnerJars).toHaveBeenCalledTimes(2)
     expect(screen.queryByLabelText('Loading your jars')).toBeNull()
-    expect(screen.getByText(/timed out/i)).toBeTruthy()
+    expect(screen.getByText(/took too long/i)).toBeTruthy()
     expect(screen.getByText('Try again')).toBeTruthy()
   })
 
