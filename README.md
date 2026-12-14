@@ -29,6 +29,7 @@ Slow Money is a native Android savings-jar app for **Solana Seeker** paired with
 - **Jar screens on live devnet data:** Home with TRY progress rings, Create Jar / Review, Jar Detail and Wallet screens read jars from the chain and prices from the proxy.
 - **Withdrawal countdown and "What if you hadn't touched it?":** `request_withdraw`, the 36-tick Lock Dial countdown, a CoinGecko historical comparison, and `withdraw` / `cancel_withdraw`, all signed through MWA.
 - **"Still want it?" reminder:** A local Android notification fires exactly when the delay ends, even with the app closed, and opens the withdraw screen.
+- **Weekly savings reminder:** Opt-in per jar; a local notification every Sunday at 19:00 that opens the jar.
 - **Wallet X-Ray (`app/app/xray.tsx`):** Read-only wallet breakdown (stable/gold vs core vs speculative) via CoinGecko Onchain data, with a prompt to start a jar.
 - **Shareable "DCA vs panic" card:** 90-day CoinGecko OHLC comparison of steady weekly buying vs selling at the bottom, shared with the Android share sheet.
 - **Signed release APK, tested end to end:** Clean install on an Android emulator: create → deposit → request → notification with the app closed → cancel → withdraw, 10 devnet transactions.
