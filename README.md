@@ -5,7 +5,7 @@
 > Your wallet is full of gambles. Slow Money moves a slice of it into real-world assets, and makes it hard to take back.
 
 - **Hackathon:** CoinGecko × Superteam "Long Tail" — **Seeker Mobile Apps with CoinGecko Data**
-- **Try it:** [signed Android APK (devnet demo)](https://github.com/GTU-Blockchain/slow-money/releases/tag/v0.1.0) · [demo video](#demo-video) · [live proxy health](https://slow-money.vercel.app/health)
+- **Try it:** [signed Android APK (devnet demo)](https://github.com/GTU-Blockchain/slow-money/releases/tag/v0.1.1) · [demo video](#demo-video) · [live proxy health](https://slow-money.vercel.app/health)
 - **Devnet program:** [`2HZfNNH89pwjMVX1c1UZe3mJW8YSvQDQFeptk77Sy9pu`](https://explorer.solana.com/address/2HZfNNH89pwjMVX1c1UZe3mJW8YSvQDQFeptk77Sy9pu?cluster=devnet)
 
 ---
@@ -230,7 +230,7 @@ Slow Money already displays savings goals and progress in the user's local curre
 
 ## Test Environment & APK
 
-- **Signed release APK:** [v0.1.0 on GitHub Releases](https://github.com/GTU-Blockchain/slow-money/releases/tag/v0.1.0) (arm64, 48 MB, devnet + demo mode). Signing certificate SHA-256: `1F:E4:AA:CC:63:27:33:47:98:06:F1:73:10:26:F8:46:3D:33:22:B9:B8:CA:5E:FB:1F:09:01:74:6F:54:1B:D4`
+- **Signed release APK:** [v0.1.1 on GitHub Releases](https://github.com/GTU-Blockchain/slow-money/releases/tag/v0.1.1) (arm64, 48 MB, devnet + demo mode). Signing certificate SHA-256: `1F:E4:AA:CC:63:27:33:47:98:06:F1:73:10:26:F8:46:3D:33:22:B9:B8:CA:5E:FB:1F:09:01:74:6F:54:1B:D4`
 - **To try it:** install an MWA wallet (Seed Vault on Seeker, Phantom, or [Fake Wallet](https://github.com/solana-mobile/mobile-wallet-adapter) on an emulator) set to devnet, connect it in Slow Money, open **Wallet** and tap **"Get devnet test tokens"** (sends test tokens plus a little SOL for fees; if the faucet SOL runs low, use <https://faucet.solana.com>), then create a jar with a 1-minute wait.
 - **Tested on:** Android emulator (API 35+, arm64) with Fake Wallet; target device Solana Seeker.
 - **Cluster:** Solana devnet, demo mode on (`EXPO_PUBLIC_DEMO_MODE=true`).

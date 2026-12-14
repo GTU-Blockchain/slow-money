@@ -2,7 +2,7 @@
   "expo": {
     "name": "Slow Money",
     "slug": "slow-money",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "slowmoney",
@@ -20,7 +20,8 @@
       "permissions": ["android.permission.USE_EXACT_ALARM", "android.permission.SCHEDULE_EXACT_ALARM"],
       "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"],
       "predictiveBackGestureEnabled": false,
-      "package": "com.gtublockchain.slowmoney"
+      "package": "com.gtublockchain.slowmoney",
+      "versionCode": 2
     },
     "web": {
       "output": "static",
