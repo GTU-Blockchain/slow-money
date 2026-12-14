@@ -24,14 +24,17 @@ Slow Money is a native Android savings-jar app for **Solana Seeker** paired with
 - **On-chain Anchor vault (`program/`):** Deployed on Solana devnet (`2HZfNNH89pwjMVX1c1UZe3mJW8YSvQDQFeptk77Sy9pu`). Supports all 5 owner-signed instructions — `create_jar`, `deposit`, `request_withdraw`, `cancel_withdraw`, and `withdraw` — using `anchor-spl::token_interface` + `transfer_checked` for both classic SPL (USDC, XAUt0) and Token-2022 (PAXG). Verified with 41 program tests on LiteSVM (including real mainnet mint account fixtures) and a live devnet smoke test.
 - **Native Android app + Seeker Connect / MWA (`app/`):** Built with Expo + React Native + TypeScript (`expo-kit-minimal`), `@solana-mobile/seeker-connect-react-native`, and `@solana/kit`. Wallet connection, `create_jar`, and direct `deposit` are wired and verified end-to-end on Android emulator + Fake Wallet (devnet).
 - **Devnet demo mode & test faucet:** Minute-scale delay presets (`1 / 3 / 5 min`) on devnet alongside production presets (`24 hours / 3 days / 7 days`), plus stand-in devnet test mints and a one-command faucet script.
-- **Cached CoinGecko proxy (`proxy/`):** Hono + TypeScript server deployed on Vercel (`https://slow-money.vercel.app`) with TTL caching, per-IP rate limiting, and strict API-key isolation. Live endpoints: `/health`, `/cg/prices`, `/cg/fiat`, `/cg/market-chart`, `/cg/ohlc`, and `/cg/usage`. Wallet Onchain (`/cg/wallet`, `/cg/wallet-pnl`), allowlisted `/rpc`, and `/jup/build` routes are implemented in PR #13 (pending Vercel env keys).
+- **Cached CoinGecko proxy (`proxy/`):** Hono + TypeScript server deployed on Vercel (`https://slow-money.vercel.app`) with TTL caching, per-IP rate limiting, and strict API-key isolation. Live endpoints: `/health`, `/cg/prices`, `/cg/fiat`, `/cg/market-chart`, `/cg/ohlc`, and `/cg/usage`. The allowlisted devnet `/rpc` (Helius) is live and used by the app; Wallet Onchain (`/cg/wallet`, `/cg/wallet-pnl`) and `/jup/build` routes are implemented too.
 - **UI Design v4 (`design/v4/`, `design/DESIGN.md`):** Complete 13-screen Dark + Light design system ("Quiet Vault") with radial-tick Lock Dial, tabular TRY typography, and mandatory CoinGecko attribution & NFA footers.
+- **Jar screens on live devnet data:** Home with TRY progress rings, Create Jar / Review, Jar Detail and Wallet screens read jars from the chain and prices from the proxy.
+- **Withdrawal countdown and "What if you hadn't touched it?":** `request_withdraw`, the 36-tick Lock Dial countdown, a CoinGecko historical comparison, and `withdraw` / `cancel_withdraw`, all signed through MWA.
+- **"Still want it?" reminder:** A local Android notification fires exactly when the delay ends, even with the app closed, and opens the withdraw screen.
+- **Wallet X-Ray (`app/app/xray.tsx`):** Read-only wallet breakdown (stable/gold vs core vs speculative) via CoinGecko Onchain data, with a prompt to start a jar.
+- **Shareable "DCA vs panic" card:** 90-day CoinGecko OHLC comparison of steady weekly buying vs selling at the bottom, shared with the Android share sheet.
+- **Signed release APK, tested end to end:** Clean install on an Android emulator: create → deposit → request → notification with the app closed → cancel → withdraw, 10 devnet transactions.
 
-### In Progress (see [docs/TODO.md](docs/TODO.md))
-- **UI v4 screen implementation:** Applying v4 styling and live on-chain jar list + TRY progress rings across Home, Create Jar / Review, Jar Detail, and Wallet screens.
-- **Withdrawal countdown & "What if you hadn't touched it?" flow:** Wiring `request_withdraw`, the 36-tick countdown Lock Dial, CoinGecko historical counterfactual comparison, local Android `"Still want it?"` notification, and `withdraw` / `cancel_withdraw` actions in the app (all 3 on-chain Anchor instructions are already live on devnet).
-- **Wallet X-Ray screen (`app/app/xray.tsx`):** Read-only mainnet wallet breakdown (stable/gold vs core vs speculative) and PnL via CoinGecko Onchain Wallets, with a prompt to seed a new jar.
-- **Optional / stretch (cut order in `docs/TODO.md`):** shareable "DCA vs panic" OHLC card, TRY on-ramp sandbox / exchange guide, and weekly savings reminder.
+### After the hackathon
+- Mainnet deploy with Jupiter swap + `deposit` in one transaction, and TRY on-ramp / local-currency deposit guide. Both are described under [Local-Currency Roadmap](#local-currency-roadmap).
 
 ---
 
@@ -216,6 +219,7 @@ Slow Money already displays savings goals and progress in the user's local curre
 - **Eurozone:** **EURC** as both funding source and jar asset.
 - **Brazil:** **BRZ** (majority of supply on Solana) + PIX-connected on-ramps.
 - **Mexico:** **MXNe** as liquidity matures.
+- **Local-currency deposit guide:** An in-app, step-by-step guide for getting from local currency to the jar asset: buy USDC with TRY on a local exchange, withdraw it to the Seeker wallet over the Solana network, then deposit into the jar. Shown when the wallet has no balance of the jar asset, with a copy-address button.
 - **Embedded on-ramp widgets:** In-app funding via partners (e.g. Sphere, Banxa) so users never leave the app.
 - **xStocks jars (`SPYx`, `QQQx`):** Token-2022 tokenized equities with UI-layer Scaled UI Amount support and clear disclosure of issuer controls (permanent delegate, transfer hook, regional eligibility).
 
