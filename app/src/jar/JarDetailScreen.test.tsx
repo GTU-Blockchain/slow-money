@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { act, fireEvent, render } from '@testing-library/react-native'
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { appRuntimeConfig } from '@/src/config'
 import { JarDetailScreen } from '@/src/jar/JarDetailScreen'
@@ -30,9 +30,9 @@ const notify = vi.hoisted(() => ({
 }))
 
 vi.mock('expo-notifications', () => ({
-  AndroidImportance: { HIGH: 4 },
+  AndroidImportance: { DEFAULT: 3, HIGH: 4 },
   DEFAULT_ACTION_IDENTIFIER: 'expo.modules.notifications.actions.DEFAULT',
-  SchedulableTriggerInputTypes: { DATE: 'date' },
+  SchedulableTriggerInputTypes: { DATE: 'date', WEEKLY: 'weekly' },
   cancelScheduledNotificationAsync: notify.cancelScheduledNotificationAsync,
   getAllScheduledNotificationsAsync: notify.getAllScheduledNotificationsAsync,
   getPermissionsAsync: notify.getPermissionsAsync,
@@ -313,12 +313,46 @@ describe('JarDetailScreen', () => {
     expect(mocks.deposit).not.toHaveBeenCalled()
   })
 
+  it('turns on a weekly reminder for the owner and asks for permission first', async () => {
+    notify.getPermissionsAsync.mockResolvedValue({ status: 'denied', canAskAgain: true })
+    notify.requestPermissionsAsync.mockImplementation(async () => {
+      notify.getPermissionsAsync.mockResolvedValue({ status: 'granted' })
+      return { status: 'granted' }
+    })
+    const screen = await renderScreen()
+    const toggle = await screen.findByLabelText('Weekly reminder')
+    await waitFor(() => expect(toggle.props.disabled).toBeFalsy())
+    await fireEvent(toggle, 'valueChange', true)
+    await waitFor(() =>
+      expect(notify.scheduleNotificationAsync).toHaveBeenCalledWith(
+        expect.objectContaining({
+          identifier: `weekly-savings-${ADDRESS}`,
+          trigger: expect.objectContaining({ type: 'weekly', weekday: 1, hour: 19, minute: 0 }),
+        }),
+      ),
+    )
+    expect(notify.requestPermissionsAsync).toHaveBeenCalled()
+  })
+
+  it('says so when notifications are blocked and leaves the weekly reminder off', async () => {
+    notify.getPermissionsAsync.mockResolvedValue({ status: 'denied', canAskAgain: false })
+    const screen = await renderScreen()
+    const toggle = await screen.findByLabelText('Weekly reminder')
+    await waitFor(() => expect(toggle.props.disabled).toBeFalsy())
+    await fireEvent(toggle, 'valueChange', true)
+    expect(await screen.findByText(/Notifications are off for Slow Money/)).toBeTruthy()
+    expect(notify.scheduleNotificationAsync).not.toHaveBeenCalledWith(
+      expect.objectContaining({ identifier: `weekly-savings-${ADDRESS}` }),
+    )
+  })
+
   it("offers no actions on another wallet's jar", async () => {
     mocks.fetchJar.mockResolvedValue(onChainJar({ owner: 'someone-else' }))
     const screen = await renderScreen()
     expect(await screen.findByText('Another wallet owns this jar')).toBeTruthy()
     expect(screen.queryByText('Deposit')).toBeNull()
     expect(screen.queryByText('Request withdrawal')).toBeNull()
+    expect(screen.queryByLabelText('Weekly reminder')).toBeNull()
   })
 
   it('keeps looking for a jar that was just created', async () => {

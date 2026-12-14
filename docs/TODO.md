@@ -55,7 +55,7 @@ Görevi alan `(@?)` yerine adını yazar, bitince kutuyu işaretler. Teslim: **1
 - [x] PAXG ikinci altın seçeneği (Token-2022 risk testi sonrası) (olmalı) `(Melik)` — 13 Aralık, emülatör + fakewallet, devnet test mint'i (Token-2022): oluştur → 0,1 yatır → talep → 1 dk bekle → çek → ana ekran; hepsi geçti, cüzdan bakiyesi 1 PAXG'ye döndü. Mainnet PAXG ile cihazda denenmedi
 - [ ] ~~"TL ile yükle" onramp sandbox widget'ı veya borsa rehberi (olmalı) `(Büşra)`~~ **Teslim sonrasına bırakıldı (14 Aralık):** README "Local-Currency Roadmap" altında (TRY on-ramp → BiLira)
 - [x] Paylaşılabilir "DCA vs panik" kartı (CoinGecko OHLCV) (olmalı) `(@ar0da)` — `JarDetailScreen` altında `DcaVsPanicCard` + 90 günlük `/cg/ohlc` (`dcaVsPanic.ts`, `useDcaVsPanic.ts`, `Share.share`); birim ve bileşen testleriyle doğrulandı (cihazda denenmedi)
-- [ ] Haftalık birikim hatırlatma bildirimi (olmalı) `(Büşra)`
+- [x] Haftalık birikim hatırlatma bildirimi (olmalı) `(@ar0da)` — kavanoz detayında isteğe bağlı "Weekly reminder" anahtarı (yalnızca sahibin kavanozunda); her pazar 19:00 yerel saatte tekrarlanan yerel bildirim, dokununca kavanozu açar (`src/notifications/weeklyReminder.ts`, `WeeklyReminderToggle.tsx`); birim ve ekran testleriyle doğrulandı, cihazda son APK ile denenecek
 
 ## Cila, APK ve yayın
 - [x] Canlı modda ana ekranın yüklenmede takılı kalması: devnet RPC artık proxy (`/rpc?cluster=devnet`) üzerinden gidiyor, zincir ve proxy çağrılarına zaman aşımı eklendi `(@ar0da)`
