@@ -27,12 +27,12 @@ export function describeWalletError(error: unknown): string {
   return NOT_SUBMITTED.test(message) ? NOT_SENT : message
 }
 
-const OFFLINE = "Couldn't reach the network. Check your connection and try again."
+const OFFLINE = 'You seem to be offline. Check your connection and try again.'
 const TOO_SLOW = 'This took too long. Check your connection and try again.'
 
 /** Transport failures as the phone reports them: no DNS, no route, fetch failed. */
 const NETWORK_FAILURE =
-  /fetch failed|network request failed|unknownhost|unable to resolve host|failed to connect|connection (refused|reset)|econn|enotfound/i
+  /fetch failed|failed to fetch|network request failed|unknownhost|unable to resolve host|no address associated|failed to connect|connectexception|connection (refused|reset)|network is unreachable|econn|enotfound/i
 
 /** A short English explanation of why data could not be loaded. Never shows raw transport errors. */
 export function describeLoadError(error: unknown): string {

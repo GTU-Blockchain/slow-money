@@ -33,10 +33,13 @@ describe('describeWalletError', () => {
 })
 
 describe('describeLoadError', () => {
-  const offline = /couldn't reach the network/i
+  const offline = /you seem to be offline/i
   it.each([
     [new Error('fetch failed: java.net.UnknownHostException: Unable to resolve host "slow-money.vercel.app"'), offline],
     [new Error('Network request failed'), offline],
+    [new Error('TypeError: Failed to fetch'), offline],
+    [new Error('getaddrinfo ENOTFOUND api.devnet.solana.com'), offline],
+    [new Error('java.net.ConnectException: Network is unreachable'), offline],
     [Object.assign(new Error('anything'), { code: 'NETWORK_ERROR' }), offline],
     [
       Object.assign(new Error('Request timed out. Please try again.'), { name: 'RequestTimeoutError' }),
