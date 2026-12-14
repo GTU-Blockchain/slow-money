@@ -8,7 +8,7 @@ import {
 import { appRuntimeConfig, buildDevnetRpcUrl } from '@/src/config'
 
 export class AppConfig {
-  static identity: DappIdentity = { name: 'Slow Money', uri: 'https://slowmoney.app' }
+  static identity: DappIdentity = { name: 'Slow Money', uri: 'https://slow-money.vercel.app', icon: 'icon.png' }
   static networks: SolanaCluster[] = [
     createSolanaDevnet({ url: buildDevnetRpcUrl(appRuntimeConfig.proxyUrl) }),
     createSolanaLocalnet({ url: 'http://localhost:8899' }),
