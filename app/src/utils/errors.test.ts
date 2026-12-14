@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { describeWalletError } from '@/src/utils/errors'
+import { describeLoadError, describeWalletError } from '@/src/utils/errors'
 
 const walletError = (code: string, message: string) => Object.assign(new Error(message), { code })
 
@@ -29,5 +29,25 @@ describe('describeWalletError', () => {
       'This jar belongs to another wallet.',
     )
     expect(describeWalletError(undefined)).toBe('Please try again.')
+  })
+})
+
+describe('describeLoadError', () => {
+  it.each([
+    'fetch failed: java.net.UnknownHostException: Unable to resolve host "slow-money.vercel.app": No address associated with hostname',
+    'Network request failed',
+    'TypeError: Failed to fetch',
+    'getaddrinfo ENOTFOUND api.devnet.solana.com',
+  ])('says the phone is offline for %s', (message) => {
+    expect(describeLoadError(new Error(message))).toBe('You seem to be offline. Check your connection and try again.')
+  })
+
+  it('keeps program errors, other messages and a fallback', () => {
+    expect(describeLoadError(new Error('custom program error: 0x1775'))).toMatch(/delay/i)
+    expect(describeLoadError(new Error('Request timed out. Please try again.'))).toBe(
+      'Request timed out. Please try again.',
+    )
+    expect(describeLoadError(new Error(''))).toBe('Please try again.')
+    expect(describeLoadError(null)).toBe('Please try again.')
   })
 })

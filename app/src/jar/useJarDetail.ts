@@ -5,10 +5,10 @@ import { appRuntimeConfig, ASSET_COINGECKO_IDS, type SupportedAssetSymbol } from
 import { findAsset, useSlowMoneyClient } from '@/src/jar/useSlowMoneyClient'
 import { findMockJar, MOCK_JAR_CREATED_AT } from '@/src/mocks/jars'
 import { getMockPrices } from '@/src/mocks/proxyFixtures'
-import { parseProgramError } from '@/src/solana/slowMoneyProgram'
 import { getJarMeta } from '@/src/storage/jarMeta'
 import { ellipsify } from '@/src/utils/ellipsify'
 import { DEFAULT_REQUEST_TIMEOUT_MS, withTimeout } from '@/src/utils/timeout'
+import { describeLoadError } from '@/src/utils/errors'
 
 export interface JarDetail {
   id: string
@@ -116,7 +116,7 @@ export function useJarDetail(
   if (query.data) return { status: 'ready', jar: query.data, refetch }
   if (query.isFetching) return { status: 'loading' }
   if (query.error) {
-    const message = parseProgramError(query.error) ?? (query.error.message || 'Please try again.')
+    const message = describeLoadError(query.error)
     return { status: 'error', message, refetch }
   }
   return { status: 'error', message: "We couldn't find this jar on-chain.", refetch }

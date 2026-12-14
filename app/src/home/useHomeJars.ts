@@ -7,11 +7,12 @@ import { findAsset, useSlowMoneyClient } from '@/src/jar/useSlowMoneyClient'
 import { MOCK_ADDED_THIS_MONTH_TRY, MOCK_JARS } from '@/src/mocks/jars'
 import { proxyClient } from '@/src/services/proxyClient'
 import type { OnChainJar } from '@/src/solana/slowMoneyClient'
-import { formatRawAmount, parseProgramError } from '@/src/solana/slowMoneyProgram'
+import { formatRawAmount } from '@/src/solana/slowMoneyProgram'
 import { getJarMetas, type JarMeta } from '@/src/storage/jarMeta'
 import { ellipsify } from '@/src/utils/ellipsify'
 import { formatTokenAmount } from '@/src/utils/format'
 import { DEFAULT_REQUEST_TIMEOUT_MS, withTimeout } from '@/src/utils/timeout'
+import { describeLoadError } from '@/src/utils/errors'
 
 /** Everything the home screen needs to draw one jar. */
 export interface HomeJar {
@@ -117,7 +118,7 @@ export function useHomeJars({ mockEmpty = false }: { mockEmpty?: boolean } = {})
 
   if (!jarsQuery.data) {
     if (jarsQuery.isFetching || !jarsQuery.error) return { status: 'loading' }
-    const message = parseProgramError(jarsQuery.error) ?? (jarsQuery.error.message || 'Please try again.')
+    const message = describeLoadError(jarsQuery.error)
     return { status: 'error', message, retry: () => void refetch() }
   }
   if (pricesQuery.isLoading) return { status: 'loading' }

@@ -26,3 +26,19 @@ export function describeWalletError(error: unknown): string {
   if (typeof message !== 'string' || !message) return 'Please try again.'
   return NOT_SUBMITTED.test(message) ? NOT_SENT : message
 }
+
+const OFFLINE = 'You seem to be offline. Check your connection and try again.'
+
+/** Android, iOS and fetch wording for a request that never reached the server. */
+const NO_CONNECTION =
+  /fetch failed|network request failed|failed to fetch|unknownhostexception|unable to resolve host|no address associated|enotfound|econnrefused|connectexception|failed to connect|network is unreachable/i
+
+/** A short English explanation of why reading from the chain or the proxy failed. */
+export function describeLoadError(error: unknown): string {
+  const programError = parseProgramError(error)
+  if (programError) return programError
+
+  const { message } = (error ?? {}) as { message?: unknown }
+  if (typeof message !== 'string' || !message) return 'Please try again.'
+  return NO_CONNECTION.test(message) ? OFFLINE : message
+}
