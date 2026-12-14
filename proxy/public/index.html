@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Slow Money: savings jars with a wait you can't skip</title>
+    <meta
+      name="description"
+      content="Slow Money locks part of your crypto into USDC or tokenized-gold jars behind a withdrawal wait you set once and can never shorten. Built for Solana Seeker, valued in lira with CoinGecko."
+    />
+    <link rel="icon" href="assets/icon.png" />
+    <meta property="og:image" content="assets/og-image.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="glow glow-a" aria-hidden="true"></div>
+    <div class="glow glow-b" aria-hidden="true"></div>
+
+    <header class="nav" id="top">
+      <div class="wrap nav-inner">
+        <a class="brand" href="#top" aria-label="Slow Money home">
+          <img src="assets/icon.png" alt="" width="32" height="32" />
+          <span>Slow Money</span>
+        </a>
+        <nav class="nav-links" aria-label="Sections">
+          <a href="#how">How it works</a>
+          <a href="#preview">App preview</a>
+          <a href="#features">Features</a>
+          <a href="#assets">Assets</a>
+        </nav>
+        <div class="nav-cta">
+          <a
+            class="btn btn-ghost btn-sm"
+            href="https://github.com/GTU-Blockchain/slow-money"
+            target="_blank"
+            rel="noopener"
+            ><svg class="ico" viewBox="0 0 16 16" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"
+              /></svg
+            >GitHub</a
+          >
+          <a
+            class="btn btn-primary btn-sm"
+            href="https://github.com/GTU-Blockchain/slow-money/releases/tag/v0.1.0"
+            target="_blank"
+            rel="noopener"
+            ><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19.5h14"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              /></svg
+            >Download APK</a
+          >
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- Hero -->
+      <section class="hero wrap">
+        <div class="hero-copy">
+          <p class="badge"><span class="dot" aria-hidden="true"></span>Made for Solana Seeker</p>
+          <h1>Beat impulse spending.<br /><em>Lock your savings on-chain.</em></h1>
+          <p class="lead">
+            Move part of your crypto into a USDC or tokenized-gold (XAUt0) jar. Every jar has a withdrawal wait you set
+            once and can never shorten, so the urge to sell has time to pass. Progress shows in lira, priced by
+            CoinGecko.
+          </p>
+          <div class="hero-cta">
+            <a
+              class="btn btn-primary"
+              href="https://github.com/GTU-Blockchain/slow-money/releases/tag/v0.1.0"
+              target="_blank"
+              rel="noopener"
+              ><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19.5h14"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                /></svg
+              >Download APK</a
+            >
+            <a class="btn btn-ghost" href="https://github.com/GTU-Blockchain/slow-money" target="_blank" rel="noopener"
+              ><svg class="ico" viewBox="0 0 16 16" aria-hidden="true">
+                <path
+                  fill="currentColor"
+                  d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"
+                /></svg
+              >View on GitHub</a
+            >
+          </div>
+          <p class="fine">Android · devnet demo, waits in minutes · Not financial advice</p>
+        </div>
+
+        <div class="hero-visual">
+          <div class="carousel" data-carousel aria-roledescription="carousel"></div>
+          <div class="hero-dots" role="tablist" aria-label="App screens" data-hero-dots></div>
+          <p class="hero-caption" data-hero-caption aria-live="polite">Home</p>
+        </div>
+      </section>
+
+      <!-- Powered by / live strip -->
+      <section class="strip" id="assets" aria-label="Assets and data">
+        <div class="wrap strip-inner">
+          <div class="chip"><span class="sw sw-sol" aria-hidden="true"></span>Solana</div>
+          <div class="chip"><span class="sw sw-usdc" aria-hidden="true"></span>USDC</div>
+          <div class="chip"><span class="sw sw-gold" aria-hidden="true"></span>XAUt0 <small>tokenized gold</small></div>
+          <a class="chip cg" href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">
+            <span class="sw sw-cg" aria-hidden="true"></span>Powered by CoinGecko API
+          </a>
+        </div>
+      </section>
+
+      <!-- How it works -->
+      <section class="section wrap" id="how">
+        <header class="sec-head">
+          <p class="eyebrow">How it works</p>
+          <h2>Three steps, one rule that never bends</h2>
+          <p class="sub">The wait lives in the Solana program, not in a setting you can change on a bad day.</p>
+        </header>
+        <ol class="steps">
+          <li class="card">
+            <span class="num">01</span>
+            <h3>Make a jar</h3>
+            <p>
+              Name it, set a goal in lira, pick USDC or XAUt0 and choose the withdrawal wait. You sign once; the wait is
+              fixed forever.
+            </p>
+          </li>
+          <li class="card">
+            <span class="num">02</span>
+            <h3>Save into it</h3>
+            <p>
+              Deposit from your wallet whenever you like. Funds sit in a program vault (PDA) that only your wallet can
+              withdraw from.
+            </p>
+          </li>
+          <li class="card">
+            <span class="num">03</span>
+            <h3>Wait, then decide</h3>
+            <p>
+              Ask to withdraw and the countdown starts. When it ends you get a "Still want it?" reminder: take the money
+              or keep saving.
+            </p>
+          </li>
+        </ol>
+      </section>
+
+      <!-- Demo + features -->
+      <section class="section wrap" id="features">
+        <header class="sec-head">
+          <p class="eyebrow">Features</p>
+          <h2>Friction where it helps</h2>
+          <p class="sub">Small, honest pauses between an impulse and a sale.</p>
+        </header>
+
+        <div class="bento">
+          <article class="card tile tile-demo" id="demo" aria-labelledby="demo-title">
+            <div class="demo-head">
+              <div>
+                <h3 id="demo-title">Try the cooling-off wait</h3>
+                <p class="muted">Demo only. Nothing is sent to Solana.</p>
+              </div>
+              <span class="pill">Demo</span>
+            </div>
+
+            <div class="demo" data-demo>
+              <div class="dial" data-dial aria-hidden="true">
+                <svg viewBox="0 0 120 120"></svg>
+                <div class="dial-center">
+                  <span class="dial-label" data-dial-label>Jar locked</span>
+                  <span class="dial-time" data-dial-time>10 s wait</span>
+                </div>
+              </div>
+
+              <div class="demo-panel" data-state="idle">
+                <p class="demo-title" data-demo-title>"Rainy day" jar · 120 USDC</p>
+                <p class="muted" data-demo-body>
+                  This jar was made with a 10-second demo wait. In the app, waits run from minutes on devnet up to days.
+                </p>
+                <div class="demo-actions" data-actions>
+                  <button class="btn btn-primary" data-act="request">Request withdrawal</button>
+                  <button class="btn btn-ghost" data-act="skip">Withdraw right now</button>
+                </div>
+                <p class="demo-toast" data-toast role="status" aria-live="polite"></p>
+              </div>
+            </div>
+          </article>
+
+          <article class="card tile">
+            <span class="tile-icon" aria-hidden="true">⏳</span>
+            <h3>Time-locked jars</h3>
+            <p>
+              USDC or tokenized gold (XAUt0) jars. The wait is stored on-chain when you create the jar, and no
+              instruction can shorten it.
+            </p>
+          </article>
+
+          <article class="card tile">
+            <span class="tile-icon" aria-hidden="true">🔔</span>
+            <h3>"Still want it?"</h3>
+            <p>
+              A local Android reminder fires when the wait ends, even with the app closed. Tap it to withdraw or keep
+              saving.
+            </p>
+          </article>
+
+          <article class="card tile">
+            <span class="tile-icon" aria-hidden="true">📈</span>
+            <h3>Lira value from CoinGecko</h3>
+            <p>
+              Goals, totals and charts in Turkish lira. A "what if you hadn't touched it?" view compares the day you
+              asked with today.
+            </p>
+          </article>
+
+          <article class="card tile">
+            <span class="tile-icon" aria-hidden="true">🃏</span>
+            <h3>Steady vs panic card</h3>
+            <p>
+              Uses 90 days of CoinGecko OHLC data to compare steady saving with a panic sell, and makes a card you can
+              share.
+            </p>
+          </article>
+
+          <article class="card tile">
+            <img class="tile-snail" src="assets/snail.png" alt="" width="44" />
+            <h3>Made for Solana Seeker</h3>
+            <p>
+              Native Android with Mobile Wallet Adapter signing, an optional weekly savings reminder per jar and a
+              read-only Wallet X-Ray of your mainnet holdings.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Screens -->
+      <section class="section wrap" id="preview">
+        <header class="sec-head">
+          <p class="eyebrow">App preview</p>
+          <h2>Inside the app</h2>
+          <p class="sub">Real screens from the devnet demo build, from making a jar to the end of the wait.</p>
+        </header>
+
+        <div class="shots">
+          <figure class="shot">
+            <div class="phone">
+              <img
+                src="assets/screens/01-home.png"
+                alt="Home: total saved in lira and a jar with its progress ring"
+                loading="lazy"
+              />
+            </div>
+            <figcaption>
+              <h3>Home</h3>
+              <p>Every jar with its progress ring and value in lira, plus the total you have saved.</p>
+            </figcaption>
+          </figure>
+          <figure class="shot">
+            <div class="phone">
+              <img
+                src="assets/screens/02-create-review.png"
+                alt="Review before creating a jar: the wait can never be shortened"
+                loading="lazy"
+              />
+            </div>
+            <figcaption>
+              <h3>Create a jar</h3>
+              <p>Before you sign, the review spells it out: the wait can never be shortened.</p>
+            </figcaption>
+          </figure>
+          <figure class="shot">
+            <div class="phone">
+              <img
+                src="assets/screens/03-jar-detail.png"
+                alt="Jar detail: value in lira, CoinGecko price chart and the steady vs panic card"
+                loading="lazy"
+              />
+            </div>
+            <figcaption>
+              <h3>Jar detail</h3>
+              <p>Value in lira, a CoinGecko price chart and the steady vs panic card.</p>
+            </figcaption>
+          </figure>
+          <figure class="shot">
+            <div class="phone">
+              <img
+                src="assets/screens/04-countdown.png"
+                alt="Countdown dial with the CoinGecko what-if comparison"
+                loading="lazy"
+              />
+            </div>
+            <figcaption>
+              <h3>Countdown</h3>
+              <p>The withdrawal waits behind a dial, with a "what if you hadn't touched it?" view.</p>
+            </figcaption>
+          </figure>
+          <figure class="shot">
+            <div class="phone">
+              <img
+                src="assets/screens/05-still-want-it.png"
+                alt="Still want it? screen after the wait"
+                loading="lazy"
+              />
+            </div>
+            <figcaption>
+              <h3>Still want it?</h3>
+              <p>When the wait ends, withdraw or keep saving with one tap.</p>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- Closing CTA -->
+      <section class="section wrap">
+        <div class="card cta">
+          <img src="assets/snail.png" alt="" width="120" />
+          <div>
+            <h2>Slow down your money.</h2>
+            <p class="sub">Install the devnet demo APK and make your first jar in a minute.</p>
+          </div>
+          <div class="hero-cta">
+            <a
+              class="btn btn-primary"
+              href="https://github.com/GTU-Blockchain/slow-money/releases/tag/v0.1.0"
+              target="_blank"
+              rel="noopener"
+              ><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19.5h14"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                /></svg
+              >Download APK</a
+            >
+            <a class="btn btn-ghost" href="https://github.com/GTU-Blockchain/slow-money" target="_blank" rel="noopener"
+              ><svg class="ico" viewBox="0 0 16 16" aria-hidden="true">
+                <path
+                  fill="currentColor"
+                  d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"
+                /></svg
+              >View on GitHub</a
+            >
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer-inner">
+        <div class="brand">
+          <img src="assets/icon.png" alt="" width="28" height="28" />
+          <span>Slow Money</span>
+        </div>
+        <p class="muted">Built by GTU Blockchain for the CoinGecko × Superteam Long Tail Hackathon.</p>
+        <div class="footer-links">
+          <a href="https://github.com/GTU-Blockchain/slow-money" target="_blank" rel="noopener"
+            >GTU-Blockchain/slow-money</a
+          >
+          <a class="cg-link" href="https://www.coingecko.com/en/api" target="_blank" rel="noopener"
+            ><span class="sw sw-cg" aria-hidden="true"></span>Powered by CoinGecko API</a
+          >
+        </div>
+        <p class="fine">
+          Not financial advice. Slow Money only manages the saving and the wait; you choose the asset. Devnet demo:
+          waits are in minutes.
+        </p>
+      </div>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>
