@@ -26,6 +26,13 @@ function mockJsonFetch(payload: unknown, status = 200): FetchLike {
 }
 
 describe('Slow Money proxy', () => {
+  it('sends the root URL to the static landing page', async () => {
+    const app = createApp(loadConfig({}))
+    const res = await app.request('/')
+    expect(res.status).toBe(302)
+    expect(res.headers.get('location')).toBe('/index.html')
+  })
+
   it('returns readiness flags from GET /health without exposing keys', async () => {
     const config = loadConfig({
       COINGECKO_API_KEY: 'test-key-placeholder',

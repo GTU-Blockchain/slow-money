@@ -47,6 +47,9 @@ export function createApp(config: ProxyConfig, deps: AppDependencies = {}): Hono
   app.use('/rpc', rateLimitMiddleware)
   app.use('/jup/*', rateLimitMiddleware)
 
+  // The landing page is a static file in public/; on Vercel the root URL reaches this app instead.
+  app.get('/', (c) => c.redirect('/index.html', 302))
+
   app.route('/', createHealthRoutes(config, startedAtMs, now))
   app.route('/', createCoinGeckoRoutes({ config, cache, fetchFn, now }))
   app.route('/', createRpcRoutes({ config, fetchFn }))
