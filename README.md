@@ -5,7 +5,7 @@
 > Your wallet is full of gambles. Slow Money moves a slice of it into real-world assets, and makes it hard to take back.
 
 - **Hackathon:** CoinGecko × Superteam "Long Tail" — **Seeker Mobile Apps with CoinGecko Data**
-- **Try it:** [signed Android APK (devnet demo)](https://github.com/GTU-Blockchain/slow-money/releases/tag/v0.1.1) · [demo video](#demo-video) · [live proxy health](https://slow-money.vercel.app/health)
+- **Try it:** [signed Android APK (devnet demo)](https://github.com/GTU-Blockchain/slow-money/releases/tag/v0.1.1) · [demo video](https://youtu.be/Hu3xe8EhglM) · [live proxy health](https://slow-money.vercel.app/health)
 - **Devnet program:** [`2HZfNNH89pwjMVX1c1UZe3mJW8YSvQDQFeptk77Sy9pu`](https://explorer.solana.com/address/2HZfNNH89pwjMVX1c1UZe3mJW8YSvQDQFeptk77Sy9pu?cluster=devnet)
 
 ---
@@ -239,7 +239,7 @@ Slow Money already displays savings goals and progress in the user's local curre
 
 ### Demo video
 
-≤ 3 minutes, full flow in demo mode: _link added at submission_ (shot list in [docs/DEMO.md](docs/DEMO.md)).
+**[Watch on YouTube](https://youtu.be/Hu3xe8EhglM)** (1:39). It covers the Reddit problem we started from, then the full flow on devnet in demo mode: connect with Mobile Wallet Adapter, create a jar with a 1-minute wait, deposit, request a withdrawal, the countdown and "Still want it?" notification, and withdraw.
 
 ---
 
