@@ -23,6 +23,8 @@ import { fonts, radius, useTheme } from '@/src/theme'
 import { openExplorerTx } from '@/src/utils/explorer'
 import { formatDay, formatTokenAmount, formatTry, formatWait, getProgressPct } from '@/src/utils/format'
 import { useWithdrawReminder } from '@/src/notifications/useWithdrawReminder'
+import { WeeklyReminderToggle } from '@/src/notifications/WeeklyReminderToggle'
+import { appRuntimeConfig } from '@/src/config'
 
 /** Jar detail and deposit: design/v4/screens/JarDetail.dc.html, Deposit.dc.html and DepositDone.dc.html. */
 export function JarDetailScreen() {
@@ -73,6 +75,7 @@ function JarBody({ createdTx, jar }: { createdTx: string | null; jar: JarDetail 
   const { account } = useSeekerWallet()
   const { activity, hasFailed: hasActivityFailed } = useJarActivity(jar.id)
   const isOtherWallet = Boolean(account && jar.owner && jar.owner !== account.address)
+  const isOwnJar = Boolean(account && jar.owner && jar.owner === account.address)
 
   const decimalsShown = jar.asset === 'USDC' ? 2 : 4
   const showTokens = (raw: bigint) =>
@@ -141,6 +144,8 @@ function JarBody({ createdTx, jar }: { createdTx: string | null; jar: JarDetail 
           />
         </View>
       )}
+
+      {isOwnJar && !appRuntimeConfig.useMocks ? <WeeklyReminderToggle jarId={jar.id} jarName={jar.name} /> : null}
 
       <View>
         <Text accessibilityRole="header" style={[styles.label, { color: theme.muted }]}>

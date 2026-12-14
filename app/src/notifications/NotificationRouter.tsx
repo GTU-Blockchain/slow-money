@@ -11,7 +11,7 @@ export function NotificationRouter() {
     if (!response || response.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER) return
     const url = response.notification.request.content.data?.url
     // Only our own reminder links, never an arbitrary route from a notification payload.
-    if (typeof url !== 'string' || !/^\/jars\/[1-9A-HJ-NP-Za-km-z]{32,44}\/withdraw$/.test(url)) return
+    if (typeof url !== 'string' || !/^\/jars\/[1-9A-HJ-NP-Za-km-z]{32,44}(\/withdraw)?$/.test(url)) return
     router.push(url as Href)
     // Otherwise the same tap would open the screen again on the next launch.
     Notifications.clearLastNotificationResponse()

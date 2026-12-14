@@ -35,8 +35,14 @@ describe('NotificationRouter', () => {
     expect(mocks.clear).toHaveBeenCalled()
   })
 
+  it('opens the jar a tapped weekly reminder points to', async () => {
+    mocks.response = tapped(`/jars/${JAR}`)
+    await render(<NotificationRouter />)
+    expect(mocks.push).toHaveBeenCalledWith(`/jars/${JAR}`)
+  })
+
   it('ignores links that are not reminder links', async () => {
-    for (const url of ['/wallet', `/jars/${JAR}`, 'https://example.com', `/jars/../withdraw`, 42]) {
+    for (const url of ['/wallet', `/jars/${JAR}/edit`, 'https://example.com', `/jars/../withdraw`, 42]) {
       mocks.response = tapped(url)
       await render(<NotificationRouter />)
     }
