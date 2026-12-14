@@ -10,6 +10,21 @@
 
 ---
 
+## Why We Built It
+
+The idea came from Reddit. We went through about 12.7k posts across 93 subreddits, and the same problem kept coming up: saving isn't the hard part, keeping it is.
+
+- **r/personalfinance:** one person asked for *"an app that doesn't allow me to dip into savings"*.
+- **r/budget:** banking apps put no friction on pulling money out of savings.
+- **r/BitcoinBeginners:** worrying about missing the dip pushes people into impulse buys.
+- **r/povertyfinance:** influencers push people toward gambling and day trading.
+
+Only the r/personalfinance line is a direct quote. The other three summarize what we saw across many posts.
+
+Slow Money adds the friction those posts asked for. It doesn't lock everything away for good: you choose the wait, and once it's set on-chain, impulse can't shorten it.
+
+---
+
 ## What It Is
 
 Slow Money is a native Android savings-jar app for **Solana Seeker** paired with an on-chain Anchor vault program. Users move a slice of their wallet into user-selected assets — **USDC** or tokenized gold (**XAUt0**, with **PAXG** verified on-chain) — and track goals and progress in their local currency (**TRY / ₺**) powered by CoinGecko market data.
