@@ -66,7 +66,7 @@ Görevi alan `(@?)` yerine adını yazar, bitince kutuyu işaretler. Teslim: **1
 
 ## Demo ve teslim
 - [ ] `README.md` zorunlu bölümleri: kurulum, `.env.example`, demo modu açıklaması, "How CoinGecko API is used", "How Solana Mobile is used", "Not financial advice", yerel para yol haritası (`docs/idea.md`'den), test ortamı ve APK bağlantısı `(@ar0da)` — bölümler PR #14'te yazıldı; ekran görüntüleri, APK ve video bağlantıları eksik
-- [ ] `README.md` için 2–4 ekran görüntüsü ya da GIF `(@ar0da)`
+- [x] `README.md` için 2–4 ekran görüntüsü ya da GIF `(@ar0da)` — release APK'den 5 ekran, `docs/screenshots/` (14 Aralık)
 - [x] Demo senaryosu (kavanoz aç → tek işlemle yatır → çekim iste → geri sayım & "bozmasaydın ne olurdu" → bildirim → çek / iptal) `(@ar0da)` — `docs/DEMO.md` (PR #14); kayıttan önce gözden geçir
 - [ ] ≤ 3 dk demo videosu (demo modunda dakika gecikmesiyle tam akış), herkese açık bağlantı `(@ar0da)`
 - [ ] Superteam Earn'de teslim (15 Aralık 2026 23:59 UTC öncesi) `(@ar0da)`
