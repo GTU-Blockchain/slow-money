@@ -1,6 +1,6 @@
 # Slow Money — UI Design v4 Implementation Spec
 
-Implementation spec for **UI design v4** ("Quiet Vault, calmer, no gold") on Expo / React Native (Solana Seeker Android). Older design passes live in `design/archive/` and are no longer valid.
+Implementation spec for **UI design v4** ("Quiet Vault, calmer, no gold") on Expo / React Native (Solana Seeker Android). Earlier design passes (v1–v3) were removed; they are in the git history if needed.
 
 ---
 
