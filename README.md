@@ -5,8 +5,8 @@
 > Your wallet is full of gambles. Slow Money moves a slice of it into real-world assets, and makes it hard to take back.
 
 - **Hackathon:** CoinGecko × Superteam "Long Tail" — **Seeker Mobile Apps with CoinGecko Data**
-- **Submission deadline:** 15 Dec 2026, 23:59 UTC
-- **Status:** Active hackathon build (UI v4 and withdrawal UI flows in progress; on-chain program deployed on devnet and live proxy deployed on Vercel). See [docs/idea.md](docs/idea.md), [docs/TECHNICAL.md](docs/TECHNICAL.md), [design/DESIGN.md](design/DESIGN.md), and [docs/TODO.md](docs/TODO.md).
+- **Try it:** [signed Android APK (devnet demo)](https://github.com/GTU-Blockchain/slow-money/releases/tag/v0.1.0) · [demo video](#demo-video) · [live proxy health](https://slow-money.vercel.app/health)
+- **Devnet program:** [`2HZfNNH89pwjMVX1c1UZe3mJW8YSvQDQFeptk77Sy9pu`](https://explorer.solana.com/address/2HZfNNH89pwjMVX1c1UZe3mJW8YSvQDQFeptk77Sy9pu?cluster=devnet)
 
 ---
 
@@ -18,37 +18,27 @@ Slow Money is a native Android savings-jar app for **Solana Seeker** paired with
 
 ---
 
-## Features
+## Screenshots
 
-### Built & Verified
-- **On-chain Anchor vault (`program/`):** Deployed on Solana devnet (`2HZfNNH89pwjMVX1c1UZe3mJW8YSvQDQFeptk77Sy9pu`). Supports all 5 owner-signed instructions — `create_jar`, `deposit`, `request_withdraw`, `cancel_withdraw`, and `withdraw` — using `anchor-spl::token_interface` + `transfer_checked` for both classic SPL (USDC, XAUt0) and Token-2022 (PAXG). Verified with 41 program tests on LiteSVM (including real mainnet mint account fixtures) and a live devnet smoke test.
-- **Native Android app + Seeker Connect / MWA (`app/`):** Built with Expo + React Native + TypeScript (`expo-kit-minimal`), `@solana-mobile/seeker-connect-react-native`, and `@solana/kit`. Wallet connection, `create_jar`, and direct `deposit` are wired and verified end-to-end on Android emulator + Fake Wallet (devnet).
-- **Devnet demo mode & test faucet:** Minute-scale delay presets (`1 / 3 / 5 min`) on devnet alongside production presets (`24 hours / 3 days / 7 days`), plus stand-in devnet test mints and a one-command faucet script.
-- **Cached CoinGecko proxy (`proxy/`):** Hono + TypeScript server deployed on Vercel (`https://slow-money.vercel.app`) with TTL caching, per-IP rate limiting, and strict API-key isolation. Live endpoints: `/health`, `/cg/prices`, `/cg/fiat`, `/cg/market-chart`, `/cg/ohlc`, and `/cg/usage`. The allowlisted devnet `/rpc` (Helius) is live and used by the app; Wallet Onchain (`/cg/wallet`, `/cg/wallet-pnl`) and `/jup/build` routes are implemented too.
-- **UI Design v4 (`design/v4/`, `design/DESIGN.md`):** Complete 13-screen Dark + Light design system ("Quiet Vault") with radial-tick Lock Dial, tabular TRY typography, and mandatory CoinGecko attribution & NFA footers.
-- **Jar screens on live devnet data:** Home with TRY progress rings, Create Jar / Review, Jar Detail and Wallet screens read jars from the chain and prices from the proxy.
-- **Withdrawal countdown and "What if you hadn't touched it?":** `request_withdraw`, the 36-tick Lock Dial countdown, a CoinGecko historical comparison, and `withdraw` / `cancel_withdraw`, all signed through MWA.
-- **"Still want it?" reminder:** A local Android notification fires exactly when the delay ends, even with the app closed, and opens the withdraw screen.
-- **Weekly savings reminder:** Opt-in per jar; a local notification every Sunday at 19:00 that opens the jar.
-- **Wallet X-Ray (`app/app/xray.tsx`):** Read-only wallet breakdown (stable/gold vs core vs speculative) via CoinGecko Onchain data, with a prompt to start a jar.
-- **Shareable "DCA vs panic" card:** 90-day CoinGecko OHLC comparison of steady weekly buying vs selling at the bottom, shared with the Android share sheet.
-- **Signed release APK, tested end to end:** Clean install on an Android emulator: create → deposit → request → notification with the app closed → cancel → withdraw, 10 devnet transactions.
+| Home | Create & review | Jar detail | Withdrawal countdown | Wait is over |
+|---|---|---|---|---|
+| <img src="docs/screenshots/01-home.png" width="160" alt="Home: total saved in lira and a jar with its progress ring"> | <img src="docs/screenshots/02-create-review.png" width="160" alt="Review before creating a jar: the wait can never be shortened"> | <img src="docs/screenshots/03-jar-detail.png" width="160" alt="Jar detail: value in lira, CoinGecko price chart and the steady vs panic card"> | <img src="docs/screenshots/04-countdown.png" width="160" alt="Countdown dial with the CoinGecko what-if comparison"> | <img src="docs/screenshots/05-still-want-it.png" width="160" alt="Still want it? screen after the wait"> |
 
-### After the hackathon
-- Mainnet deploy with Jupiter swap + `deposit` in one transaction, and TRY on-ramp / local-currency deposit guide. Both are described under [Local-Currency Roadmap](#local-currency-roadmap).
+Real captures from the signed release APK on an Android emulator (devnet, demo mode).
 
 ---
 
-## Screenshots
+## Features
 
-> **TODO:** Capture 2–4 screenshots (or GIFs) from the v4 Android build on emulator / Seeker and save them under `docs/screenshots/`. Do not commit mockups here — use real app captures once UI v4 lands.
-
-| Screen | File (TODO) | What it shows |
-|---|---|---|
-| Home (`Main`) | `docs/screenshots/01-home.png` *(TODO)* | Total saved in ₺, jar cards with TRY progress rings, `Devnet · Demo` pill, CoinGecko attribution & NFA footer |
-| Create & Review (`CreateJar` / `ReviewSign`) | `docs/screenshots/02-create-jar.png` *(TODO)* | Asset picker (`USDC` / `XAUt0` / `PAXG`), fixed withdrawal wait (`Can it be shortened? Never`) |
-| Countdown (`Countdown`) | `docs/screenshots/03-countdown.png` *(TODO)* | 36-tick Lock Dial, `"What if you hadn't touched it?"` CoinGecko counterfactual card, disabled Withdraw button |
-| Unlock (`StillWant`) or X-Ray (`XRay`) | `docs/screenshots/04-still-want.png` *(TODO)* | `"Still want it?"` unlocked dial (`Keep saving` vs `Withdraw`) or read-only mainnet Wallet X-Ray |
+- **On-chain vault with a delay that can't be shortened (`program/`):** Anchor program on devnet with 5 owner-signed instructions: `create_jar`, `deposit`, `request_withdraw`, `cancel_withdraw` and `withdraw`. Uses `token_interface` + `transfer_checked`, so it works with classic SPL (USDC, XAUt0) and Token-2022 (PAXG). 41 program tests on LiteSVM, including real mainnet mint account fixtures.
+- **Savings jars in lira:** Home, create, jar detail and wallet screens read jars from the chain and value them in TRY with CoinGecko prices. Goals and progress rings are in ₺.
+- **Withdraw slowly:** Requesting a withdrawal starts the jar's fixed countdown (36-tick Lock Dial). While waiting, a "What if you hadn't touched it?" card compares the asset's price then and now from CoinGecko history. You can cancel and keep saving at any time.
+- **"Still want it?" reminder:** A local Android notification fires exactly when the wait ends, even with the app closed, and opens the decision screen.
+- **Weekly savings reminder:** Opt-in per jar, every Sunday at 19:00, opens the jar.
+- **Shareable "Steady vs panic" card:** 90-day CoinGecko OHLC comparison of steady weekly saving vs selling at the bottom, shared through the Android share sheet.
+- **Wallet X-Ray:** Read-only breakdown of a wallet (stable/gold vs core vs speculative) from CoinGecko Onchain data, with a prompt to start a jar.
+- **Cached proxy (`proxy/`):** Hono on Vercel. Holds every API key, caches CoinGecko responses on the Vercel CDN, rate-limits per IP and forwards an allowlist of Solana RPC methods. It never signs transactions or touches funds.
+- **Tested end to end:** Clean install of the signed release APK: create → deposit → request → notification with the app closed → cancel → withdraw, 10 devnet transactions.
 
 ---
 
@@ -139,7 +129,7 @@ Production jars enforce **24 hours / 3 days / 7 days** withdrawal delays (capped
   - **USDC (devnet test mint, SPL):** `HnquGoqBTyX4icuxmy5F6EbmdDoe3GEeBBPi5aY6BQpu`
   - **XAUt0 (devnet test mint, SPL):** `2GNiEqPkZeHsLP7Zh898ZWXF6HsqmJ1Am7ZTGbZQD9E6`
   - **PAXG (devnet test mint, Token-2022):** `CQNYx2mkRyNFMZ8cioR7126beF4aWXgRC6G8KRAbbYAz`
-- **Read-only mainnet Wallet X-Ray:** CoinGecko Onchain Wallets only indexes mainnet. In devnet demo mode, Wallet X-Ray displays **read-only mainnet** balances/PnL for the connected public key (labeled `Mainnet · read-only`), while jar creation and deposits run on devnet test mints.
+- **Read-only mainnet Wallet X-Ray:** CoinGecko Onchain Wallets only indexes mainnet. In devnet demo mode, Wallet X-Ray displays **read-only mainnet** balances for the connected public key (labeled `Mainnet · read-only`), while jar creation and deposits run on devnet test mints.
 
 ---
 
@@ -159,21 +149,16 @@ All CoinGecko requests go strictly through `proxy/` (never directly from `app/`)
 
 **Verified CoinGecko coin IDs:** `USDC` → `usd-coin`, `XAUt0` → `tether-gold-tokens` (lists Solana mint `AymATz4…`), `PAXG` → `pax-gold`.
 
-**Attribution rule:** Every screen displaying prices, TRY conversions, charts, or wallet balances renders visible CoinGecko attribution in the persistent footer — `Powered by CoinGecko API` (also on Wallet X-Ray, which uses CoinGecko Onchain data) linking to `https://www.coingecko.com`, plus inline chart labels (`Last 30 days · CoinGecko`).
+**Attribution rule:** Every screen displaying prices, TRY conversions, charts, or wallet balances renders visible CoinGecko attribution in the persistent footer — `Powered by CoinGecko API` (also on Wallet X-Ray, which uses CoinGecko Onchain data) linking to CoinGecko, plus inline chart labels (`Last 30 days · CoinGecko`).
 
 ---
 
 ## How Solana Mobile Is Used
 
-- **Built for Solana Seeker (native Android):** Slow Money is a native Android app built on the Solana Mobile `expo-kit-minimal` template (Expo + React Native + TypeScript), not a wrapped web app / PWA.
-- **Seeker Connect & Mobile Wallet Adapter (MWA):** Uses `@solana-mobile/seeker-connect-react-native`, `@wallet-ui/react-native-kit`, and `@solana/kit` to authorize sessions and sign transactions with Seed Vault on Seeker, Phantom, or Fake Wallet on an emulator. Private keys never touch the app or proxy.
-- **On-chain instruction signing via MWA:**
-  - `create_jar` — creates the `Jar` PDA and `Vault` PDA and locks `delay_seconds` permanently *(wired & verified on devnet)*.
-  - `deposit` — transfers raw token amounts into the `Vault` PDA via `transfer_checked` *(wired & verified on devnet)*.
-  - `request_withdraw` — opens a withdrawal request on-chain and starts the immutable countdown *(program live on devnet; app UI/tx wiring in progress)*.
-  - `withdraw` — releases funds from `Vault` to the owner's token account once `now >= withdraw_requested_at + delay_seconds` *(program live on devnet; app UI/tx wiring in progress)*.
-  - `cancel_withdraw` — cancels the pending request so funds stay locked in the vault *(program live on devnet; app UI/tx wiring in progress)*.
-- **Local Android notifications (*in progress*):** Scheduled natively on-device when `request_withdraw` confirms, firing `"Still want it?"` when the delay elapses — no push-notification backend needed.
+- **Native Android app for Seeker:** Built on the Solana Mobile `expo-kit-minimal` template (Expo + React Native + TypeScript), not a wrapped web app.
+- **Seeker Connect and Mobile Wallet Adapter:** `@solana-mobile/seeker-connect-react-native`, `@wallet-ui/react-native-kit` and `@solana/kit` authorize the wallet and sign every transaction (Seed Vault on Seeker, Phantom, or Fake Wallet on an emulator). Private keys never reach the app or the proxy.
+- **Every program instruction is signed through MWA:** `create_jar` (creates the jar and its vault and fixes `delay_seconds` for good), `deposit`, `request_withdraw` (starts the countdown), `cancel_withdraw` and `withdraw` (only after the delay).
+- **On-device notifications:** The "Still want it?" and weekly reminders are scheduled locally with exact alarms. No push server, and no server learns about your jars.
 
 ---
 
@@ -183,8 +168,7 @@ All CoinGecko requests go strictly through `proxy/` (never directly from `app/`)
 Android App (Solana Seeker) ──MWA (Seeker Connect)──> Wallet (Seed Vault / Phantom / Fake Wallet)
         │
         ├──> Proxy (Hono / Vercel; API keys live here only) ──> CoinGecko API (cached)
-        │       https://slow-money.vercel.app                ├─> Jupiter Swap V2 /build (uncached, PR #13)
-        │                                                    └─> Solana RPC allowlist (uncached, PR #13)
+        │       https://slow-money.vercel.app                └─> Solana RPC allowlist (uncached)
         │
         └──(MWA-signed v0 tx via RPC)──> Anchor Program (Slow Money Vault PDA)
                                          Devnet: 2HZfNNH89pwjMVX1c1UZe3mJW8YSvQDQFeptk77Sy9pu
@@ -195,7 +179,7 @@ Android App (Solana Seeker) ──MWA (Seeker Connect)──> Wallet (Seed Vault
 | **Mobile App** | `app/` | Native Android UI (Expo + React Native + TypeScript), Seeker Connect / MWA wallet sessions, local jar metadata (`name`, TRY goal), transaction building (`@solana/kit`), local notifications |
 | **Anchor Program** | `program/` | Rust + Anchor (`anchor-spl::token_interface`), `Jar` PDA (`["jar", owner, jar_id]`) and `Vault` token PDA (`["vault", jar]`), non-shortenable `delay_seconds`, SPL + Token-2022 `transfer_checked`. **Devnet Program ID:** `2HZfNNH89pwjMVX1c1UZe3mJW8YSvQDQFeptk77Sy9pu` |
 | **Proxy** | `proxy/` | Node + TypeScript (Hono), deployed on Vercel (`https://slow-money.vercel.app`). Holds all API keys (`COINGECKO_API_KEY`, `JUPITER_API_KEY`, `SOLANA_RPC_URL`), enforces per-IP rate limits and CoinGecko TTL caching, never signs transactions or accesses funds. Contract synced in [docs/proxy-api.md](docs/proxy-api.md) and `proxy/src/contract.ts`. |
-| **Design & Docs** | `design/`, `docs/` | UI Design v4 (`design/DESIGN.md`, `design/v4/theme.ts`), architecture ([docs/TECHNICAL.md](docs/TECHNICAL.md)), concept ([docs/idea.md](docs/idea.md)), demo script ([docs/DEMO.md](docs/DEMO.md)), dev & release guides |
+| **Design & Docs** | `design/`, `docs/` | UI design system ([design/DESIGN.md](design/DESIGN.md)), proxy contract ([docs/proxy-api.md](docs/proxy-api.md)), demo script ([docs/DEMO.md](docs/DEMO.md)), development guide ([docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)) |
 
 ---
 
@@ -215,7 +199,7 @@ This information is factual and provided for transparency only; it is not invest
 
 Slow Money already displays savings goals and progress in the user's local currency via CoinGecko. Next, funding itself should move onto local-currency rails and single-transaction swaps:
 
-- **Mainnet atomic swap + deposit:** Single v0 transaction combining Jupiter Swap V2 `/build` (ExactIn, min-out `otherAmountThreshold`) + Anchor `deposit`, so users can move any wallet token into a jar in one MWA signature *(planned after the hackathon: Jupiter has no devnet liquidity and the program is not on mainnet yet. A read-only size test on mainnet routes fits swap + `deposit` in one v0 transaction, largest 1069 of 1232 bytes; see `docs/TECHNICAL.md`)*.
+- **Mainnet atomic swap + deposit:** Single v0 transaction combining Jupiter Swap V2 `/build` (ExactIn, min-out `otherAmountThreshold`) + Anchor `deposit`, so users can move any wallet token into a jar in one MWA signature *(planned after the hackathon: Jupiter has no devnet liquidity and the program is not on mainnet yet. A read-only size test on mainnet routes fits swap + `deposit` in one v0 transaction, largest 1069 of 1232 bytes)*.
 - **Turkey:** TRY on-ramp → **BiLira (`TRYB`)** → swap into the jar asset once Solana liquidity for `TRYB` is deep enough *(omitted from MVP because `TRYB` returned no Jupiter routes and low daily volume in Dec 2026)*; until then, TRY → USDC via on-ramp partners or local exchanges.
 - **Eurozone:** **EURC** as both funding source and jar asset.
 - **Brazil:** **BRZ** (majority of supply on Solana) + PIX-connected on-ramps.
@@ -228,12 +212,16 @@ Slow Money already displays savings goals and progress in the user's local curre
 
 ## Test Environment & APK
 
-- **Target device:** Solana Seeker (Android) · **Emulator tested:** Android Pixel 9 (API 35+ AVD) with Fake Wallet / Phantom (MWA)
-- **Cluster:** Solana **devnet** (`EXPO_PUBLIC_DEMO_MODE=true`)
-- **Devnet Program ID:** [`2HZfNNH89pwjMVX1c1UZe3mJW8YSvQDQFeptk77Sy9pu`](https://explorer.solana.com/address/2HZfNNH89pwjMVX1c1UZe3mJW8YSvQDQFeptk77Sy9pu?cluster=devnet)
-- **Live Proxy Health:** <https://slow-money.vercel.app/health>
-- **Signed Release APK:** `TODO — add GitHub Release / download link after cutting signed release APK (see docs/RELEASE.md)`
-- **Demo Video (≤ 3 min):** `TODO — add public demo video link (see shot list in docs/DEMO.md)`
+- **Signed release APK:** [v0.1.0 on GitHub Releases](https://github.com/GTU-Blockchain/slow-money/releases/tag/v0.1.0) (arm64, 48 MB, devnet + demo mode). Signing certificate SHA-256: `1F:E4:AA:CC:63:27:33:47:98:06:F1:73:10:26:F8:46:3D:33:22:B9:B8:CA:5E:FB:1F:09:01:74:6F:54:1B:D4`
+- **To try it:** install an MWA wallet (Seed Vault on Seeker, Phantom, or [Fake Wallet](https://github.com/solana-mobile/mobile-wallet-adapter) on an emulator) set to devnet, fund the address with the faucet below, then create a jar with a 1-minute wait.
+- **Tested on:** Android emulator (API 35+, arm64) with Fake Wallet; target device Solana Seeker.
+- **Cluster:** Solana devnet, demo mode on (`EXPO_PUBLIC_DEMO_MODE=true`).
+- **Devnet program:** [`2HZfNNH89pwjMVX1c1UZe3mJW8YSvQDQFeptk77Sy9pu`](https://explorer.solana.com/address/2HZfNNH89pwjMVX1c1UZe3mJW8YSvQDQFeptk77Sy9pu?cluster=devnet)
+- **Live proxy:** <https://slow-money.vercel.app/health>
+
+### Demo video
+
+≤ 3 minutes, full flow in demo mode: _link added at submission_ (shot list in [docs/DEMO.md](docs/DEMO.md)).
 
 ---
 
