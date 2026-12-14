@@ -6,12 +6,12 @@ Every request/response type below MUST stay in sync with [`proxy/src/contract.ts
 ## General Rules
 
 - **Local base URL:** `http://localhost:8787` (Android emulator: `http://10.0.2.2:8787`).
-- **Key isolation:** The mobile app sends no API keys. The proxy reads `COINGECKO_API_KEY`, `JUPITER_API_KEY`, `SOLANA_RPC_URL`, and `SOLANA_RPC_URL_MAINNET` strictly from server environment variables (`proxy/.env` locally or Vercel env vars in production) and never forwards client `Authorization` / `Cookie` headers upstream. Upstream RPC URLs (which may embed API keys) are never echoed in errors or responses.
-- **Privacy:** Wallet addresses passed to `/cg/wallet`, `/cg/wallet-pnl`, or `/jup/build` are never logged by the proxy and never echoed in validation errors.
-- **Missing keys:** The server still starts when an upstream key is unset; only routes depending on that service return `503 UPSTREAM_NOT_CONFIGURED`.
+- **Key isolation:** The mobile app sends no API keys. The proxy reads `COINGECKO_API_KEY`, `JUPITER_API_KEY`, `SOLANA_RPC_URL`, `SOLANA_RPC_URL_MAINNET`, and `FAUCET_SECRET_KEY` strictly from server environment variables (`proxy/.env` locally or Vercel env vars in production) and never forwards client `Authorization` / `Cookie` headers upstream. Upstream RPC URLs (which may embed API keys) and `FAUCET_SECRET_KEY` are never logged or echoed in errors or responses.
+- **Privacy:** Wallet addresses passed to `/cg/wallet`, `/cg/wallet-pnl`, `/jup/build`, or `/faucet` are never logged by the proxy and never echoed in validation errors.
+- **Missing keys:** The server still starts when an upstream key is unset; only routes depending on that service return `503 UPSTREAM_NOT_CONFIGURED` (or `503 FAUCET_DISABLED` for `/faucet` when `FAUCET_SECRET_KEY` is missing or invalid).
 - **Timeouts:** Upstream requests time out after `UPSTREAM_TIMEOUT_MS` (default `8000` ms) and return `504 UPSTREAM_TIMEOUT`.
-- **Rate limiting:** `/cg/*`, `/rpc`, and `/jup/*` are rate-limited per IP (`RATE_LIMIT_PER_MIN`, default `300`, sized for mobile RPC bursts on home and jar detail screens). Responses include `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `X-RateLimit-Reset`; excess calls return `429 RATE_LIMITED` with `Retry-After`. `/health` is exempt.
-- **Caching:** CoinGecko endpoints use an in-memory TTL cache configured via env (`CACHE_TTL_PRICES`, `CACHE_TTL_FIAT`, `CACHE_TTL_MARKET_CHART`, `CACHE_TTL_OHLC`, plus fixed TTLs of `60` s for `/cg/usage` and `/cg/wallet`, and `300` s for `/cg/wallet-pnl`) and set `X-Cache: HIT | MISS`. `/cg/prices`, `/cg/fiat`, `/cg/market-chart` and `/cg/ohlc` also send `Cache-Control: public, max-age=<ttl>, s-maxage=<ttl>`, so the Vercel CDN caches them for all users; on Vercel the in-memory cache alone almost never hits (requests land on different short-lived instances). Wallet routes stay `private` and are never CDN-cached. `/jup/build` and `/rpc` are never cached (`Cache-Control: no-store`).
+- **Rate limiting:** `/cg/*`, `/rpc`, and `/jup/*` are rate-limited per IP (`RATE_LIMIT_PER_MIN`, default `300`, sized for mobile RPC bursts on home and jar detail screens). `/faucet` uses a separate in-memory per-IP limiter of `3` requests per hour. Responses include `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `X-RateLimit-Reset`; excess calls return `429 RATE_LIMITED` with `Retry-After`. `/health` is exempt.
+- **Caching:** CoinGecko endpoints use an in-memory TTL cache configured via env (`CACHE_TTL_PRICES`, `CACHE_TTL_FIAT`, `CACHE_TTL_MARKET_CHART`, `CACHE_TTL_OHLC`, plus fixed TTLs of `60` s for `/cg/usage` and `/cg/wallet`, and `300` s for `/cg/wallet-pnl`) and set `X-Cache: HIT | MISS`. `/cg/prices`, `/cg/fiat`, `/cg/market-chart` and `/cg/ohlc` also send `Cache-Control: public, max-age=<ttl>, s-maxage=<ttl>`, so the Vercel CDN caches them for all users; on Vercel the in-memory cache alone almost never hits (requests land on different short-lived instances). Wallet routes stay `private` and are never CDN-cached. `/jup/build`, `/rpc`, and `/faucet` are never cached (`Cache-Control: no-store`).
 
 ---
 
@@ -33,11 +33,14 @@ All `4xx` / `5xx` errors return `ApiErrorResponse`:
 | `400` | `BAD_REQUEST` | Missing or invalid query parameter or request body |
 | `400` | `UPSTREAM_BAD_REQUEST` | Upstream rejected the request with HTTP 400 |
 | `404` | `NOT_FOUND` | Unknown route |
-| `413` | `PAYLOAD_TOO_LARGE` | Request body exceeded size limit (64 KB on `/rpc`) |
+| `409` | `ALREADY_FUNDED` | Recipient already holds ≥ 50 devnet test USDC (`/faucet`) |
+| `413` | `PAYLOAD_TOO_LARGE` | Request body exceeded size limit (64 KB on `/rpc`, 4 KB on `/faucet`) |
 | `429` | `RATE_LIMITED` | Client exceeded proxy IP rate limit |
 | `429` | `UPSTREAM_RATE_LIMITED` | Upstream returned HTTP 429 |
 | `500` | `INTERNAL_ERROR` | Unexpected proxy error |
 | `502` | `UPSTREAM_ERROR` | Upstream unreachable, auth failed, or HTTP 5xx |
+| `503` | `FAUCET_DISABLED` | Devnet faucet key is missing/invalid or `SOLANA_RPC_URL` is not Solana devnet |
+| `503` | `FAUCET_EMPTY` | Devnet faucet wallet is temporarily out of funds |
 | `503` | `UPSTREAM_NOT_CONFIGURED` | Required upstream env variable is not configured |
 | `504` | `UPSTREAM_TIMEOUT` | Upstream did not respond within timeout |
 
@@ -417,3 +420,40 @@ Uncached passthrough to Jupiter Swap V2 `/build` for atomic swap + deposit (`Exa
 **Response (`200 OK`, `JupBuildResponse`):**
 
 Returns the Jupiter Swap V2 `/build` JSON payload (including `inAmount`, `outAmount`, `otherAmountThreshold`, `computeBudgetInstructions`, `setupInstructions`, `swapInstruction`, `cleanupInstruction`, `otherInstructions`, `tipInstruction`, and `addressesByLookupTableAddress`).
+
+---
+
+### 11. `POST /faucet`
+
+Devnet-only test-token faucet so evaluators with a fresh devnet wallet (e.g. Fake Wallet) can test Slow Money end to end. This is the single documented exception where the proxy signs transactions; it uses a dedicated faucet wallet holding worthless devnet test tokens, never touches user funds, and refuses to run on any non-devnet cluster.
+
+- **Upstream:** `POST SOLANA_RPC_URL` (must match Solana devnet genesis hash `EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG`, cached per instance; otherwise returns `503 FAUCET_DISABLED`)
+- **Cache:** None (`Cache-Control: no-store`)
+- **Rate limit:** Dedicated in-memory per-IP limiter: `3` requests per hour (separate from `RATE_LIMIT_PER_MIN`)
+- **Disabled:** Returns `503 FAUCET_DISABLED` when `FAUCET_SECRET_KEY` is missing or invalid; `503 UPSTREAM_NOT_CONFIGURED` when `SOLANA_RPC_URL` is unset.
+- **Already funded guard:** If the recipient already holds ≥ `50` devnet test USDC, returns `409 ALREADY_FUNDED` without sending.
+- **Transaction:** Single v0 transaction (fee payer = faucet wallet): create-idempotent ATAs + `transferChecked` of `100` USDC (SPL), `0.05` XAUt0 (SPL), and `0.05` PAXG (Token-2022), plus `0.03` SOL only if the recipient holds `< 0.02` SOL. Confirmed at `confirmed` commitment before responding.
+
+**Request Body (`FaucetRequestBody`):**
+
+```json
+{
+  "address": "2HZfNNH89pwjMVX1c1UZe3mJW8YSvQDQFeptk77Sy9pu"
+}
+```
+
+**Response (`200 OK`, `FaucetResponse`):**
+
+```json
+{
+  "signature": "5mockFaucetSignature...",
+  "sent": {
+    "usdc": "100",
+    "xaut0": "0.05",
+    "paxg": "0.05",
+    "sol": "0.03"
+  }
+}
+```
+
+- `sent.sol` is `"0.03"` when SOL was sent and `"0"` when the recipient already held ≥ `0.02` SOL.

@@ -5,6 +5,7 @@ import type { ProxyConfig } from './config.js'
 import { jsonError, ProxyError } from './errors.js'
 import { type ClientIpResolver, createRateLimitMiddleware, defaultClientIpResolver, RateLimiter } from './rate-limit.js'
 import { createCoinGeckoRoutes } from './routes/coingecko.js'
+import { createFaucetRoutes, FAUCET_RATE_LIMIT_PER_HOUR, FAUCET_RATE_LIMIT_WINDOW_MS } from './routes/faucet.js'
 import { createHealthRoutes } from './routes/health.js'
 import { createJupiterRoutes } from './routes/jupiter.js'
 import { createRpcRoutes } from './routes/rpc.js'
@@ -16,7 +17,11 @@ export interface AppDependencies {
   now?: () => number
   cache?: TtlCache
   rateLimiter?: RateLimiter
+  faucetRateLimiter?: RateLimiter
   getClientIp?: ClientIpResolver
+  sleep?: (ms: number) => Promise<void>
+  faucetConfirmTimeoutMs?: number
+  faucetConfirmPollIntervalMs?: number
 }
 
 export function createApp(config: ProxyConfig, deps: AppDependencies = {}): Hono {
@@ -25,6 +30,9 @@ export function createApp(config: ProxyConfig, deps: AppDependencies = {}): Hono
   const startedAtMs = now()
   const cache = deps.cache ?? new TtlCache({ now })
   const rateLimiter = deps.rateLimiter ?? new RateLimiter({ limitPerMin: config.rateLimitPerMin, now })
+  const faucetRateLimiter =
+    deps.faucetRateLimiter ??
+    new RateLimiter({ limitPerMin: FAUCET_RATE_LIMIT_PER_HOUR, windowMs: FAUCET_RATE_LIMIT_WINDOW_MS, now })
   const getClientIp = deps.getClientIp ?? defaultClientIpResolver
 
   const app = deps.app ?? new Hono()
@@ -43,9 +51,11 @@ export function createApp(config: ProxyConfig, deps: AppDependencies = {}): Hono
   )
 
   const rateLimitMiddleware = createRateLimitMiddleware(rateLimiter, getClientIp)
+  const faucetRateLimitMiddleware = createRateLimitMiddleware(faucetRateLimiter, getClientIp)
   app.use('/cg/*', rateLimitMiddleware)
   app.use('/rpc', rateLimitMiddleware)
   app.use('/jup/*', rateLimitMiddleware)
+  app.use('/faucet', faucetRateLimitMiddleware)
 
   // The landing page is a static file in public/; on Vercel the root URL reaches this app instead.
   app.get('/', (c) => c.redirect('/index.html', 302))
@@ -54,6 +64,17 @@ export function createApp(config: ProxyConfig, deps: AppDependencies = {}): Hono
   app.route('/', createCoinGeckoRoutes({ config, cache, fetchFn, now }))
   app.route('/', createRpcRoutes({ config, fetchFn }))
   app.route('/', createJupiterRoutes({ config, fetchFn }))
+  app.route(
+    '/',
+    createFaucetRoutes({
+      config,
+      fetchFn,
+      now,
+      sleep: deps.sleep,
+      confirmTimeoutMs: deps.faucetConfirmTimeoutMs,
+      confirmPollIntervalMs: deps.faucetConfirmPollIntervalMs,
+    }),
+  )
 
   app.notFound((c) => jsonError(c, 404, 'NOT_FOUND', 'Route not found'))
 

@@ -36,6 +36,7 @@ Görevi alan `(@?)` yerine adını yazar, bitince kutuyu işaretler. Teslim: **1
 - [x] CoinGecko OHLCV ucu (`/coins/{id}/ohlc`, "DCA vs panik" kartı için) (olmalı) `(@ar0da)` — `/cg/ohlc` (PR #2)
 - [x] Jupiter Swap V2 `/build` ve Solana RPC yönlendirme uçları `(@ar0da)` — PR #13, canlıda doğrulandı (12 Aralık)
 - [x] Proxy birim/sözleşme testleri `(@ar0da)` — PR #2
+- [x] Uygulama içi devnet test-token musluğu: proxy'de `POST /faucet` (yalnızca devnet, genesis kontrolü, ≥ 50 USDC için 409, IP başına 3/saat limit, tek işlemde 100 USDC + 0,05 XAUt0 + 0,05 PAXG + gerekirse 0,03 SOL) ve Wallet ekranında "Get devnet test tokens" düğmesi `(@ar0da)`
 
 ## Mobil uygulama (`app/`)
 - [x] **ÖNCE BU (UI işleri buna bağlı):** UI tasarım taslağı (ana ekran, kavanoz oluşturma, kavanoz detayı, çekim/geri sayım, cüzdan); paylaşılabilir HTML ekranlar, Melik ve Büşra koda geçirir `(@ar0da)` — PR #11, `design/v4` + `design/DESIGN.md`, UI dili İngilizce

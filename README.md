@@ -52,7 +52,7 @@ Real captures from the signed release APK on an Android emulator (devnet, demo m
 - **Weekly savings reminder:** Opt-in per jar, every Sunday at 19:00, opens the jar.
 - **Shareable "Steady vs panic" card:** 90-day CoinGecko OHLC comparison of steady weekly saving vs selling at the bottom, shared through the Android share sheet.
 - **Wallet X-Ray:** Read-only breakdown of a wallet (stable/gold vs core vs speculative) from CoinGecko Onchain data, with a prompt to start a jar.
-- **Cached proxy (`proxy/`):** Hono on Vercel. Holds every API key, caches CoinGecko responses on the Vercel CDN, rate-limits per IP and forwards an allowlist of Solana RPC methods. It never signs transactions or touches funds.
+- **Cached proxy (`proxy/`):** Hono on Vercel. Holds every API key, caches CoinGecko responses on the Vercel CDN, rate-limits per IP and forwards an allowlist of Solana RPC methods. It never touches user funds (its single signing exception is `POST /faucet` for worthless devnet test tokens).
 - **Tested end to end:** Clean install of the signed release APK: create → deposit → request → notification with the app closed → cancel → withdraw, 10 devnet transactions.
 
 ---
@@ -86,6 +86,7 @@ cp app/.env.example app/.env
 | `COINGECKO_API_BASE` / `COINGECKO_KEY_TYPE` / `COINGECKO_API_KEY` | CoinGecko `demo` (`api.coingecko.com`) or `pro` (`pro-api.coingecko.com`, required for Analyst+ wallet endpoints) |
 | `JUPITER_API_BASE` / `JUPITER_API_KEY` | Jupiter Swap V2 `/build` upstream (`https://api.jup.ag`, used for mainnet swap + deposit) |
 | `SOLANA_RPC_URL` / `SOLANA_RPC_URL_MAINNET` | Devnet (and optional mainnet) RPC URLs forwarded via `/rpc` |
+| `FAUCET_SECRET_KEY` | Optional 64-byte JSON keypair for the devnet-only `POST /faucet` wallet (disabled if unset) |
 | `CACHE_TTL_PRICES` / `CACHE_TTL_FIAT` / `CACHE_TTL_MARKET_CHART` / `CACHE_TTL_OHLC` | CoinGecko cache TTLs in seconds (`15` / `300` / `1800` / `1800`) |
 
 **App (`app/.env`, see [app/.env.example](app/.env.example)):**
@@ -125,13 +126,15 @@ npm run dev:app
 
 ### 5. Fund a devnet wallet (faucet)
 
-To mint Slow Money's devnet test tokens (**1000 USDC**, **1 XAUt0**, **1 PAXG**, plus optional devnet SOL up to `0.5`) to your emulator or Seeker devnet wallet address:
+**In the app (easiest — for judges & testers):** connect Fake Wallet (set to devnet), open **Wallet**, and tap **"Get devnet test tokens"**. The devnet faucet sends **100 USDC**, **0.05 XAUt0**, and **0.05 PAXG** (plus **0.03 SOL** for network fees if the wallet has less than `0.02` SOL). If the faucet's SOL runs low, you can top up devnet SOL from <https://faucet.solana.com>.
+
+**CLI faucet (for developers with the mint authority keypair):** to mint **1000 USDC**, **1 XAUt0**, **1 PAXG**, plus optional devnet SOL up to `0.5` directly to any devnet wallet address:
 
 ```bash
 cd program && npm run faucet:devnet -- <wallet-address> --sol 0.05
 ```
 
-*(Note: mint authority for the devnet test mints is held by the program deploy CLI wallet; teammates without that keypair can request test tokens from the deploy wallet owner or create their own local devnet mints with `cd program && npm run mints:devnet`.)*
+*(Note: mint authority for the devnet test mints is held by the program deploy CLI wallet; teammates without that keypair can use the in-app devnet faucet or create their own local devnet mints with `cd program && npm run mints:devnet`.)*
 
 ---
 
@@ -193,7 +196,7 @@ Android App (Solana Seeker) ──MWA (Seeker Connect)──> Wallet (Seed Vault
 |---|---|---|
 | **Mobile App** | `app/` | Native Android UI (Expo + React Native + TypeScript), Seeker Connect / MWA wallet sessions, local jar metadata (`name`, TRY goal), transaction building (`@solana/kit`), local notifications |
 | **Anchor Program** | `program/` | Rust + Anchor (`anchor-spl::token_interface`), `Jar` PDA (`["jar", owner, jar_id]`) and `Vault` token PDA (`["vault", jar]`), non-shortenable `delay_seconds`, SPL + Token-2022 `transfer_checked`. **Devnet Program ID:** `2HZfNNH89pwjMVX1c1UZe3mJW8YSvQDQFeptk77Sy9pu` |
-| **Proxy** | `proxy/` | Node + TypeScript (Hono), deployed on Vercel (`https://slow-money.vercel.app`). Holds all API keys (`COINGECKO_API_KEY`, `JUPITER_API_KEY`, `SOLANA_RPC_URL`), enforces per-IP rate limits and CoinGecko TTL caching, never signs transactions or accesses funds. Contract synced in [docs/proxy-api.md](docs/proxy-api.md) and `proxy/src/contract.ts`. |
+| **Proxy** | `proxy/` | Node + TypeScript (Hono), deployed on Vercel (`https://slow-money.vercel.app`). Holds all API keys (`COINGECKO_API_KEY`, `JUPITER_API_KEY`, `SOLANA_RPC_URL`, optional devnet-only `FAUCET_SECRET_KEY`), enforces per-IP rate limits and CoinGecko TTL caching, and never touches user funds (only `POST /faucet` signs devnet test-token transfers). Contract synced in [docs/proxy-api.md](docs/proxy-api.md) and `proxy/src/contract.ts`. |
 | **Design & Docs** | `design/`, `docs/` | UI design system ([design/DESIGN.md](design/DESIGN.md)), proxy contract ([docs/proxy-api.md](docs/proxy-api.md)), demo script ([docs/DEMO.md](docs/DEMO.md)), development guide ([docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)) |
 
 ---
@@ -228,7 +231,7 @@ Slow Money already displays savings goals and progress in the user's local curre
 ## Test Environment & APK
 
 - **Signed release APK:** [v0.1.0 on GitHub Releases](https://github.com/GTU-Blockchain/slow-money/releases/tag/v0.1.0) (arm64, 48 MB, devnet + demo mode). Signing certificate SHA-256: `1F:E4:AA:CC:63:27:33:47:98:06:F1:73:10:26:F8:46:3D:33:22:B9:B8:CA:5E:FB:1F:09:01:74:6F:54:1B:D4`
-- **To try it:** install an MWA wallet (Seed Vault on Seeker, Phantom, or [Fake Wallet](https://github.com/solana-mobile/mobile-wallet-adapter) on an emulator) set to devnet, fund the address with the faucet below, then create a jar with a 1-minute wait.
+- **To try it:** install an MWA wallet (Seed Vault on Seeker, Phantom, or [Fake Wallet](https://github.com/solana-mobile/mobile-wallet-adapter) on an emulator) set to devnet, connect it in Slow Money, open **Wallet** and tap **"Get devnet test tokens"** (sends test tokens plus a little SOL for fees; if the faucet SOL runs low, use <https://faucet.solana.com>), then create a jar with a 1-minute wait.
 - **Tested on:** Android emulator (API 35+, arm64) with Fake Wallet; target device Solana Seeker.
 - **Cluster:** Solana devnet, demo mode on (`EXPO_PUBLIC_DEMO_MODE=true`).
 - **Devnet program:** [`2HZfNNH89pwjMVX1c1UZe3mJW8YSvQDQFeptk77Sy9pu`](https://explorer.solana.com/address/2HZfNNH89pwjMVX1c1UZe3mJW8YSvQDQFeptk77Sy9pu?cluster=devnet)
